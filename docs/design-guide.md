@@ -1,0 +1,195 @@
+# Design Guide — Pharmacy ePOS SaaS (Bangladesh)
+
+> **Working Codename:** `OshudKhata` / **`ওষুধখাতা`** (replace via `packages/config/brand.ts` once final name & domain are chosen)  
+> **Primary Language:** **Bangla (`bn`)** default · **English (`en`)** full parity across **Website, Web POS, Android App, and Receipts**  
+> **Interactive Preview:** Open [`./design-preview/index.html`](./design-preview/index.html) in any browser to test all 4 surfaces live.
+
+---
+
+## 1. Brand Naming Shortlist (Pick One Later)
+
+No product name is locked yet, so every doc and config uses `OshudKhata` / `ওষুধখাতা` as a clean placeholder. Here are 5 strong options tailored for Bangladeshi pharmacies (check `.com` / `.com.bd` domain, Play Store, and DPDT trademark before finalizing):
+
+| Option | Bangla | English | Vibe & Why It Fits |
+| :--- | :--- | :--- | :--- |
+| **1. OshudKhata** *(working)* | **ওষুধখাতা** | OshudKhata | Immediately familiar ("medicine ledger"), warm, trustworthy like *baki khata* |
+| **2. PharmaSathi** | **ফার্মাসাথী** | PharmaSathi | "Pharmacy companion" — friendly, great for small-to-medium owner trust |
+| **3. DawaiDesk** | **দাওয়াইডেস্ক** | DawaiDesk | Crisp, modern counter/ePOS feel; sounds great for multi-branch chains too |
+| **4. NirbhoyRx** | **নির্ভয় Rx** | NirbhoyRx | "Fearless / worry-free Rx" — ties nicely to offline reliability & expiry safety |
+| **5. ShebaPOS** | **সেবাPOS** | ShebaPOS | Short, memorable, broad if you ever expand to clinics/diagnostic shops |
+
+### Brand Voice & Personality
+- **Calm, honest, practical** — speaks like a reliable senior pharmacist or smart shop assistant, never hypey Silicon Valley jargon.
+- **Show, don't brag** — show real Bangladeshi medicines (`Napa Extra`, `Seclo 20mg`, `Fexo 120mg`, `Monas 10mg`), Taka (`৳`), real *baki* flows, and real offline sync status instead of neon rockets or fake "1 million users" badges.
+- **Zero hidden traps** — always clear about ৳0 setup fee, 30-day card-free trial, published Enterprise pricing, and read-only grace expiry.
+
+---
+
+## 2. Color System (Semantic Design Tokens)
+
+Inspired by the calm healthcare-fintech harmony of `POSify Rx` + `MediPharma24` + `Loyverse`, **avoiding** generic bright-blue corporate templates (`AT Pharma`/`PrimeRx`) and clashing multi-color gradients (`MediPOS`).
+
+### Core Palette
+
+| Token | Hex | Usage | Contrast Verified |
+| :--- | :--- | :--- | :--- |
+| `--brand-950` | `#062E27` | Deep hero dark surfaces, footer, highlighted Yearly card | White text: **14.8:1** (AAA) |
+| `--brand-900` | `#0B4F43` | **Primary Brand** — main CTAs, active nav, brand logo mark, key headers | White text: **9.7:1** (AAA) |
+| `--brand-700` | `#0F766E` | Secondary accents, links, active tabs, online sync badges | White text: **5.5:1** (AA) |
+| `--brand-600` | `#0D9488` | Hover highlight, progress bars, chart primary line | Large text / UI: **3.7:1** |
+| `--brand-100` | `#CCFBF1` | Soft chip backgrounds, selected table row tint | `--brand-900` text: **8.6:1** |
+| `--brand-50` | `#F0FDFA` | Gentle clinical tint cards | `--ink-900` text: **15.8:1** |
+| `--surface-canvas` | `#F6F8F6` | Page background (warm ivory-sage, easy on eyes for 10-hour shifts) | `--ink-900` text: **15.4:1** |
+| `--surface-card` | `#FFFFFF` | Cards, POS cart panel, modals, tables | `--ink-900` text: **16.5:1** |
+| `--surface-sunken` | `#EDF2EE` | Input wells, segmented toggle tracks, subtle stripes | `--ink-700` text: **8.9:1** |
+| `--border-subtle` | `#DCE4DD` | Card outlines, hairline dividers | Decorative |
+| `--border-strong` | `#B8C7BA` | Focused inputs, active card outlines | UI boundary |
+| `--ink-900` | `#10201C` | Headings, totals, active labels | On white: **16.5:1** |
+| `--ink-700` | `#2D403A` | Body copy, table cells | On white: **11.1:1** |
+| `--ink-500` | `#526660` | Captions, metadata, helper text | On white: **6.1:1** (AA+) |
+| `--ink-400` | `#6F827C` | Placeholders *(never for important info)* | On white: **4.0:1** |
+
+### Conversion Accent (Use Sparingly — Max 10% of Screen)
+
+| Token | Hex | Usage |
+| :--- | :--- | :--- |
+| `--accent-500` | `#D97706` | Warm Amber/Marigold — `"Start 30-day free trial"` CTA **on dark emerald cards**, `"Save 2 months"` badge |
+| `--accent-400` | `#F59E0B` | Amber highlight ring / pill fill *(always pair with `#10201C` dark ink for **9.4:1** contrast!)* |
+| `--accent-50` | `#FFFBEB` | Trial callout tint / near-expiry soft wash |
+
+### Semantic Pharmacy & Payment Colors
+
+| State | BG Token | Text / Icon Token | Hex Pair | Mandatory Icon + Label (Never Color Alone!) |
+| :--- | :--- | :--- | :--- | :--- |
+| **Online / Synced / Valid Batch** | `--ok-bg` | `--ok-fg` | `#ECFDF5` / `#047857` | `●` CheckCircle + *"সিঙ্কড"* / *"বৈধ"* |
+| **Offline Queued / Near Expiry (≤60d)** | `--warn-bg` | `--warn-fg` | `#FFFBEB` / `#B45309` | `◐` CloudOff / Clock + *"অফলাইন · ৩টি বাকি"* / *"মেয়াদ ৪২ দিন"* |
+| **Expired / Hard-Blocked / Overdue *Baki*** | `--danger-bg` | `--danger-fg` | `#FEF2F2` / `#B91C1C` | `⊘` Ban / AlertTriangle + *"মেয়াদোত্তীর্ণ — বিক্রি বন্ধ"* |
+| **Syncing / Info / Transfer In-Transit** | `--info-bg` | `--info-fg` | `#EFF6FF` / `#1D4ED8` | `↻` RefreshCw + *"সিঙ্ক হচ্ছে…"* |
+| **Payment Method Tags** | Soft tint | Brand-faithful | Cash `#0B4F43` · bKash `#E2136E` · Nagad `#F6921E` · Rocket `#8C3494` · Card `#1E40AF` · *Baki* `#B91C1C` | Text label + subtle dot/badge |
+
+> **Anti-Pattern Rule:** Never place white text directly over `#F59E0B` (fails contrast) or over pale pastel cards. Never copy `POSify Rx`'s dark-band contrast bug (always verify nested white cards explicitly reset text color to `--ink-900`!).
+
+---
+
+## 3. Typography & Bangla/English Numeral System
+
+### Font Stack (Google Fonts — loaded locally/via `next/font` & `expo-font`)
+
+| Role | Bangla (`bn`) | English (`en`) | Codes / Batch / SKUs |
+| :--- | :--- | :--- | :--- |
+| **Display & Headings** | **`Hind Siliguri`** (600, 700) | **`Plus Jakarta Sans`** (700, 800) | — |
+| **UI Body & Labels** | **`Hind Siliguri`** (400, 500, 600) | **`Plus Jakarta Sans`** (400, 500, 600) | — |
+| **Numbers, Batch, Invoice #** | **`Hind Siliguri`** + `tabular-nums` | **`Plus Jakarta Sans`** + `tabular-nums` | **`JetBrains Mono`** (500) |
+
+- **Why `Hind Siliguri`?** Purpose-built for UI legibility across dense Bangla conjuncts (`যুক্তাক্ষর`) — stays razor sharp inside small POS table rows, mobile badges, and 58mm thermal receipt previews.
+- **Line-height rule for Bangla:** Bangla matras/ascenders/descenders need slightly taller line heights than Latin! Always set **`line-height: 1.3–1.4`** for Bangla headings (never `1.05`!) and **`1.55–1.65`** for Bangla body text to prevent top/bottom glyph clipping.
+- **Numeral Policy:**
+  - Marketing site in `bn` mode: **Bangla digits (`০-৯`)** — feels warm & truly Bangladeshi (`৳৫৯৯`, `৩০ দিন ফ্রি`, `৳৬,০০০/বছর`).
+  - Marketing site in `en` mode: **Western digits (`0-9`)** — `৳599`, `30 days free`, `৳6,000/yr`.
+  - Inside Web POS & Android App: Default to **`০-৯` in `bn` mode**, with a 1-tap user setting **`সংখ্যা: ০১২ | 012`** (many BD cashiers type faster reading Western digits on fast-moving bills!). Both format via one helper in `packages/i18n/formatters.ts`.
+
+### Type Scale (Desktop / Mobile)
+
+| Token | Web Marketing | Web POS / Dashboard | Android App (`sp`) | Weight |
+| :--- | :--- | :--- | :--- | :--- |
+| `display` | `44–54px` (`clamp`) | — | — | 700 |
+| `h1` | `34–40px` | `22–24px` | `22sp` | 700 |
+| `h2` | `26–30px` | `18px` | `18sp` | 700 |
+| `h3` | `19–21px` | `15–16px` | `16sp` | 600 |
+| `body` | `15–16px` | `14px` | `14–15sp` | 400–500 |
+| `small / meta` | `13px` | `12px` | `12–13sp` | 500 |
+| `micro` | `11–12px` | `11px` | `11sp` | 600 (badges only) |
+| `kpi-total` | `36–42px` | `26–32px` | `28sp` | 700 (`tabular-nums`) |
+
+---
+
+## 4. Layout, Spacing, Radius & Iconography
+
+- **Spacing Grid:** Strict `4px / 8px` rhythm (`4, 8, 12, 16, 20, 24, 32, 48, 64, 96`).
+- **Max Container Widths:** Marketing site `1200px` centered (`px-5` mobile, `px-8` desktop); Web POS `100%` full-viewport locked split screen (`h-screen overflow-hidden` on desktop `>=1024px`).
+- **Border Radius:**
+  - Buttons / Pills / Inputs: `10–12px` (or `9999px` for status pills & language switcher)
+  - Cards / Modals: `16px`
+  - Hero device frames / Featured section shells: `20–24px`
+  - Thermal receipt preview: `4px` with subtle dashed tear edge
+- **Elevation:** Flat-first! Prefer crisp `1px solid var(--border-subtle)` borders + subtle soft shadow (`0 4px 20px -4px rgba(6,46,39,0.08)` on lifted mockups & modals only). Avoid heavy muddy drop shadows.
+- **Icon Library:** **Lucide Icons** (`lucide-react` / `lucide-react-native`) or **Phosphor Icons**, consistent `1.75–2px` stroke width, sizes `16 / 20 / 24`. **No emojis as structural UI icons.**
+- **Motion:** Subtle, calm, respectful of `prefers-reduced-motion`: fast press feedback (`100–140ms`), sync pulse only while actively syncing, smooth pill transitions (`200ms ease-out`). Never use scroll-reveal `opacity: 0` traps that keep sections invisible!
+
+---
+
+## 5. Signature Components & Interaction Patterns
+
+### 5.1 Persistent Sync Status Pill (Mandatory in POS & Android!)
+Always visible in the top bar (one glance gives the cashier peace of mind):
+- **`● অনলাইন · সিঙ্কড`** (`#ECFDF5` / `#047857`) — all local bills backed up
+- **`◐ অফলাইন · ৪টি বিল বাকি`** (`#FFFBEB` / `#B45309`) — internet cut; clicking shows the Outbox queue drawer
+- **`↻ সিঙ্ক হচ্ছে…`** (`#EFF6FF` / `#1D4ED8`) — uploading queued bills sequentially
+- **`⚠ ১টি সমন্বয় দরকার`** (`#FEF2F2` / `#B91C1C`) — e.g. negative stock conflict after two offline tills sold the last strip; tapping opens owner review
+
+### 5.2 Language Switcher (`বাংলা | EN`)
+- Lives in the top header of **Marketing, Web POS, and Android Settings** (always 1 tap!).
+- Instantly switches ALL copy, date formats, navigation, modals, receipts, and error messages. Persists in `localStorage` / `AsyncStorage` + user profile in DB.
+
+### 5.3 Floating Chat Support Button
+- User requested **no custom Enterprise sales gating, but chat open to talk**.
+- Render **one** clean WhatsApp/Chat pill in the bottom-right (`bottom: 20px; right: 20px`) with safe bottom padding inside footers/mobile navs (`pb-24`) so it **NEVER overlaps cards, pricing CTAs, or tab bars** (unlike `MediPOS` and `PharmaHisab`).
+
+### 5.4 Web ePOS Counter Screen (Keyboard × Touch Hybrid)
+Desktop `>=1024px` split layout:
+- **Top Bar (`56px`):** Brand/Branch switcher · Search Bar (`F2`, typo-tolerant brand + generic + barcode) · **Sync Status Pill** · `বাংলা|EN` · Cashier avatar
+- **Left Pane (~62%):**
+  - Fast category/OTC quick chips (`সব`, `দ্রুত বিক্রি`, `জ্বর/ব্যথা`, `গ্যাস্ট্রিক`, `অ্যালার্জি`, `ভিটামিন`)
+  - Search results grid/list showing: **Brand Name**, **Generic (small)**, **Company**, **Stock in Box/Strip/Pc**, **Earliest Batch Expiry Badge**, and **`⇄ বিকল্প` (Substitutes)** button whenever stock is low/out!
+  - Expired batches show **muted row + red `⊘ মেয়াদোত্তীর্ণ — বিক্রি বন্ধ`** badge and disabled add button.
+- **Right Pane (~38%, sticky):**
+  - Active Cart with **Hold Bill (`হোল্ড`)** tabs (`বিল #১`, `বিল #২`)
+  - Each line: Brand + Batch pill + **Unit Toggle (`পিস | পাতা | বক্স`)** + `− / qty / +` + MRP line total
+  - Optional **Customer lookup by phone** (shows live **`বাকি: ৳১,২৪০`** before completing the sale!)
+  - Discount (৳ or %) + Net Payable (`tabular-nums`, huge bold)
+  - Primary Button: **`বিল সম্পন্ন করুন · F9`** → opens **Split Payment Sheet** (`নগদ` / `বিকাশ` / `নগদ MFS` / `কার্ড` / `বাকি` + optional TxnID + change calculator + **`প্রিন্ট ৫৮/৮০ মিমি`** or **`WhatsApp / QR রসিদ`**).
+- **Keyboard Shortcuts:** `F2` Search · `F4` Cycle Unit · `F6` Hold Bill · `F8` Add *Baki* Customer · `F9` Checkout · `Esc` Close Modal.
+
+### 5.5 Android App (`Expo`) — 4 Bottom Tabs
+Respect safe-area insets; minimum `48dp × 48dp` touch targets everywhere; high-contrast readable under bright shop tube-lights:
+1. **হোম (Home):** Today's sales, Cash/bKash/Nagad/Baki chips, near-expiry count, low-stock count, `+ নতুন বিক্রি` primary FAB
+2. **বিক্রি (POS):** Camera barcode scan button + fast search + compact cart bar pinned above tab nav (tapping opens full checkout sheet + Bluetooth ESC/POS thermal print)
+3. **বাকি (Dues):** Phone-searchable *baki* ledger, overdue badges, 1-tap `বাকি আদায়` (collect partial/full cash/bKash/Nagad) & WhatsApp reminder text
+4. **স্টক (Stock):** Batch & expiry list (`≤60d`, expired), quick stock-in/adjustment, substitute finder, and **`আরো`** drawer (Reports, Branches, Sync Queue, Printer Setup, Language).
+
+### 5.6 Pricing Section (Zero Ambiguity, Zero Custom Gate)
+- **Top Cash Memo Strip:** Tilted red stamp **`প্রথম ৩০ দিন ফ্রি` / `First 30 days free`** showing all single-branch features at `৳0`, `৳0 setup fee`, `No credit card required`.
+- **3 Transparent Cards Side-by-Side (NO "Custom" form!):**
+  1. **মাসিক (Monthly — Single Branch):** **`৳৫৯৯`** `/মাস` — Unlimited SKUs/invoices/customers, Web + Android, offline sync, 30k+ DB, thermal/QR receipt.
+  2. **বার্ষিক (Yearly — Single Branch, ★ Featured Dark Card):** **`৳৬,০০০`** `/বছর` *(crossed out `৳৭,১৮৮` · `৳৫০০/মাস সমতুল্য · ১,১৮৮ টাকা সাশ্রয়` · Amber badge `প্রায় ২ মাস ফ্রি!`)* — Everything in Monthly + priority WhatsApp onboarding + free Excel stock import help.
+  3. **এন্টারপ্রাইজ (Multi-Branch, Single Account):** **`৳১,৪৯৯`** `/মাস` *(or `৳১৫,০০০/বছর` — `[Suggested default, editable in config]`)* — Up to 3 branches under **one owner login** (`+৳৪০০/অতিরিক্ত শাখা`), consolidated P&L, inter-branch stock transfer (batch preserved), central price catalog, offline branch monitor, role permissions & audit log. CTA: **`৩০ দিন ফ্রি শুরু করুন`** + secondary link **`প্রশ্ন আছে? চ্যাট করুন`**!
+- **Payment Trust Row:** `[bKash]` `[Nagad]` `[Rocket]` `[Visa]` `[Mastercard]` `[DBBL Nexus]` — clear note: *"ট্রায়াল শেষে অটো-কাটা হবে না; ওয়েব পোর্টাল থেকে এক ক্লিকে পেমেন্ট করুন।"*
+
+### 5.7 Thermal Receipt Layout (58mm & 80mm)
+- Crisp monospace-like alignment, black-only high contrast, pharmacy name + Drug License # + Branch address at top, Bangla OR English per user preference, Voucher/Invoice #, Date & Time, item rows (`Napa Extra · 2 পাতা · ৳36`), Payment split (`নগদ ৳500`, `বিকাশ ৳200`, `বাকি ৳89`), Customer *baki* remaining balance, tiny QR code linking to digital receipt, and gentle footer: *"`ওষুধখাতা` দিয়ে তৈরি"*.
+
+---
+
+## 6. Marketing Site Section Order (Bangla-First)
+
+1. **Sticky Single-Row Navbar:** Logo · `ফিচার` · `অফলাইন` · `মাল্টি-ব্রাঞ্চ` · `মূল্য` · `জিজ্ঞাসা` · **`বাংলা | EN`** · `লগইন` · **`৩০ দিন ফ্রি ট্রায়াল`**
+2. **Hero:** Bangla-first headline + dual-device transaction-flow mockup (Thermal Receipt + Day Book + *Baki* + live Sync Badge) + primary **`৩০ দিন ফ্রি শুরু করুন`** + secondary **`লাইভ ডেমো দেখুন`** + Google Play badge + 4 micro-checks (`কার্ড লাগবে না · অফলাইনে চলে · ৳০ সেটআপ ফি · বিকাশ/নগদ/কার্ড`)
+3. **Interactive Offline Simulator ("ইন্টারনেট চলে গেলেও থামবে না"):** Live toggle to cut internet → bill saves locally → reconnect → animates synced!
+4. **Progressive-Disclosure Feature Pillars (5 Tabs — Square-inspired):** `দ্রুত বিলিং ও POS` · `ব্যাচ, FEFO ও মেয়াদ` · `বাকি খাতা ও সাপ্লায়ার` · `হিসাব ও ডে-বুক` · `স্টাফ ও রিপোর্ট`
+5. **Android App Showcase:** Deep emerald band + Bangla phone mockup (`শুভ সন্ধ্যা, রহিম ভাই`, camera scan, Bluetooth thermal print, owner alerts) + Play Store badge
+6. **Multi-Branch Enterprise Hub (5 Vertical Tabs — AT Pharma-inspired):** `সব শাখার ড্যাশবোর্ড` · `স্টক ট্রান্সফার` · `কেন্দ্রীয় মূল্য তালিকা` · `স্টাফ রোল ও অডিট` · `শাখাভিত্তিক লাভ-ক্ষতি` showing Mirpur, Dhanmondi, Uttara connected to **One Owner Account** (with 1 branch intentionally showing `◐ অফলাইন · সিঙ্ক অপেক্ষায়`!)
+7. **Cash Memo Trial Stamp + 3 Transparent Pricing Cards + bKash/Nagad/Card Badges**
+8. **Concise FAQ Accordion (8 real questions)** — trial, offline, printers, 30k medicines, bKash/Nagad billing, multi-branch, data safety, after-trial read-only guarantee
+9. **Clean Dark Footer:** Brand + 4 real legal policy links required by BD payment gateways (`শর্তাবলি`, `গোপনীয়তা নীতি`, `রিফান্ড নীতি`, `ডিজিটাল ডেলিভারি নীতি`) + phone/email/WhatsApp chat.
+
+---
+
+## 7. Pre-Launch QA Checklist
+
+- [ ] Every visible string exists in both `bn` and `en` with zero missing keys or untranslated stubs
+- [ ] All pricing & trial numbers (`৩০ দিন`, `৳৫৯৯`, `৳৬,০০০`, `৳১,৪৯৯`) match identically across Hero, Pricing, FAQ, Checkout, and Dashboard
+- [ ] Zero contrast failures (`>= 4.5:1` on text, `>= 3:1` on icons/borders); nested white cards inside dark sections stay crisp
+- [ ] Bangla ascenders/descenders/conjuncts never clip inside buttons, chips, inputs, or table cells
+- [ ] Verified at `360px` (budget Android phone), `768px` (tablet), and `1280px–1440px` (desktop counter)
+- [ ] Floating chat widget never overlaps CTAs, pricing text, or bottom tab bar
+- [ ] All 4 legal policy pages live (non-`#`) for SSLCommerz / aamarPay / bKash merchant approval
