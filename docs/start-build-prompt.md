@@ -1,6 +1,8 @@
 # Reusable Start-Build Prompt (Copy & Paste As-Is)
 
-Open a **fresh conversation** inside this workspace (`pharma-epos`) and paste everything inside the code block below verbatim — **no editing required**:
+Open the **`pharma-epos` folder** in your AI IDE (Antigravity, Cursor, VS Code + Copilot / Claude Code, Windsurf, etc.), start a **fresh agent chat**, and paste everything inside the code block below verbatim — **no editing required**:
+
+> **How it knows what to do next:** Most IDEs auto-load `AGENTS.md`, and pasting this prompt forces it to read all 5 docs, inspect which `apps/` or `packages/` already exist, and execute the next incomplete phase from `docs/technical-plan.md` (starting at Phase 0 if the repo only has docs right now). You can reuse the exact same prompt whenever you start a fresh session for Phase 1, Phase 2, etc.
 
 ```text
 You are building our offline-first SaaS ePOS platform for Bangladeshi small-to-medium pharmacies in this workspace.
