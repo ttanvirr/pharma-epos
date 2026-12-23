@@ -6,16 +6,16 @@
 <title>ওষুধখাতা (OshudKhata) — Interactive Design Preview</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=Hind+Siliguri:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root {
-    /* ===== NEW HUMAN-CRAFTED PALETTE: ROYAL INDIGO + DEEP AUBERGINE + WARM PAPER ===== */
-    --brand-950: #171230;   /* Deep aubergine-ink dark bands, featured card, footer */
-    --brand-900: #2D1F7E;   /* Pressed / deep indigo */
-    --brand-700: #4330B5;   /* Primary brand — Royal Indigo (NOT neon purple-pink!) */
-    --brand-600: #5B47D6;   /* Hover highlight & progress bar */
-    --brand-100: #ECE9FC;   /* Soft lavender mist */
-    --brand-50:  #F6F4FE;   /* Gentle tint panel */
+    /* ===== BLUE TOKENS FROM EMPLOYO DASHBOARD (ALL OTHER COLORS UNCHANGED) ===== */
+    --brand-950: #0F172B;   /* Employo deep slate-navy dark bands, featured card, footer */
+    --brand-900: #1E67AF;   /* Employo deep cobalt blue (pressed/hover & chart highlight) */
+    --brand-700: #2563EB;   /* Employo royal blue (primary CTA, active nav/tab, links) */
+    --brand-600: #29ABE2;   /* Employo sky-cyan accent (highlights & decorative rings) */
+    --brand-100: #E5F5FF;   /* Employo ice-blue active highlight (hover #DCEFFF) */
+    --brand-50:  #F7F9FB;   /* Employo pale sky-blue surface wash */
 
     --canvas:    #FAF9F7;   /* Warm alabaster paper */
     --stone:     #F2EFE9;   /* Alternating editorial band */
@@ -32,7 +32,7 @@
     /* Editorial craft accents */
     --coral-600: #C94A38;   /* Rubber stamp & subtle brush underline */
     --coral-50:  #FDF2F0;
-    --gold-400:  #F2C94C;   /* Butter-gold — ONLY on dark #171230 surfaces */
+    --gold-400:  #F2C94C;   /* Butter-gold — ONLY on dark #0F172B surfaces */
     --gold-50:   #FEF9E7;
 
     /* Semantic pharmacy statuses (strictly status, NOT brand color) */
@@ -42,24 +42,24 @@
     --warn-fg:   #A16207;
     --danger-bg: #FEF2F2;
     --danger-fg: #B91C1C;
-    --info-bg:   #EEF2FF;
-    --info-fg:   #3730A3;
+    --info-bg:   #EFF6FF;
+    --info-fg:   #155DFC;
 
     /* BD payment rails */
     --bkash:  #E2136E;
     --nagad:  #EA580C;
     --rocket: #8C3494;
-    --cardpay:#1E40AF;
+    --cardpay:#1E67AF;
 
     --radius-sm: 9px;
     --radius-md: 14px;
     --radius-lg: 20px;
-    --shadow-paper: 0 1px 2px rgba(23,18,48,.04), 0 14px 36px -16px rgba(23,18,48,.14);
-    --shadow-lift:  0 24px 60px -22px rgba(23,18,48,.28);
+    --shadow-paper: 0 1px 2px rgba(15,23,43,.04), 0 14px 36px -16px rgba(15,23,43,.14);
+    --shadow-lift:  0 24px 60px -22px rgba(15,23,43,.28);
 
     --ease-out: cubic-bezier(.22, 1, .36, 1);
-    --font-bn: 'Hind Siliguri', 'Noto Sans Bengali', system-ui, sans-serif;
-    --font-en: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, sans-serif;
+    --font-bn: 'Noto Sans Bengali', system-ui, sans-serif;
+    --font-en: 'Plus Jakarta Sans', 'Noto Sans Bengali', system-ui, sans-serif;
     --font-serif-en: 'Fraunces', Georgia, serif;
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
@@ -109,19 +109,19 @@
   /* ===== PREVIEW CHROME BAR (CLEAN, UNOBTRUSIVE) ===== */
   .preview-bar {
     position: sticky; top: 0; z-index: 140;
-    background: rgba(23, 18, 48, .96); backdrop-filter: blur(12px);
-    color: #F4F2FB;
+    background: rgba(15, 23, 43, .96); backdrop-filter: blur(12px);
+    color: #F1F5F9;
     border-bottom: 1px solid rgba(255,255,255,.09);
     padding: 8px 18px;
     display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
     font-size: 13px;
   }
   .preview-brand { display: flex; align-items: center; gap: 9px; font-weight: 700; white-space: nowrap; letter-spacing: -.01em; }
-  .preview-meta { font-size: 11px; font-weight: 500; color: rgba(244,242,251,.58); padding-left: 8px; border-left: 1px solid rgba(255,255,255,.16); }
+  .preview-meta { font-size: 11px; font-weight: 500; color: rgba(241,245,249,.62); padding-left: 8px; border-left: 1px solid rgba(255,255,255,.16); }
   .surface-tabs { display: flex; align-items: center; gap: 2px; flex-wrap: wrap; }
   .surface-tab {
     padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
-    color: rgba(244,242,251,.72); transition: background .18s var(--ease-out), color .18s;
+    color: rgba(241,245,249,.74); transition: background .18s var(--ease-out), color .18s;
     display: flex; align-items: center; gap: 6px; white-space: nowrap;
   }
   .surface-tab:hover { color: #fff; background: rgba(255,255,255,.08); }
@@ -129,19 +129,20 @@
   .preview-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
   .lang-switch {
-    display: inline-flex; padding: 2px; border-radius: 8px;
-    background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.14);
+    display: inline-flex; padding: 3px; border-radius: 9px; align-items: center;
+    background: var(--sunken); border: 1px solid var(--border-hi);
   }
   .lang-btn {
-    padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 700;
-    color: rgba(244,242,251,.68); transition: .18s var(--ease-out);
+    padding: 6px 12px; min-height: 32px; border-radius: 6px; font-size: 12.5px; font-weight: 700;
+    color: var(--ink-500); transition: .18s var(--ease-out); line-height: 1.2;
   }
-  .lang-btn.active { background: var(--gold-400); color: var(--brand-950); }
+  .lang-btn:hover { color: var(--ink-900); }
+  .lang-btn.active { background: var(--brand-700); color: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,43,.16); }
 
   .net-toggle {
     padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
     display: inline-flex; align-items: center; gap: 5px;
-    background: rgba(255,255,255,.09); color: #F4F2FB; border: 1px solid rgba(255,255,255,.16);
+    background: rgba(255,255,255,.09); color: #F1F5F9; border: 1px solid rgba(255,255,255,.16);
     transition: .18s; white-space: nowrap;
   }
   .net-toggle:hover { background: rgba(255,255,255,.16); }
@@ -155,7 +156,7 @@
   }
   .sync-pill.online { background: var(--ok-bg); color: var(--ok-fg); border-color: #BCE3D2; }
   .sync-pill.offline { background: var(--warn-bg); color: var(--warn-fg); border-color: #F2D28B; }
-  .sync-pill.syncing { background: var(--info-bg); color: var(--info-fg); border-color: #C7D2FE; }
+  .sync-pill.syncing { background: var(--info-bg); color: var(--info-fg); border-color: #BEDBFF; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; position: relative; }
   .sync-pill.online .dot::after {
     content: ""; position: absolute; inset: -3px; border-radius: 50%;
@@ -165,17 +166,18 @@
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
   .sync-pill.syncing .dot { animation: pulse .75s infinite; }
 
-  /* ===== BUTTONS ===== */
+  /* ===== BUTTONS (UNIFIED, BREATHABLE PADDING FOR BANGLA + LATIN) ===== */
   .btn {
     display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-    padding: 11px 20px; border-radius: var(--radius-sm); font-size: 14.5px; font-weight: 600;
+    padding: 13px 24px; min-height: 46px; border-radius: var(--radius-sm);
+    font-size: 14.5px; font-weight: 600; line-height: 1.25;
     transition: transform .14s var(--ease-out), background .18s var(--ease-out), box-shadow .2s var(--ease-out), border-color .18s;
     white-space: nowrap;
   }
   .btn:active { transform: scale(.985) translateY(1px); }
   .btn-primary {
     background: var(--brand-700); color: #fff;
-    box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 20px -8px rgba(67,48,181,.55);
+    box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 20px -8px rgba(37,99,235,.5);
   }
   .btn-primary:hover { background: var(--brand-900); transform: translateY(-1px); }
   .btn-secondary { background: #fff; color: var(--ink-900); border: 1px solid var(--border-hi); }
@@ -185,9 +187,10 @@
     box-shadow: 0 8px 24px -10px rgba(242,201,76,.55);
   }
   .btn-gold:hover { background: #F5D56D; transform: translateY(-1px); }
-  .btn-ghost { color: var(--brand-700); padding: 8px 12px; }
+  .btn-ghost { color: var(--brand-700); }
   .btn-ghost:hover { background: var(--brand-50); }
-  .btn-sm { padding: 7px 13px; font-size: 13px; }
+  .btn-sm { padding: 10px 18px; min-height: 40px; font-size: 13.5px; line-height: 1.25; }
+  .btn-touch { padding: 13px 22px; min-height: 48px; font-size: 14px; line-height: 1.25; }
   .btn-block { width: 100%; }
 
   /* ===== SURFACES ===== */
@@ -202,16 +205,12 @@
   .section-tight { padding: 68px 0; position: relative; overflow-x: clip; }
 
   .sec-index {
-    display: inline-flex; align-items: center; gap: 12px;
+    display: inline-block;
     font-size: 12.5px; font-weight: 600; color: var(--brand-700);
     letter-spacing: .04em; text-transform: uppercase;
-    margin-bottom: 14px;
-  }
-  .sec-index::before {
-    content: ""; width: 28px; height: 1.5px; background: var(--brand-700); display: inline-block;
+    margin-bottom: 12px;
   }
   .sec-index.light { color: var(--gold-400); }
-  .sec-index.light::before { background: var(--gold-400); }
 
   .section-title {
     font-size: clamp(28px, 3.4vw, 42px); font-weight: 700; line-height: 1.28;
@@ -287,8 +286,8 @@
   .hero-grid-bg {
     position: absolute; inset: 0; pointer-events: none; z-index: 0;
     background-image:
-      linear-gradient(to right, rgba(67,48,181,.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(67,48,181,.045) 1px, transparent 1px);
+      linear-gradient(to right, rgba(37,99,235,.048) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(37,99,235,.048) 1px, transparent 1px);
     background-size: 64px 64px;
     mask-image: radial-gradient(ellipse 75% 70% at 72% 40%, #000 10%, transparent 78%);
     -webkit-mask-image: radial-gradient(ellipse 75% 70% at 72% 40%, #000 10%, transparent 78%);
@@ -298,9 +297,8 @@
   @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 40px; } }
   .hero-kicker {
     font-size: 13px; font-weight: 600; color: var(--brand-700);
-    display: inline-flex; align-items: center; gap: 10px; margin-bottom: 18px;
+    display: inline-block; margin-bottom: 16px;
   }
-  .hero-kicker::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--coral-600); transform: rotate(45deg); }
   .hero h1 {
     font-size: clamp(34px, 4.4vw, 54px); font-weight: 700; line-height: 1.24;
     color: var(--ink-900); letter-spacing: -.022em; margin-bottom: 18px;
@@ -380,7 +378,7 @@
   }
   .ed-step .mono { font-size: 12px; color: var(--brand-700); font-weight: 600; flex-shrink: 0; }
   .sim-console {
-    background: var(--brand-950); color: #F4F2FB; border-radius: 18px; padding: 24px;
+    background: var(--brand-950); color: #F1F5F9; border-radius: 18px; padding: 24px;
     box-shadow: var(--shadow-lift); position: relative;
   }
   .sim-console-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -422,7 +420,7 @@
 
   /* ===== ANDROID FULL-BLEED DARK AUBERGINE CHAPTER ===== */
   .aubergine-band {
-    background: var(--brand-950); color: #F4F2FB;
+    background: var(--brand-950); color: #F1F5F9;
     padding: 88px 0; position: relative; overflow: hidden;
   }
   .aubergine-band::before {
@@ -431,14 +429,14 @@
   }
   .aubergine-band::after {
     content: ""; position: absolute; right: -60px; top: -60px; width: 340px; height: 340px;
-    border-radius: 50%; border: 1px solid rgba(91,71,214,.25); pointer-events: none;
+    border-radius: 50%; border: 1px solid rgba(41,171,226,.25); pointer-events: none;
   }
   .android-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; position: relative; z-index: 1; }
   @media (max-width: 860px) { .android-grid { grid-template-columns: 1fr; } }
   .android-grid h2 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.24; color: #fff; margin-bottom: 14px; letter-spacing: -.018em; }
   body.lang-en .android-grid h2 { font-family: var(--font-serif-en); font-weight: 600; }
-  .android-grid p { color: rgba(244,242,251,.78); font-size: 16px; margin-bottom: 24px; max-width: 520px; }
-  .android-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin-bottom: 28px; font-size: 14.5px; color: #F4F2FB; }
+  .android-grid p { color: rgba(241,245,249,.78); font-size: 16px; margin-bottom: 24px; max-width: 520px; }
+  .android-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin-bottom: 28px; font-size: 14.5px; color: #F1F5F9; }
   @media (max-width: 520px) { .android-checks { grid-template-columns: 1fr; } }
   .android-checks div { display: flex; align-items: center; gap: 9px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
   .android-checks svg { color: var(--gold-400); }
@@ -449,7 +447,7 @@
   }
   .play-badge strong { display: block; font-size: 13.5px; }
   .mini-phone {
-    width: 266px; margin: 0 auto; background: #0C091C; border-radius: 38px; padding: 11px;
+    width: 266px; margin: 0 auto; background: #0B1220; border-radius: 38px; padding: 11px;
     border: 2px solid rgba(255,255,255,.22); box-shadow: 0 32px 64px -12px rgba(0,0,0,.55);
     will-change: transform;
   }
@@ -525,23 +523,83 @@
   .price-card.featured .price-kicker { color: var(--gold-400); }
   .price-card h3 { font-size: 22px; margin-bottom: 4px; }
   .price-card .p-desc { font-size: 13.5px; color: var(--ink-500); margin-bottom: 18px; }
-  .price-card.featured .p-desc { color: rgba(244,242,251,.72); }
+  .price-card.featured .p-desc { color: rgba(241,245,249,.74); }
   .price-amt { font-size: 40px; font-weight: 800; line-height: 1.1; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
   .price-amt small { font-size: 14px; font-weight: 500; opacity: .74; }
   .price-save { font-size: 12.5px; color: var(--gold-400); font-weight: 600; margin-top: 6px; min-height: 20px; }
   .price-card:not(.featured) .price-save { color: var(--ok-fg); }
   .price-strike { text-decoration: line-through; opacity: .52; font-size: 16px; font-weight: 500; }
   .price-list { list-style: none; margin: 20px 0 24px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 11px; font-size: 14px; flex: 1; }
-  .price-card.featured .price-list { border-top-color: rgba(255,255,255,.14); color: #F4F2FB; }
+  .price-card.featured .price-list { border-top-color: rgba(255,255,255,.14); color: #F1F5F9; }
   .price-list li { display: flex; gap: 9px; align-items: flex-start; }
   .price-list svg { color: var(--brand-700); margin-top: 3px; }
   .price-card.featured .price-list svg { color: var(--gold-400); }
 
   .pay-trust {
-    margin-top: 28px; padding: 18px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    margin-top: 34px;
+    background: var(--canvas);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 26px 30px;
+    display: grid;
+    grid-template-columns: minmax(250px, 1fr) auto;
+    gap: 28px;
+    align-items: center;
   }
-  .pay-chips { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 13.5px; font-weight: 800; }
+  .pay-trust-copy h4 { font-size: 17px; font-weight: 700; color: var(--ink-900); margin-bottom: 4px; letter-spacing: -.01em; }
+  .pay-trust-copy p { font-size: 13.5px; color: var(--ink-500); line-height: 1.55; }
+  .pay-trust-meta {
+    margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 8px 18px;
+    font-size: 12.5px; font-weight: 500; color: var(--ink-500);
+  }
+  .pay-trust-meta span { display: inline-flex; align-items: center; gap: 5px; }
+  .pay-trust-meta svg { color: var(--ok-fg); }
+  .pay-logo-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 126px);
+    gap: 10px;
+  }
+  .pay-logo-tile {
+    height: 56px;
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 1px 2px rgba(15,23,43,.04);
+    transition: transform .18s var(--ease-out), border-color .18s, box-shadow .18s;
+  }
+  .pay-logo-tile:hover {
+    transform: translateY(-2px);
+    border-color: var(--border-hi);
+    box-shadow: 0 8px 18px -10px rgba(15,23,43,.16);
+  }
+  .pay-logo-tile img {
+    max-height: 28px;
+    max-width: 92px;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    display: block;
+  }
+  .pay-logo-tile img.logo-bkash { max-height: 32px; max-width: 96px; }
+  .pay-logo-tile img.logo-nagad { max-height: 30px; max-width: 96px; }
+  .pay-logo-tile img.logo-rocket { max-height: 30px; max-width: 84px; }
+  .pay-logo-tile img.logo-visa { max-height: 20px; max-width: 68px; }
+  .pay-logo-tile img.logo-mc { max-height: 30px; max-width: 52px; }
+  .pay-logo-tile img.logo-dbbl { max-height: 26px; max-width: 26px; }
+  .pay-nexus-lbl { font-size: 13px; font-weight: 700; color: var(--ink-900); letter-spacing: -.01em; }
+  @media (max-width: 860px) {
+    .pay-trust { grid-template-columns: 1fr; padding: 22px 20px; gap: 20px; }
+    .pay-logo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 480px) {
+    .pay-logo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
 
   /* ===== SMOOTH ACCORDION FAQ ===== */
   .faq-list { max-width: 820px; margin: 28px auto 0; border-top: 1px solid var(--ink-900); }
@@ -560,7 +618,7 @@
   .faq-item.open .faq-plus { transform: rotate(45deg); }
 
   /* ===== FOOTER ===== */
-  .site-footer { background: var(--brand-950); color: rgba(244,242,251,.76); padding: 56px 0 96px; font-size: 13.5px; }
+  .site-footer { background: var(--brand-950); color: rgba(241,245,249,.78); padding: 56px 0 96px; font-size: 13.5px; }
   .footer-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 32px; }
   @media (max-width: 800px) { .footer-grid { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 480px) { .footer-grid { grid-template-columns: 1fr; } }
@@ -568,7 +626,7 @@
   .footer-grid ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
   .footer-grid a { color: inherit; text-decoration: none; transition: color .15s; }
   .footer-grid a:hover { color: var(--gold-400); }
-  .footer-bottom { border-top: 1px solid rgba(255,255,255,.1); margin-top: 38px; padding-top: 18px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: rgba(244,242,251,.55); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,.1); margin-top: 38px; padding-top: 18px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: rgba(241,245,249,.56); }
 
   /* ===== SURFACE 2: WEB POS ===== */
   .pos-shell { display: flex; flex-direction: column; min-height: calc(100vh - 50px); background: var(--canvas); }
@@ -660,7 +718,7 @@
   /* ===== SURFACE 4: ANDROID PREVIEW ===== */
   .android-stage { max-width: 1120px; margin: 0 auto; padding: 40px 22px 88px; display: grid; grid-template-columns: 360px 1fr; gap: 48px; align-items: start; }
   @media (max-width: 880px) { .android-stage { grid-template-columns: 1fr; justify-items: center; } }
-  .phone-frame { width: 340px; background: #0C091C; border-radius: 44px; padding: 12px; border: 3px solid #2A2150; box-shadow: var(--shadow-lift); }
+  .phone-frame { width: 340px; background: #0B1220; border-radius: 44px; padding: 12px; border: 3px solid #1D293D; box-shadow: var(--shadow-lift); }
   .phone-screen { background: var(--canvas); border-radius: 31px; overflow: hidden; display: flex; flex-direction: column; height: 650px; }
   .ph-status { background: var(--brand-950); color: #fff; padding: 8px 16px 4px; display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; }
   .ph-header { background: var(--brand-950); color: #fff; padding: 8px 14px 13px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
@@ -679,7 +737,7 @@
   .token-dot { width: 20px; height: 20px; border-radius: 5px; border: 1px solid rgba(0,0,0,.08); }
 
   /* ===== MODALS, CHAT, TOAST ===== */
-  .modal-bg { position: fixed; inset: 0; background: rgba(23,18,48,.55); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 200; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(15,23,43,.55); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 200; }
   .modal-bg.open { display: flex; }
   .modal { background: #fff; border-radius: 18px; max-width: 470px; width: 100%; padding: 24px; box-shadow: var(--shadow-lift); max-height: 92vh; overflow-y: auto; animation: hero-rise .24s var(--ease-out); }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
@@ -692,8 +750,8 @@
   .fab-chat {
     position: fixed; bottom: 20px; right: 20px; z-index: 150;
     background: var(--brand-950); color: #fff; border-radius: 999px;
-    padding: 11px 16px; display: inline-flex; align-items: center; gap: 8px;
-    font-size: 13.5px; font-weight: 600; box-shadow: 0 12px 30px -8px rgba(23,18,48,.5);
+    padding: 13px 22px; min-height: 46px; display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 600; box-shadow: 0 12px 30px -8px rgba(15,23,43,.5);
     border: 1.5px solid rgba(255,255,255,.2); transition: transform .18s var(--ease-out), background .18s;
   }
   .fab-chat:hover { background: var(--brand-700); transform: translateY(-2px); }
@@ -762,10 +820,6 @@
       <svg class="ico ico-sm" id="global-net-ico"><use href="#i-wifi"/></svg>
       <span id="global-net-lbl">অনলাইন</span>
     </button>
-    <div class="lang-switch" aria-label="Language switch">
-      <button class="lang-btn active" data-lang="bn">বাংলা</button>
-      <button class="lang-btn" data-lang="en">EN</button>
-    </div>
   </div>
 </div>
 
@@ -788,6 +842,10 @@
         <a href="#sec-faq" data-t="nav_faq">জিজ্ঞাসা</a>
       </nav>
       <div class="nav-actions">
+        <div class="lang-switch" aria-label="Language switch">
+          <button class="lang-btn active" data-lang="bn">বাংলা</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
         <button class="btn btn-ghost btn-sm" onclick="switchSurface('pos')" data-t="nav_login">লগইন</button>
         <button class="btn btn-primary btn-sm" onclick="scrollToEl('sec-pricing')" data-t="nav_cta">৩০ দিন ফ্রি শুরু</button>
       </div>
@@ -886,7 +944,7 @@
     <div class="container">
       <div class="sim-split">
         <div class="reveal">
-          <div class="sec-index" data-t="off_eye">০১ — অফলাইন কাউন্টার</div>
+          <div class="sec-index" data-t="off_eye">অফলাইন কাউন্টার</div>
           <h2 class="section-title" data-t="off_title">ইন্টারনেট চলে গেলেও কাউন্টার থামবে না</h2>
           <p class="section-sub" data-t="off_sub">ক্লাউড-অনলি সফটওয়্যার নেট গেলেই আটকে যায়। ওষুধখাতা আগে ডিভাইসে বিল সেভ করে, আর সংযোগ ফিরলেই নিজে নিজে সিঙ্ক করে নেয়।</p>
           <div class="editorial-steps">
@@ -926,7 +984,7 @@
   <section class="section white-band" id="sec-features">
     <div class="container">
       <div class="reveal">
-        <div class="sec-index" data-t="feat_eye">০২ — প্রতিদিনের কাজ</div>
+        <div class="sec-index" data-t="feat_eye">প্রতিদিনের কাজ</div>
         <h2 class="section-title" data-t="feat_title">প্রয়োজনীয় সব মডিউল, বাড়তি জটিলতা ছাড়াই</h2>
       </div>
       <div class="pillar-tabs-wrap" id="pillar-tabs">
@@ -940,7 +998,7 @@
   <section class="aubergine-band" id="sec-android">
     <div class="container android-grid">
       <div class="reveal">
-        <div class="sec-index light" data-t="and_eye">০৩ — অ্যান্ড্রয়েড অ্যাপ</div>
+        <div class="sec-index light" data-t="and_eye">অ্যান্ড্রয়েড অ্যাপ</div>
         <h2 data-t="and_title">পুরো দোকান এখন আপনার পকেটে</h2>
         <p data-t="and_sub">একই অ্যাকাউন্ট দিয়ে কম্পিউটার ও যেকোনো অ্যান্ড্রয়েড ফোনে বিক্রি করুন। বাইরে থেকেও লাইভ বিক্রি, বাকি ও মেয়াদোত্তীর্ণ অ্যালার্ট দেখুন।</p>
         <div class="android-checks">
@@ -985,7 +1043,7 @@
   <section class="section stone-band paper-grain" id="sec-branches">
     <div class="container">
       <div class="reveal">
-        <div class="sec-index" data-t="mb_eye">০৪ — মাল্টি-ব্রাঞ্চ এন্টারপ্রাইজ</div>
+        <div class="sec-index" data-t="mb_eye">মাল্টি-ব্রাঞ্চ এন্টারপ্রাইজ</div>
         <h2 class="section-title" data-t="mb_title">একই অ্যাকাউন্ট থেকে সব শাখা দেখুন</h2>
         <p class="section-sub" data-t="mb_sub">দ্বিতীয় বা তৃতীয় শাখা খুলুন কোনো মাইগ্রেশন ছাড়াই। কোন শাখা অনলাইন, কোনটি অফলাইনে বিক্রি করছে — সব এক স্ক্রিনে।</p>
       </div>
@@ -1002,7 +1060,7 @@
     <div class="container">
       <div class="pricing-top reveal">
         <div>
-          <div class="sec-index" data-t="pr_eye">০৫ — সহজ ও স্বচ্ছ মূল্য</div>
+          <div class="sec-index" data-t="pr_eye">সহজ ও স্বচ্ছ মূল্য</div>
           <h2 class="section-title" data-t="pr_title">প্রথম ১ মাস সম্পূর্ণ ফ্রি, তারপর আপনার পছন্দ</h2>
           <p class="section-sub" data-t="pr_sub">কোনো সেটআপ ফি নেই, কোনো লুকানো চার্জ নেই, ক্রেডিট কার্ডও লাগবে না। ট্রায়াল শেষে বিকাশ, নগদ বা কার্ডে সহজেই পেমেন্ট করুন।</p>
         </div>
@@ -1060,18 +1118,23 @@
       </div>
       <p style="font-size:12px;color:var(--ink-500);text-align:center;margin-top:14px" data-t="p3_note">* এন্টারপ্রাইজ মূল্য একটি প্রস্তাবিত প্রারম্ভিক হার — লঞ্চের আগে কনফিগ ফাইল থেকে পরিবর্তন করা যাবে।</p>
 
-      <div class="pay-trust">
-        <div>
-          <strong style="font-size:14px" data-t="pay_title">ট্রায়াল শেষে সহজ ও নিরাপদ পেমেন্ট</strong>
-          <div style="font-size:12.5px;color:var(--ink-500)" data-t="pay_sub">অটো-ডেবিট ঝামেলা নেই। ওয়েব পোর্টাল থেকে এক ক্লিকে পেমেন্ট করুন।</div>
+      <div class="pay-trust reveal">
+        <div class="pay-trust-copy">
+          <h4 data-t="pay_title">ট্রায়াল শেষে সহজ ও নিরাপদ পেমেন্ট</h4>
+          <p data-t="pay_sub">অটো-ডেবিট ঝামেলা নেই। ওয়েব পোর্টাল থেকে এক ক্লিকে পেমেন্ট করুন।</p>
+          <div class="pay-trust-meta">
+            <span><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="pay_m1">তাৎক্ষণিক অ্যাক্টিভেশন</span></span>
+            <span><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="pay_m2">ডাউনলোডযোগ্য ইনভয়েস</span></span>
+            <span><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="pay_m3">SSL এনক্রিপ্টেড চেকআউট</span></span>
+          </div>
         </div>
-        <div class="pay-chips">
-          <span style="color:var(--bkash)">bKash</span>
-          <span style="color:var(--nagad)">Nagad</span>
-          <span style="color:var(--rocket)">Rocket</span>
-          <span style="color:var(--cardpay)">Visa</span>
-          <span style="color:#C94A38">Mastercard</span>
-          <span style="color:var(--brand-950)">DBBL Nexus</span>
+        <div class="pay-logo-grid" aria-label="Supported payment methods">
+          <div class="pay-logo-tile" title="bKash"><img class="logo-bkash" src="./assets/payments/bkash-bn.svg" alt="bKash" /></div>
+          <div class="pay-logo-tile" title="Nagad"><img class="logo-nagad" src="./assets/payments/nagad.svg" alt="Nagad" /></div>
+          <div class="pay-logo-tile" title="Rocket"><img class="logo-rocket" src="./assets/payments/rocket.svg" alt="Rocket" /></div>
+          <div class="pay-logo-tile" title="Visa"><img class="logo-visa" src="./assets/payments/visa.svg" alt="Visa" /></div>
+          <div class="pay-logo-tile" title="Mastercard"><img class="logo-mc" src="./assets/payments/mastercard.svg" alt="Mastercard" /></div>
+          <div class="pay-logo-tile" title="DBBL Nexus"><img class="logo-dbbl" src="./assets/payments/dbbl.svg" alt="DBBL" /><span class="pay-nexus-lbl">Nexus</span></div>
         </div>
       </div>
     </div>
@@ -1081,7 +1144,7 @@
   <section class="section stone-band" id="sec-faq">
     <div class="container">
       <div class="text-center reveal">
-        <div class="sec-index" data-t="faq_eye">০৬ — সাধারণ জিজ্ঞাসা</div>
+        <div class="sec-index" data-t="faq_eye">সাধারণ জিজ্ঞাসা</div>
         <h2 class="section-title" data-t="faq_title">যা জানা দরকার, সংক্ষেপে</h2>
       </div>
       <div class="faq-list reveal d1" id="faq-list"></div>
@@ -1149,6 +1212,10 @@
         <input id="pos-search" type="text" placeholder="ওষুধ, জেনেরিক বা বানান ভুল হলেও লিখুন (যেমন: npaa, seklo)..." />
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <div class="lang-switch" aria-label="Language switch">
+          <button class="lang-btn active" data-lang="bn">বাংলা</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
         <button class="sync-pill online" data-sync-pill onclick="openOutboxModal()" title="View sync queue">
           <span class="dot"></span><span class="sp-lbl">অনলাইন · সিঙ্কড</span>
         </button>
@@ -1207,6 +1274,10 @@
         <p style="font-size:13.5px;color:var(--ink-500)" data-t="d_sub">এক অ্যাকাউন্টে সব শাখার লাইভ বিক্রি, বাকি ও মেয়াদ রিপোর্ট</p>
       </div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <div class="lang-switch" aria-label="Language switch">
+          <button class="lang-btn active" data-lang="bn">বাংলা</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
         <select id="dash-branch" onchange="renderDashboard()" style="padding:9px 12px;border-radius:9px;border:1px solid var(--border-hi);background:#fff;font-weight:600;font-size:13.5px"></select>
         <span class="sync-pill online" data-sync-pill><span class="dot"></span><span class="sp-lbl">অনলাইন · সিঙ্কড</span></span>
       </div>
@@ -1262,7 +1333,13 @@
     </div>
 
     <div>
-      <div class="sec-index" data-t="as_eye">Expo (React Native) · Android</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:4px">
+        <div class="sec-index" style="margin-bottom:0" data-t="as_eye">Expo (React Native) · Android</div>
+        <div class="lang-switch" aria-label="Language switch">
+          <button class="lang-btn active" data-lang="bn">বাংলা</button>
+          <button class="lang-btn" data-lang="en">EN</button>
+        </div>
+      </div>
       <h2 class="section-title" data-t="as_title">কম্পিউটার ছাড়াই শুধু ফোনেও চলবে ফার্মেসি</h2>
       <p class="section-sub" data-t="as_sub">বাম দিকের ফোনে ৪টি ট্যাবে ক্লিক করে দেখুন। expo-sqlite দিয়ে প্রতিটি বিল আগে ফোনে সেভ হয়, আর নেট এলে অটো-সিঙ্ক হয়।</p>
       <div class="spec-list-box">
@@ -1273,8 +1350,9 @@
       </div>
       <h4 style="margin-top:24px;font-size:13.5px;color:var(--ink-700)" data-t="tok_title">নতুন কালার টোকেন সিস্টেম (Royal Indigo + Warm Paper):</h4>
       <div class="swatch-strip">
-        <div class="token-chip"><span class="token-dot" style="background:#171230"></span>Aubergine #171230</div>
-        <div class="token-chip"><span class="token-dot" style="background:#4330B5"></span>Indigo #4330B5</div>
+        <div class="token-chip"><span class="token-dot" style="background:#0F172B"></span>Navy #0F172B</div>
+        <div class="token-chip"><span class="token-dot" style="background:#2563EB"></span>Blue #2563EB</div>
+        <div class="token-chip"><span class="token-dot" style="background:#29ABE2"></span>Sky #29ABE2</div>
         <div class="token-chip"><span class="token-dot" style="background:#FAF9F7"></span>Paper #FAF9F7</div>
         <div class="token-chip"><span class="token-dot" style="background:#C94A38"></span>Coral #C94A38</div>
         <div class="token-chip"><span class="token-dot" style="background:#F2C94C"></span>Gold #F2C94C</div>
@@ -1377,23 +1455,23 @@ const I18N = {
     hm_tot:'মোট', hm_bkash:'বিকাশ', hm_baki:'বাকি', hm_baki_title:'কাস্টমারের বাকি খাতা',
     hm_today:'আজ · ভাউচার ০০০১৬৭', hm_3d:'৩ দিন আগে',
     hm_caption:'একটি বিক্রি সাথে সাথে তিন জায়গায় ওঠে: থার্মাল রসিদ, ডে বুক ও বাকি খাতা।',
-    off_eye:'০১ — অফলাইন কাউন্টার', off_title:'ইন্টারনেট চলে গেলেও কাউন্টার থামবে না',
+    off_eye:'অফলাইন কাউন্টার', off_title:'ইন্টারনেট চলে গেলেও কাউন্টার থামবে না',
     off_sub:'ক্লাউড-অনলি সফটওয়্যার নেট গেলেই আটকে যায়। ওষুধখাতা আগে ডিভাইসে বিল সেভ করে, আর সংযোগ ফিরলেই নিজে নিজে সিঙ্ক করে নেয়।',
     off_s1:'নেট ছাড়াই বারকোড স্ক্যান, বিল ও রসিদ প্রিন্ট চালু থাকে',
     off_s2:'প্রতিটি বিল নিরাপদ স্থানীয় কিউতে (UUID সহ) সংরক্ষিত হয়',
     off_s3:'নেট ফিরলে কোনো ডুপ্লিকেট ছাড়াই সব শাখা ও ফোনে সিঙ্ক হয়',
     off_demo_t:'ইন্টারনেট কাট সিমুলেটর', off_q_head:'সিঙ্ক আউটবক্স কিউ',
     off_cut:'ইন্টারনেট বন্ধ করুন', off_restore:'ইন্টারনেট চালু করুন', off_add_sale:'নতুন বিল করুন (Napa ৳৫০)',
-    feat_eye:'০২ — প্রতিদিনের কাজ', feat_title:'প্রয়োজনীয় সব মডিউল, বাড়তি জটিলতা ছাড়াই',
-    and_eye:'০৩ — অ্যান্ড্রয়েড অ্যাপ', and_title:'পুরো দোকান এখন আপনার পকেটে',
+    feat_eye:'প্রতিদিনের কাজ', feat_title:'প্রয়োজনীয় সব মডিউল, বাড়তি জটিলতা ছাড়াই',
+    and_eye:'অ্যান্ড্রয়েড অ্যাপ', and_title:'পুরো দোকান এখন আপনার পকেটে',
     and_sub:'একই অ্যাকাউন্ট দিয়ে কম্পিউটার ও যেকোনো অ্যান্ড্রয়েড ফোনে বিক্রি করুন। বাইরে থেকেও লাইভ বিক্রি, বাকি ও মেয়াদোত্তীর্ণ অ্যালার্ট দেখুন।',
     and_c1:'ফোন ক্যামেরায় বারকোড স্ক্যান', and_c2:'ব্লুটুথ ৫৮/৮০ মিমি বাংলা প্রিন্ট',
     and_c3:'সম্পূর্ণ অফলাইন SQLite স্টোরেজ', and_c4:'কম র‍্যামের ফোনেও দ্রুত চলে',
     and_cta:'অ্যান্ড্রয়েড প্রিভিউ দেখুন', mp_greet:'শুভ সন্ধ্যা, রহিম ভাই', mp_today:'আজকের বিক্রি',
     mp_baki:'মোট বাকি', mp_mfs:'বিকাশ + নগদ', mp_low:'কম স্টক', mp_exp:'মেয়াদ ≤৬০ দিন', mp_new:'+ নতুন বিক্রি',
-    mb_eye:'০৪ — মাল্টি-ব্রাঞ্চ এন্টারপ্রাইজ', mb_title:'একই অ্যাকাউন্ট থেকে সব শাখা দেখুন',
+    mb_eye:'মাল্টি-ব্রাঞ্চ এন্টারপ্রাইজ', mb_title:'একই অ্যাকাউন্ট থেকে সব শাখা দেখুন',
     mb_sub:'দ্বিতীয় বা তৃতীয় শাখা খুলুন কোনো মাইগ্রেশন ছাড়াই। কোন শাখা অনলাইন, কোনটি অফলাইনে বিক্রি করছে — সব এক স্ক্রিনে।',
-    pr_eye:'০৫ — সহজ ও স্বচ্ছ মূল্য', pr_title:'প্রথম ১ মাস সম্পূর্ণ ফ্রি, তারপর আপনার পছন্দ',
+    pr_eye:'সহজ ও স্বচ্ছ মূল্য', pr_title:'প্রথম ১ মাস সম্পূর্ণ ফ্রি, তারপর আপনার পছন্দ',
     pr_sub:'কোনো সেটআপ ফি নেই, কোনো লুকানো চার্জ নেই, ক্রেডিট কার্ডও লাগবে না। ট্রায়াল শেষে বিকাশ, নগদ বা কার্ডে সহজেই পেমেন্ট করুন।',
     pr_memo_head:'ক্যাশ মেমো', pr_stamp:'প্রথম ৩০ দিন ফ্রি',
     pm_l1:'৩০,০০০+ ওষুধ ও আনলিমিটেড বিল', pm_l2:'অফলাইন POS + অ্যান্ড্রয়েড অ্যাপ', pm_l3:'সেটআপ ও ইনস্টলেশন ফি',
@@ -1407,7 +1485,8 @@ const I18N = {
     p3_chat:'প্রশ্ন আছে? সরাসরি চ্যাট করুন', p3_note:'* এন্টারপ্রাইজ মূল্য একটি প্রস্তাবিত প্রারম্ভিক হার — লঞ্চের আগে কনফিগ ফাইল থেকে পরিবর্তন করা যাবে।',
     per_mo:'/ মাস', per_yr:'/ বছর', p_cta:'৩০ দিন ফ্রি শুরু করুন',
     pay_title:'ট্রায়াল শেষে সহজ ও নিরাপদ পেমেন্ট', pay_sub:'অটো-ডেবিট ঝামেলা নেই। ওয়েব পোর্টাল থেকে এক ক্লিকে পেমেন্ট করুন।',
-    faq_eye:'০৬ — সাধারণ জিজ্ঞাসা', faq_title:'যা জানা দরকার, সংক্ষেপে',
+    pay_m1:'তাৎক্ষণিক অ্যাক্টিভেশন', pay_m2:'ডাউনলোডযোগ্য ইনভয়েস', pay_m3:'SSL এনক্রিপ্টেড চেকআউট',
+    faq_eye:'সাধারণ জিজ্ঞাসা', faq_title:'যা জানা দরকার, সংক্ষেপে',
     ft_desc:'বাংলাদেশের ছোট ও মাঝারি ফার্মেসির জন্য অফলাইন-ফার্স্ট ওয়েব ও অ্যান্ড্রয়েড ই-পস সফটওয়্যার।',
     ft_prod:'প্রোডাক্ট', ft_legal:'নীতিমালা', ft_sup:'যোগাযোগ',
     ft_l1:'শর্তাবলি (Terms)', ft_l2:'গোপনীয়তা নীতি (Privacy)', ft_l3:'রিফান্ড ও বাতিল নীতি', ft_l4:'ডিজিটাল ডেলিভারি নীতি',
@@ -1428,7 +1507,7 @@ const I18N = {
     sp2_t:'ব্লুটুথ বাংলা প্রিন্টার', sp2_d:'৫৮/৮০ মিমি থার্মাল প্রিন্টারে ঝকঝকে বাংলা রসিদ প্রিন্ট।',
     sp3_t:'অফলাইন SQLite আউটবক্স', sp3_d:'উপরের “অনলাইন/অফলাইন” বাটনে ক্লিক করে ফোনের সিঙ্ক পিল টেস্ট করুন।',
     sp4_t:'Play Store পলিসি সেফ', sp4_d:'সাবস্ক্রিপশন পেমেন্ট ওয়েব পোর্টালে (bKash/Nagad/Card), অ্যাপে শুধু সাইন-ইন।',
-    tok_title:'নতুন কালার টোকেন সিস্টেম (Royal Indigo + Warm Paper):',
+    tok_title:'নতুন কালার টোকেন সিস্টেম (Employo Blues + Warm Paper):',
     pm_title:'স্প্লিট পেমেন্ট (একাধিক মাধ্যম)', m_cash:'ক্যাশ (Cash)', m_card:'কার্ড (Card)',
     pm_confirm:'বিল সম্পন্ন ও রসিদ দেখুন', cancel:'বাতিল',
     rc_title:'থার্মাল রসিদ প্রিভিউ (৫৮ মিমি)', rc_print:'প্রিন্ট করুন', rc_wa:'WhatsApp / QR',
@@ -1464,23 +1543,23 @@ const I18N = {
     hm_tot:'Total', hm_bkash:'bKash', hm_baki:'Baki', hm_baki_title:'Customer Baki Ledger',
     hm_today:'Today · Voucher 000167', hm_3d:'3 days ago',
     hm_caption:'One sale posts to three places immediately: thermal receipt, Day Book, and baki ledger.',
-    off_eye:'01 — Offline Counter', off_title:'Internet drops never stall your till',
+    off_eye:'Offline Counter', off_title:'Internet drops never stall your till',
     off_sub:'Cloud-only apps freeze when broadband fails. OshudKhata writes every bill locally first, then quietly syncs the moment connectivity returns.',
     off_s1:'Scan barcodes, bill customers & print receipts with zero internet',
     off_s2:'Every bill queues safely in local storage with a unique UUID',
     off_s3:'Auto-syncs across branches & owner phone with zero duplicates',
     off_demo_t:'Internet Cut Simulator', off_q_head:'Sync Outbox Queue',
     off_cut:'Cut Internet', off_restore:'Restore Internet', off_add_sale:'Ring up Napa (৳50)',
-    feat_eye:'02 — Daily Operations', feat_title:'Every module you need, without the clutter',
-    and_eye:'03 — Android App', and_title:'Your whole shop, in your pocket',
+    feat_eye:'Daily Operations', feat_title:'Every module you need, without the clutter',
+    and_eye:'Android App', and_title:'Your whole shop, in your pocket',
     and_sub:'Use the same login on counter PC and Android phone. Check live sales, baki dues & expiry alerts from anywhere.',
     and_c1:'Phone camera barcode scan', and_c2:'Bluetooth 58/80mm Bangla print',
     and_c3:'True offline SQLite storage', and_c4:'Smooth on budget Android phones',
     and_cta:'Preview Android App', mp_greet:'Good evening, Rahim', mp_today:"Today's sales",
     mp_baki:'Total baki', mp_mfs:'bKash + Nagad', mp_low:'Low stock', mp_exp:'Expiry ≤60d', mp_new:'+ New Sale',
-    mb_eye:'04 — Multi-Branch Enterprise', mb_title:'Every branch under one calm login',
+    mb_eye:'Multi-Branch Enterprise', mb_title:'Every branch under one calm login',
     mb_sub:'Open branch #2 or #3 with zero migration. Spot which branches are synced and which are selling offline at a glance.',
-    pr_eye:'05 — Simple, Transparent Pricing', pr_title:'First month free, then pick your pace',
+    pr_eye:'Simple, Transparent Pricing', pr_title:'First month free, then pick your pace',
     pr_sub:'৳0 setup fee, zero hidden limits, no credit card required. Renew easily with bKash, Nagad, or cards after your trial.',
     pr_memo_head:'CASH MEMO', pr_stamp:'First 30 days free',
     pm_l1:'30,000+ medicines & unlimited bills', pm_l2:'Offline POS + Android app', pm_l3:'Setup & installation fee',
@@ -1494,7 +1573,8 @@ const I18N = {
     p3_chat:'Questions? Chat with us live', p3_note:'* Suggested starting Enterprise price — editable anytime in one config file before launch.',
     per_mo:'/ month', per_yr:'/ year', p_cta:'Start 30-day free trial',
     pay_title:'Simple payment after your trial', pay_sub:'No surprise auto-debit. Pay in 1 click on the web billing portal.',
-    faq_eye:'06 — Common Questions', faq_title:'Everything worth knowing, kept brief',
+    pay_m1:'Instant activation', pay_m2:'Downloadable invoice', pay_m3:'SSL-encrypted checkout',
+    faq_eye:'Common Questions', faq_title:'Everything worth knowing, kept brief',
     ft_desc:'Offline-first Web & Android ePOS SaaS built for small to medium pharmacies in Bangladesh.',
     ft_prod:'Product', ft_legal:'Legal Policies', ft_sup:'Support',
     ft_l1:'Terms & Conditions', ft_l2:'Privacy Policy', ft_l3:'Refund & Cancellation', ft_l4:'Digital Delivery Policy',
@@ -1515,7 +1595,7 @@ const I18N = {
     sp2_t:'Bluetooth Bangla Printer', sp2_d:'Crisp 58/80mm Bangla thermal receipts over Bluetooth ESC/POS.',
     sp3_t:'Offline SQLite Outbox', sp3_d:'Hit the top Online/Offline toggle to watch the phone sync pill react.',
     sp4_t:'Play Store Policy Safe', sp4_d:'Subscriptions renew on web (bKash/Nagad/Card); Android simply signs in.',
-    tok_title:'Color Token System (Royal Indigo + Warm Paper):',
+    tok_title:'Color Token System (Employo Blues + Warm Paper):',
     pm_title:'Split Payment (Multiple Methods)', m_cash:'Cash', m_card:'Card',
     pm_confirm:'Complete & Preview Receipt', cancel:'Cancel',
     rc_title:'Thermal Receipt Preview (58mm)', rc_print:'Print Receipt', rc_wa:'WhatsApp / QR',
@@ -1991,7 +2071,7 @@ function renderDashboard() {
   const days = L==='bn' ? ['শনি','রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র'] : ['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
   const max = Math.max(...d.bars);
   document.getElementById('dash-bars').innerHTML = d.bars.map((v, i) => `<div class="bar-col"><div class="bar-pair"><div class="bar-sale" style="height:${Math.round(v/max*100)}%"></div><div class="bar-pur" style="height:${Math.round(d.pbars[i]/max*100)}%"></div></div><span class="bar-lbl">${days[i]}</span></div>`).join('');
-  const sp = d.split, spMeta = [[L==='bn'?'ক্যাশ':'Cash','#171230'],['bKash','#E2136E'],['Nagad','#EA580C'],[L==='bn'?'কার্ড':'Card','#1E40AF'],[L==='bn'?'বাকি':'Baki','#B91C1C']];
+  const sp = d.split, spMeta = [[L==='bn'?'ক্যাশ':'Cash','#0F172B'],['bKash','#E2136E'],['Nagad','#EA580C'],[L==='bn'?'কার্ড':'Card','#1E67AF'],[L==='bn'?'বাকি':'Baki','#B91C1C']];
   document.getElementById('dash-split-bar').innerHTML = sp.map((p,i) => `<div style="width:${p}%;background:${spMeta[i][1]}"></div>`).join('');
   document.getElementById('dash-split-leg').innerHTML = sp.map((p,i) => `<div class="legend-row"><span><span class="swatch" style="background:${spMeta[i][1]}"></span>${spMeta[i][0]}</span><strong class="num">${fmtNum(p)}%</strong></div>`).join('');
   document.getElementById('dash-daybook').innerHTML = `<thead><tr><th>${t('hm_vch')}</th><th>${t('hm_type')}</th><th>${t('hm_desc')}</th><th style="text-align:right">${t('hm_amt')}</th></tr></thead>
@@ -2026,16 +2106,16 @@ function renderPhone() {
         <div class="ph-kpi"><span>${L==='bn'?'মোট বাকি':'Total Baki'}</span><strong class="num" style="color:var(--danger-fg)">${fmtMoney(42300)}</strong></div>
         <div class="ph-kpi"><span>${L==='bn'?'মেয়াদ ≤৬০ দিন':'Exp ≤60d'}</span><strong class="num" style="color:var(--warn-fg)">${fmtNum(3)}</strong></div>
       </div>
-      <button class="btn btn-primary btn-block btn-sm" style="min-height:48px" onclick="state.phTab='pos';renderPhone()">+ ${L==='bn'?'নতুন বিক্রি ও স্ক্যান':'New Sale & Scan'}</button>
+      <button class="btn btn-primary btn-block btn-touch" onclick="state.phTab='pos';renderPhone()">+ ${L==='bn'?'নতুন বিক্রি ও স্ক্যান':'New Sale & Scan'}</button>
       <div class="ph-card" style="margin-top:10px;font-size:12.5px"><strong>${L==='bn'?'সকাল ৮টার ডাইজেস্ট':'8 AM Alert Digest'}</strong>
       <div style="color:var(--ink-500);margin-top:3px">${L==='bn'?'Azithrocin 500mg-এর মেয়াদ ৩৮ দিন বাকি।':'Azithrocin 500mg expires in 38 days.'}</div></div>`;
   } else if (state.phTab === 'pos') {
-    body.innerHTML = `<button class="btn btn-gold btn-block btn-sm" style="min-height:48px;margin-bottom:10px" onclick="showToast('${L==='bn'?'ক্যামেরা স্ক্যান: Napa Extra পাওয়া গেছে।':'Scanned: Napa Extra added.'}')"><svg class="ico ico-sm"><use href="#i-scan"/></svg>${L==='bn'?'ক্যামেরা দিয়ে বারকোড স্ক্যান':'Scan Barcode with Camera'}</button>`
-      + MEDS.slice(0,4).map(m => `<div class="ph-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px"><div><strong style="font-size:13px">${m.name}</strong><div style="font-size:11px;color:var(--ink-500)">${m.stockUnits>0?`${fmtNum(m.stockUnits)} pcs`:(L==='bn'?'স্টক শেষ':'OOS')}</div></div><button class="btn btn-primary btn-sm" style="min-height:40px;padding:0 12px" onclick="addDemoSimSale()">${fmtMoney(m.unitPrice.strip)} +</button></div>`).join('');
+    body.innerHTML = `<button class="btn btn-gold btn-block btn-touch" style="margin-bottom:10px" onclick="showToast('${L==='bn'?'ক্যামেরা স্ক্যান: Napa Extra পাওয়া গেছে।':'Scanned: Napa Extra added.'}')"><svg class="ico ico-sm"><use href="#i-scan"/></svg>${L==='bn'?'ক্যামেরা দিয়ে বারকোড স্ক্যান':'Scan Barcode with Camera'}</button>`
+      + MEDS.slice(0,4).map(m => `<div class="ph-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px"><div><strong style="font-size:13px">${m.name}</strong><div style="font-size:11px;color:var(--ink-500)">${m.stockUnits>0?`${fmtNum(m.stockUnits)} pcs`:(L==='bn'?'স্টক শেষ':'OOS')}</div></div><button class="btn btn-primary btn-sm" onclick="addDemoSimSale()">${fmtMoney(m.unitPrice.strip)} +</button></div>`).join('');
   } else if (state.phTab === 'dues') {
     body.innerHTML = CUSTOMERS.slice(1).map(c => {
       const paid = state.duesPaid[c.id];
-      return `<div class="ph-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><strong style="font-size:13px">${c[L].split('·')[0]}</strong><div style="font-size:11px;color:var(--danger-fg);font-weight:700">${paid?(L==='bn'?'আদায় হয়েছে':'Collected'):`${L==='bn'?'বাকি':'Due'} ${fmtMoney(c.due)}`}</div></div><button class="btn btn-secondary btn-sm" style="min-height:42px" ${paid?'disabled':''} onclick="state.duesPaid['${c.id}']=true;renderPhone();showToast(t('toast_collect'))">${paid?'✓':(L==='bn'?'আদায়':'Collect')}</button></div>`;
+      return `<div class="ph-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><strong style="font-size:13px">${c[L].split('·')[0]}</strong><div style="font-size:11px;color:var(--danger-fg);font-weight:700">${paid?(L==='bn'?'আদায় হয়েছে':'Collected'):`${L==='bn'?'বাকি':'Due'} ${fmtMoney(c.due)}`}</div></div><button class="btn btn-secondary btn-sm" ${paid?'disabled':''} onclick="state.duesPaid['${c.id}']=true;renderPhone();showToast(t('toast_collect'))">${paid?'✓':(L==='bn'?'আদায়':'Collect')}</button></div>`;
     }).join('');
   } else {
     body.innerHTML = MEDS.filter(m => m.expDays<=60 || m.stockUnits===0 || m.id==='m1').map(m => `<div class="ph-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><strong style="font-size:13px">${m.name}</strong><span class="status-chip ${m.expDays<0?'danger':m.expDays<=60?'warn':'ok'}">${m.expDays<0?(L==='bn'?'বন্ধ':'Blocked'):m.expDays<=60?`${fmtNum(m.expDays)}d`:(L==='bn'?'বৈধ':'Valid')}</span></div><div style="font-size:11px;color:var(--ink-500);margin-top:3px">${m.gen} · ${m.batch}</div></div>`).join('');

@@ -33,12 +33,12 @@ Designed to feel **crafted by a real product studio** — rich architectural **R
 
 | Token | Hex | Usage | Contrast Verified |
 | :--- | :--- | :--- | :--- |
-| `--brand-950` | `#171230` | Deep aubergine-ink dark bands, Android chapter, highlighted Yearly card, footer | White text: **16.4:1** (AAA) |
-| `--brand-900` | `#2D1F7E` | Pressed primary states, deep headers, dark ink accents | White text: **12.5:1** (AAA) |
-| `--brand-700` | `#4330B5` | **Primary Brand (Royal Indigo)** — main CTAs, active tabs, brand mark, links | White text: **8.6:1** (AAA) |
-| `--brand-600` | `#5B47D6` | Subtle hover lift, chart series, scroll progress hairline | White text: **5.8:1** (AA+) |
-| `--brand-100` | `#ECE9FC` | Soft lavender-mist selected row tint, subtle chips | `--brand-900` text: **10.6:1** |
-| `--brand-50` | `#F6F4FE` | Gentle highlighted panels | `--ink-900` text: **15.8:1** |
+| `--brand-950` | `#0F172B` | Employo deep slate-navy — dark bands, Android chapter, highlighted Yearly card, footer | White text: **17.8:1** (AAA) |
+| `--brand-900` | `#1E67AF` | Employo deep cobalt blue — pressed primary states, chart highlight, card payment tag | White text: **5.9:1** (AA+) |
+| `--brand-700` | `#2563EB` | **Primary Brand (Employo Royal Blue)** — main CTAs, active nav/tabs, brand links | White text: **5.17:1** (AA) |
+| `--brand-600` | `#29ABE2` | Employo sky-cyan accent — decorative rings & subtle highlights | Accent / border only |
+| `--brand-100` | `#E5F5FF` | Employo ice-blue active tint (hover `#DCEFFF`) | `--brand-950` text: **15.9:1** |
+| `--brand-50` | `#F7F9FB` | Employo pale sky-blue surface wash | `--ink-900` text: **16.0:1** |
 | `--surface-canvas` | `#FAF9F7` | Warm alabaster paper background (soft, calm for 10-hour counter shifts) | `--ink-900` text: **16.1:1** |
 | `--surface-stone` | `#F2EFE9` | Alternating warm editorial band surface (zero card-soup!) | `--ink-900` text: **14.9:1** |
 | `--surface-card` | `#FFFFFF` | Paper cards, POS cart panel, modals, tables | `--ink-900` text: **16.8:1** |
@@ -55,7 +55,7 @@ Designed to feel **crafted by a real product studio** — rich architectural **R
 | Token | Hex | Usage |
 | :--- | :--- | :--- |
 | `--coral-600` | `#C94A38` | Editorial terracotta-coral — Bangladeshi Cash Memo rubber stamp, hand-drawn marker underline accent |
-| `--gold-400` | `#F2C94C` | Warm butter-gold — high-contrast primary button & badge **only on dark `#171230` aubergine sections** *(always pair with `#171230` ink: **11.8:1** contrast!)* |
+| `--gold-400` | `#F2C94C` | Warm butter-gold — high-contrast primary button & badge **only on dark `#0F172B` slate-navy sections** *(always pair with `#0F172B` ink: **11.8:1** contrast!)* |
 
 ### Semantic Pharmacy & Payment Colors (Status Only — Never Brand!)
 
@@ -64,15 +64,16 @@ Designed to feel **crafted by a real product studio** — rich architectural **R
 | **Online / Synced / Valid Batch** | `--ok-bg` | `--ok-fg` | `#EBF7F2` / `#0F7A52` | `●` CheckCircle + *"সিঙ্কড"* / *"বৈধ"* |
 | **Offline Queued / Near Expiry (≤60d)** | `--warn-bg` | `--warn-fg` | `#FEF7E6` / `#A16207` | `◐` CloudOff / Clock + *"অফলাইন · ৩টি বাকি"* / *"মেয়াদ ৪২ দিন"* |
 | **Expired / Hard-Blocked / Overdue *Baki*** | `--danger-bg` | `--danger-fg` | `#FEF2F2` / `#B91C1C` | `⊘` Ban / AlertTriangle + *"মেয়াদোত্তীর্ণ — বিক্রি বন্ধ"* |
-| **Syncing / Info / Transfer In-Transit** | `--info-bg` | `--info-fg` | `#EEF2FF` / `#3730A3` | `↻` RefreshCw + *"সিঙ্ক হচ্ছে…"* |
-| **Payment Method Tags** | Soft tint | Brand-faithful | Cash `#171230` · bKash `#E2136E` · Nagad `#EA580C` · Rocket `#8C3494` · Card `#1E40AF` · *Baki* `#B91C1C` | Text label + subtle dot/badge |
+| **Syncing / Info / Transfer In-Transit** | `--info-bg` | `--info-fg` | `#EFF6FF` / `#155DFC` | `↻` RefreshCw + *"সিঙ্ক হচ্ছে…"* |
+| **Payment Method Tags** | Soft tint | Brand-faithful | Cash `#0F172B` · bKash `#E2136E` · Nagad `#EA580C` · Rocket `#8C3494` · Card `#1E67AF` · *Baki* `#B91C1C` | Text label + subtle dot/badge |
 
 > **Anti-Pattern Rule:** Never place white text directly over `#F2C94C` (fails contrast) or over pale pastel cards. Never copy `POSify Rx`'s dark-band contrast bug (always verify nested white cards explicitly reset text color to `--ink-900`!).
 
 ### Motion, Parallax & Anti-AI Craft Rules
 - **What made v1 look "AI-made" (banned going forward):** Pill-shaped eyebrow badges above every section; identical box-inside-box symmetry; generic green radial glow; emoji icons; rigid static layout; gradient-card clichés.
 - **What makes it look human-designed:**
-  - Numbered typographic section indexes (`০১ — অফলাইন কাউন্টার`) with a thin horizontal rule instead of tinted pill badges.
+  - Plain, clean typographic section subtitles (no pill badges, no icons/diamonds/dashes, no `০১ —` / `01 —` numbering prefixes).
+  - Official vector payment logos inside uniform crisp white tiles (`126×56px` grid) for bKash, Nagad, Rocket, Visa, Mastercard, and DBBL Nexus (`docs/design-preview/assets/payments/`).
   - Asymmetric warm-paper & dark-aubergine editorial bands with **subtle SVG paper grain** (`opacity: ~0.025`).
   - **Sliding hairline underline tabs** instead of heavy filled pill bars for Feature Pillars.
   - **Natural, restrained scroll parallax** (`transform: translate3d` via `requestAnimationFrame`) on hero layered artifacts (Day Book, tilted thermal receipt, *baki* slip), whisper-soft watermark numerals/glyphs, and the Android phone frame inside the dark chapter.
@@ -87,11 +88,11 @@ Designed to feel **crafted by a real product studio** — rich architectural **R
 
 | Role | Bangla (`bn`) | English (`en`) | Codes / Batch / SKUs |
 | :--- | :--- | :--- | :--- |
-| **Display & Headings** | **`Hind Siliguri`** (600, 700) | **`Fraunces`** (600, 700) / **`Plus Jakarta Sans`** (700, 800) | — |
-| **UI Body & Labels** | **`Hind Siliguri`** (400, 500, 600) | **`Plus Jakarta Sans`** (400, 500, 600) | — |
-| **Numbers, Batch, Invoice #** | **`Hind Siliguri`** + `tabular-nums` | **`Plus Jakarta Sans`** + `tabular-nums` | **`JetBrains Mono`** (500) |
+| **Display & Headings** | **`Noto Sans Bengali`** (600, 700, 800) | **`Fraunces`** (600, 700) / **`Plus Jakarta Sans`** (700, 800) | — |
+| **UI Body & Labels** | **`Noto Sans Bengali`** (400, 500, 600) | **`Plus Jakarta Sans`** (400, 500, 600) | — |
+| **Numbers, Batch, Invoice #** | **`Noto Sans Bengali`** + `tabular-nums` | **`Plus Jakarta Sans`** + `tabular-nums` | **`JetBrains Mono`** (500) |
 
-- **Why `Hind Siliguri`?** Purpose-built for UI legibility across dense Bangla conjuncts (`যুক্তাক্ষর`) — stays razor sharp inside small POS table rows, mobile badges, and 58mm thermal receipt previews.
+- **Why `Noto Sans Bengali`?** Crisp, neutral variable font with balanced proportions across Bangla text, native Bengali digits (`০-৯`), and complex conjuncts (`যুক্তাক্ষর`) — scales cleanly across marketing headlines, dense POS tables, mobile badges, and 58mm thermal receipts.
 - **Line-height rule for Bangla:** Bangla matras/ascenders/descenders need slightly taller line heights than Latin! Always set **`line-height: 1.3–1.4`** for Bangla headings (never `1.05`!) and **`1.55–1.65`** for Bangla body text to prevent top/bottom glyph clipping.
 - **Numeral Policy:**
   - Marketing site in `bn` mode: **Bangla digits (`০-৯`)** — feels warm & truly Bangladeshi (`৳৫৯৯`, `৩০ দিন ফ্রি`, `৳৬,০০০/বছর`).
