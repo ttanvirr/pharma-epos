@@ -9,10 +9,11 @@ You are building our offline-first SaaS ePOS platform for Bangladeshi small-to-m
 
 First, read every project guide in order before writing any code:
 1. AGENTS.md
-2. docs/inspiration.md
-3. docs/design-guide.md
-4. docs/technical-plan.md
-5. docs/design-preview/index.html
+2. docs/PROJECT_MEMORY.md
+3. docs/inspiration.md
+4. docs/design-guide.md
+5. docs/technical-plan.md
+6. docs/design-preview/index.html
 
 Inspect the current workspace directory and git status (if initialized) to detect which phase is already complete and what needs to be built next. Follow AGENTS.md strictly:
 - Keep the working codename (OshudKhata / ওষুধখাতা) centralized in packages/config and packages/i18n so renaming later takes one edit.
@@ -22,5 +23,5 @@ Inspect the current workspace directory and git status (if initialized) to detec
 - Enforce all core invariants: multi-tenant org_id/branch_id on every business table, money stored in BIGINT paisa (never floats), stock stored in atomic base units via append-only stock_movements, local-first outbox sync with client_tx_id idempotency, FEFO batch selection with hard expired-batch blocking, and server-side verified payment webhooks.
 - Do not add Phase 2 backlog features (AI invoice scan, SMS campaigns, QR storefront) unless I explicitly ask.
 
-Start by giving me a brief status summary of the repo (5 lines max), then execute the next incomplete phase from docs/technical-plan.md cleanly. Begin from Phase 0 (Foundation: monorepo scaffold, shared packages, business-logic unit tests, Prisma PostgreSQL schema & migrations, and a sample medicine catalog seed script) if no apps/ or packages/ exist yet. Verify with typecheck, lint, and tests before reporting back, and stop at a clean working checkpoint after completing the phase so I can review before moving to the next phase.
+Start by giving me a brief status summary of the repo (5 lines max), then execute the next incomplete phase from docs/technical-plan.md cleanly. Begin from Phase 0 (Foundation: monorepo scaffold, shared packages, business-logic unit tests, Prisma PostgreSQL schema & migrations, and a sample medicine catalog seed script) if no apps/ or packages/ exist yet. Verify with typecheck, lint, and tests before reporting back, update docs/PROJECT_MEMORY.md (Current State, completed phase, and any new decisions/gotchas), and stop at a clean working checkpoint after completing the phase so I can review before moving to the next phase.
 ```

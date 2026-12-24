@@ -4,10 +4,11 @@
 > **Product:** Offline-first, Bangla-first SaaS ePOS for Bangladeshi small-to-medium pharmacies (Web POS + Android Expo App + Marketing/Billing Site + Multi-Branch Enterprise).
 
 Read these documents before making architecture, UI, or product changes:
-1. [docs/inspiration.md](./docs/inspiration.md) — Competitor audit, screenshots & positioning wedge
-2. [docs/design-guide.md](./docs/design-guide.md) — Design tokens, Bangla/English typography, components & screen specs
-3. [docs/technical-plan.md](./docs/technical-plan.md) — Monorepo, PostgreSQL schema, offline sync engine, BD billing & roadmap
-4. [docs/design-preview/index.html](./docs/design-preview/index.html) — Approved interactive UI reference (4 surfaces)
+1. [docs/PROJECT_MEMORY.md](./docs/PROJECT_MEMORY.md) — Living handoff, current phase & locked decisions (update after each phase!)
+2. [docs/inspiration.md](./docs/inspiration.md) — Competitor audit, screenshots & positioning wedge
+3. [docs/design-guide.md](./docs/design-guide.md) — Design tokens, Bangla/English typography, components & screen specs
+4. [docs/technical-plan.md](./docs/technical-plan.md) — Monorepo, PostgreSQL schema, offline sync engine, BD billing & roadmap
+5. [docs/design-preview/index.html](./docs/design-preview/index.html) — Approved interactive UI reference (4 surfaces)
 
 ---
 
