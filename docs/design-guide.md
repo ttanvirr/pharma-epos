@@ -27,18 +27,20 @@ No product name is locked yet, so every doc and config uses `OshudKhata` / `ও�
 
 ## 2. Color System (Semantic Design Tokens)
 
-Designed to feel **crafted by a real product studio** — rich architectural **Royal Indigo + Deep Aubergine on warm stone paper**, deliberately avoiding both the **overused forest-green AI/pharmacy template look** (`POSify Rx`, `MediPharma24`, `MitiMed`) and **tacky neon purple-to-magenta gradients** (`MediPOS`).
+Designed to feel **crafted by a real product studio** — Employo-inspired **Sky-to-Cobalt Blues + Deep Slate-Navy on warm stone paper**, deliberately avoiding both the **overused forest-green AI/pharmacy template look** (`POSify Rx`, `MediPharma24`, `MitiMed`) and **tacky neon purple-to-magenta gradients** (`MediPOS`).
 
 ### Core Palette
 
-| Token | Hex | Usage | Contrast Verified |
+| Token | Hex / Value | Usage | Contrast Verified |
 | :--- | :--- | :--- | :--- |
 | `--brand-950` | `#0F172B` | Employo deep slate-navy — dark bands, Android chapter, highlighted Yearly card, footer | White text: **17.8:1** (AAA) |
-| `--brand-900` | `#1E67AF` | Employo deep cobalt blue — pressed primary states, chart highlight, card payment tag | White text: **5.9:1** (AA+) |
-| `--brand-700` | `#2563EB` | **Primary Brand (Employo Royal Blue)** — main CTAs, active nav/tabs, brand links | White text: **5.17:1** (AA) |
-| `--brand-600` | `#29ABE2` | Employo sky-cyan accent — decorative rings & subtle highlights | Accent / border only |
+| `--brand-900` | `#0369A1` | Deep ocean blue — pressed/hover states, info text | White text: **5.93:1** (AA+) |
+| `--brand-700` | `#0B7EB5` | **Primary Brand (Sky-Ocean Blue)** — links, active tab text, base of button gradient | White text: **4.50:1** (AA) |
+| `--brand-600` | `#29ABE2` | Employo sky-cyan accent — decorative rings & chart bars *(never white text on `#29ABE2` — `2.62:1`!)* | Non-text / dark ink (`6.81:1`) |
 | `--brand-100` | `#E5F5FF` | Employo ice-blue active tint (hover `#DCEFFF`) | `--brand-950` text: **15.9:1** |
 | `--brand-50` | `#F7F9FB` | Employo pale sky-blue surface wash | `--ink-900` text: **16.0:1** |
+| `--brand-grad` | `linear-gradient(135deg, #0B7EB5 0%, #0369A1 55%, #1E67AF 100%)` | Primary buttons (`.btn-primary`), active `বাংলা \| EN` pill, active POS category chip, sliding tab underline, phone hero card *(hover: `#096E9E → #025A8B → #175494`)* | White text: **4.50–5.93:1** (AA+) |
+| `--chart-blue-h` / `--chart-blue-v` | `#4CC3F0 → #29ABE2` (`90deg` / `180deg`) | Lighter **sky-cyan gradients** exclusively for charts & progress bars (no text overlaid; pair with matched `#29ABE2` vs `#D7D1C6` legend swatches) | Graphical UI |
 | `--surface-canvas` | `#FAF9F7` | Warm alabaster paper background (soft, calm for 10-hour counter shifts) | `--ink-900` text: **16.1:1** |
 | `--surface-stone` | `#F2EFE9` | Alternating warm editorial band surface (zero card-soup!) | `--ink-900` text: **14.9:1** |
 | `--surface-card` | `#FFFFFF` | Paper cards, POS cart panel, modals, tables | `--ink-900` text: **16.8:1** |
@@ -64,7 +66,7 @@ Designed to feel **crafted by a real product studio** — rich architectural **R
 | **Online / Synced / Valid Batch** | `--ok-bg` | `--ok-fg` | `#EBF7F2` / `#0F7A52` | `●` CheckCircle + *"সিঙ্কড"* / *"বৈধ"* |
 | **Offline Queued / Near Expiry (≤60d)** | `--warn-bg` | `--warn-fg` | `#FEF7E6` / `#A16207` | `◐` CloudOff / Clock + *"অফলাইন · ৩টি বাকি"* / *"মেয়াদ ৪২ দিন"* |
 | **Expired / Hard-Blocked / Overdue *Baki*** | `--danger-bg` | `--danger-fg` | `#FEF2F2` / `#B91C1C` | `⊘` Ban / AlertTriangle + *"মেয়াদোত্তীর্ণ — বিক্রি বন্ধ"* |
-| **Syncing / Info / Transfer In-Transit** | `--info-bg` | `--info-fg` | `#EFF6FF` / `#155DFC` | `↻` RefreshCw + *"সিঙ্ক হচ্ছে…"* |
+| **Syncing / Info / Transfer In-Transit** | `--info-bg` | `--info-fg` | `#EFF6FF` / `#0369A1` | `↻` RefreshCw + *"সিঙ্ক হচ্ছে…"* |
 | **Payment Method Tags** | Soft tint | Brand-faithful | Cash `#0F172B` · bKash `#E2136E` · Nagad `#EA580C` · Rocket `#8C3494` · Card `#1E67AF` · *Baki* `#B91C1C` | Text label + subtle dot/badge |
 
 > **Anti-Pattern Rule:** Never place white text directly over `#F2C94C` (fails contrast) or over pale pastel cards. Never copy `POSify Rx`'s dark-band contrast bug (always verify nested white cards explicitly reset text color to `--ink-900`!).
@@ -74,8 +76,9 @@ Designed to feel **crafted by a real product studio** — rich architectural **R
 - **What makes it look human-designed:**
   - Plain, clean typographic section subtitles (no pill badges, no icons/diamonds/dashes, no `০১ —` / `01 —` numbering prefixes).
   - Official vector payment logos inside uniform crisp white tiles (`126×56px` grid) for bKash, Nagad, Rocket, Visa, Mastercard, and DBBL Nexus (`docs/design-preview/assets/payments/`).
-  - Asymmetric warm-paper & dark-aubergine editorial bands with **subtle SVG paper grain** (`opacity: ~0.025`).
-  - **Sliding hairline underline tabs** instead of heavy filled pill bars for Feature Pillars.
+  - Asymmetric warm-paper & dark slate-navy (`#0F172B`) editorial bands with **subtle SVG paper grain** (`opacity: ~0.025`).
+  - **Sliding hairline underline tabs** instead of heavy filled pill bars for Feature Pillars (`box-shadow: inset 0 -1px 0 var(--border)`, `.tab-ink` at `left: 0; bottom: 0;`, `overflow-y: hidden; scrollbar-width: none;` — prevents Windows vertical scrollbars!).
+  - Reserve **subtle translucent tonal corner arcs** (like Employo's hero/action cards) for **1–2 large callout cards** (e.g., Android mini-phone & home KPI card), not small buttons.
   - **Natural, restrained scroll parallax** (`transform: translate3d` via `requestAnimationFrame`) on hero layered artifacts (Day Book, tilted thermal receipt, *baki* slip), whisper-soft watermark numerals/glyphs, and the Android phone frame inside the dark chapter.
   - **Smooth scroll reveals** (`IntersectionObserver` with safe visible fallback so content never gets trapped invisible!) + smooth `grid-template-rows` FAQ accordions + top `2px` scroll progress hairline.
   - **Accessibility:** Honor `prefers-reduced-motion: reduce` — disable parallax displacement & stagger animations immediately when enabled.
@@ -123,7 +126,11 @@ Designed to feel **crafted by a real product studio** — rich architectural **R
   - Cards / Modals: `16px`
   - Hero device frames / Featured section shells: `20–24px`
   - Thermal receipt preview: `4px` with subtle dashed tear edge
-- **Elevation:** Flat-first! Prefer crisp `1px solid var(--border-subtle)` borders + subtle soft shadow (`0 4px 20px -4px rgba(6,46,39,0.08)` on lifted mockups & modals only). Avoid heavy muddy drop shadows.
+- **Buttons (Unified, Breathable Padding for Bangla + Latin):**
+  - Standard `.btn` (and floating chat pill): `padding: 13px 24px; min-height: 46px; font-size: 14.5px; line-height: 1.25;` (applies equally to primary, secondary, gold, and ghost — **no** shrinking `.btn-ghost` padding override!).
+  - Compact `.btn-sm` (navbar, POS cards, cart header, modal chat): `padding: 10px 18px; min-height: 40px; font-size: 13.5px; line-height: 1.25;`.
+  - Android `.btn-touch`: `padding: 13px 22px; min-height: 48px; font-size: 14px; line-height: 1.25;`.
+- **Elevation:** Flat-first! Prefer crisp `1px solid var(--border-subtle)` borders + subtle soft shadow (`0 1px 2px rgba(15,23,43,0.04), 0 14px 36px -16px rgba(15,23,43,0.14)` on lifted mockups & modals only). Avoid heavy muddy drop shadows.
 - **Icon Library:** **Lucide Icons** (`lucide-react` / `lucide-react-native`) or **Phosphor Icons**, consistent `1.75–2px` stroke width, sizes `16 / 20 / 24`. **No emojis as structural UI icons.**
 - **Motion:** Subtle, calm, respectful of `prefers-reduced-motion`: fast press feedback (`100–140ms`), sync pulse only while actively syncing, smooth pill transitions (`200ms ease-out`). Never use scroll-reveal `opacity: 0` traps that keep sections invisible!
 
@@ -133,14 +140,14 @@ Designed to feel **crafted by a real product studio** — rich architectural **R
 
 ### 5.1 Persistent Sync Status Pill (Mandatory in POS & Android!)
 Always visible in the top bar (one glance gives the cashier peace of mind):
-- **`● অনলাইন · সিঙ্কড`** (`#ECFDF5` / `#047857`) — all local bills backed up
-- **`◐ অফলাইন · ৪টি বিল বাকি`** (`#FFFBEB` / `#B45309`) — internet cut; clicking shows the Outbox queue drawer
-- **`↻ সিঙ্ক হচ্ছে…`** (`#EFF6FF` / `#1D4ED8`) — uploading queued bills sequentially
+- **`● অনলাইন · সিঙ্কড`** (`#EBF7F2` / `#0F7A52`) — all local bills backed up
+- **`◐ অফলাইন · ৪টি বিল বাকি`** (`#FEF7E6` / `#A16207`) — internet cut; clicking shows the Outbox queue drawer
+- **`↻ সিঙ্ক হচ্ছে…`** (`#EFF6FF` / `#0369A1`, border `#BEDBFF`) — uploading queued bills sequentially
 - **`⚠ ১টি সমন্বয় দরকার`** (`#FEF2F2` / `#B91C1C`) — e.g. negative stock conflict after two offline tills sold the last strip; tapping opens owner review
 
 ### 5.2 Language Switcher (`বাংলা | EN`)
-- Lives in the top header of **Marketing, Web POS, and Android Settings** (always 1 tap!).
-- Instantly switches ALL copy, date formats, navigation, modals, receipts, and error messages. Persists in `localStorage` / `AsyncStorage` + user profile in DB.
+- Lives directly inside the **main navbar** of **Marketing Website, Web POS topbar, Dashboard header, and Android header** (never hidden inside a separate preview/settings bar only!).
+- Light-surface segmented control (`--sunken` track, `--border-hi` outline, active pill `--brand-grad` with white text) — stays synchronized across surfaces and persists in `localStorage` / `AsyncStorage` + user profile in DB.
 
 ### 5.3 Floating Chat Support Button
 - User requested **no custom Enterprise sales gating, but chat open to talk**.
@@ -158,7 +165,7 @@ Desktop `>=1024px` split layout:
   - Each line: Brand + Batch pill + **Unit Toggle (`পিস | পাতা | বক্স`)** + `− / qty / +` + MRP line total
   - Optional **Customer lookup by phone** (shows live **`বাকি: ৳১,২৪০`** before completing the sale!)
   - Discount (৳ or %) + Net Payable (`tabular-nums`, huge bold)
-  - Primary Button: **`বিল সম্পন্ন করুন · F9`** → opens **Split Payment Sheet** (`নগদ` / `বিকাশ` / `নগদ MFS` / `কার্ড` / `বাকি` + optional TxnID + change calculator + **`প্রিন্ট ৫৮/৮০ মিমি`** or **`WhatsApp / QR রসিদ`**).
+  - Primary Button: **`বিল সম্পন্ন করুন · F9`** → opens **Split Payment Sheet** (`ক্যাশ` / `bKash` / `Nagad` / `কার্ড` / `বাকি` + optional TxnID + change calculator + **`প্রিন্ট ৫৮/৮০ মিমি`** or **`WhatsApp / QR রসিদ`**).
 - **Keyboard Shortcuts:** `F2` Search · `F4` Cycle Unit · `F6` Hold Bill · `F8` Add *Baki* Customer · `F9` Checkout · `Esc` Close Modal.
 
 ### 5.5 Android App (`Expo`) — 4 Bottom Tabs
@@ -172,12 +179,12 @@ Respect safe-area insets; minimum `48dp × 48dp` touch targets everywhere; high-
 - **Top Cash Memo Strip:** Tilted red stamp **`প্রথম ৩০ দিন ফ্রি` / `First 30 days free`** showing all single-branch features at `৳0`, `৳0 setup fee`, `No credit card required`.
 - **3 Transparent Cards Side-by-Side (NO "Custom" form!):**
   1. **মাসিক (Monthly — Single Branch):** **`৳৫৯৯`** `/মাস` — Unlimited SKUs/invoices/customers, Web + Android, offline sync, 30k+ DB, thermal/QR receipt.
-  2. **বার্ষিক (Yearly — Single Branch, ★ Featured Dark Aubergine Card):** **`৳৬,০০০`** `/বছর` *(crossed out `৳৭,১৮৮` · `৳৫০০/মাস সমতুল্য · ১,১৮৮ টাকা সাশ্রয়` · Butter-Gold badge `প্রায় ২ মাস ফ্রি`)* — Everything in Monthly + priority WhatsApp onboarding + free Excel stock import help.
+  2. **বার্ষিক (Yearly — Single Branch, ★ Featured Dark Slate-Navy Card `#0F172B`):** **`৳৬,০০০`** `/বছর` *(crossed out `৳৭,১৮৮` · `৳৫০০/মাস সমতুল্য · ১,১৮৮ টাকা সাশ্রয়` · Butter-Gold badge `প্রায় ২ মাস ফ্রি`)* — Everything in Monthly + priority WhatsApp onboarding + free Excel stock import help.
   3. **এন্টারপ্রাইজ (Multi-Branch, Single Account):** **`৳১,৪৯৯`** `/মাস` *(or `৳১৫,০০০/বছর` — `[Suggested default, editable in config]`)* — Up to 3 branches under **one owner login** (`+৳৪০০/অতিরিক্ত শাখা`), consolidated P&L, inter-branch stock transfer (batch preserved), central price catalog, offline branch monitor, role permissions & audit log. CTA: **`৩০ দিন ফ্রি শুরু করুন`** + secondary link **`প্রশ্ন আছে? চ্যাট করুন`**!
-- **Payment Trust Row:** `[bKash]` `[Nagad]` `[Rocket]` `[Visa]` `[Mastercard]` `[DBBL Nexus]` — clear note: *"ট্রায়াল শেষে অটো-কাটা হবে না; ওয়েব পোর্টাল থেকে এক ক্লিকে পেমেন্ট করুন।"*
+- **Payment Trust Row:** Two-column warm-paper container (`#FAF9F7`, hairline border, `18px` radius): copy + 3 quiet trust points (*তাৎক্ষণিক অ্যাক্টিভেশন · ডাউনলোডযোগ্য ইনভয়েস · SSL এনক্রিপ্টেড চেকআউট*) on the left, and a uniform **`3×2` white tile grid (`126×56px` desktop / `2×3` mobile)** displaying official vector SVGs from `docs/design-preview/assets/payments/` (`bKash`, `Nagad`, `Rocket`, `Visa`, `Mastercard`, `DBBL Nexus`).
 
 ### 5.7 Thermal Receipt Layout (58mm & 80mm)
-- Crisp monospace-like alignment, black-only high contrast, pharmacy name + Drug License # + Branch address at top, Bangla OR English per user preference, Voucher/Invoice #, Date & Time, item rows (`Napa Extra · 2 পাতা · ৳36`), Payment split (`নগদ ৳500`, `বিকাশ ৳200`, `বাকি ৳89`), Customer *baki* remaining balance, tiny QR code linking to digital receipt, and gentle footer: *"`ওষুধখাতা` দিয়ে তৈরি"*.
+- Crisp monospace-like alignment, black-only high contrast, pharmacy name + Drug License # + Branch address at top, Bangla OR English per user preference, Voucher/Invoice #, Date & Time, item rows (`Napa Extra · 2 পাতা · ৳50`), Payment split (`ক্যাশ ৳100`, `bKash ৳100`, `বাকি ৳89`), Customer *baki* remaining balance, tiny QR code linking to digital receipt, and gentle footer: *"`ওষুধখাতা` দিয়ে তৈরি"*.
 
 ---
 
@@ -187,7 +194,7 @@ Respect safe-area insets; minimum `48dp × 48dp` touch targets everywhere; high-
 2. **Hero:** Bangla-first headline + dual-device transaction-flow mockup (Thermal Receipt + Day Book + *Baki* + live Sync Badge) + primary **`৩০ দিন ফ্রি শুরু করুন`** + secondary **`লাইভ ডেমো দেখুন`** + Google Play badge + 4 micro-checks (`কার্ড লাগবে না · অফলাইনে চলে · ৳০ সেটআপ ফি · বিকাশ/নগদ/কার্ড`)
 3. **Interactive Offline Simulator ("ইন্টারনেট চলে গেলেও থামবে না"):** Live toggle to cut internet → bill saves locally → reconnect → animates synced!
 4. **Progressive-Disclosure Feature Pillars (5 Tabs — Square-inspired):** `দ্রুত বিলিং ও POS` · `ব্যাচ, FEFO ও মেয়াদ` · `বাকি খাতা ও সাপ্লায়ার` · `হিসাব ও ডে-বুক` · `স্টাফ ও রিপোর্ট`
-- **Android App Showcase:** Deep aubergine (`#171230`) band + Bangla phone mockup (`শুভ সন্ধ্যা, রহিম ভাই`, camera scan, Bluetooth thermal print, owner alerts) + Play Store badge
+- **Android App Showcase:** Deep slate-navy (`#0F172B`) band + Bangla phone mockup (`শুভ সন্ধ্যা, রহিম ভাই`, camera scan, Bluetooth thermal print, owner alerts) + Play Store badge
 6. **Multi-Branch Enterprise Hub (5 Vertical Tabs — AT Pharma-inspired):** `সব শাখার ড্যাশবোর্ড` · `স্টক ট্রান্সফার` · `কেন্দ্রীয় মূল্য তালিকা` · `স্টাফ রোল ও অডিট` · `শাখাভিত্তিক লাভ-ক্ষতি` showing Mirpur, Dhanmondi, Uttara connected to **One Owner Account** (with 1 branch intentionally showing `◐ অফলাইন · সিঙ্ক অপেক্ষায়`!)
 7. **Cash Memo Trial Stamp + 3 Transparent Pricing Cards + bKash/Nagad/Card Badges**
 8. **Concise FAQ Accordion (8 real questions)** — trial, offline, printers, 30k medicines, bKash/Nagad billing, multi-branch, data safety, after-trial read-only guarantee
@@ -200,6 +207,8 @@ Respect safe-area insets; minimum `48dp × 48dp` touch targets everywhere; high-
 - [ ] Every visible string exists in both `bn` and `en` with zero missing keys or untranslated stubs
 - [ ] All pricing & trial numbers (`৩০ দিন`, `৳৫৯৯`, `৳৬,০০০`, `৳১,৪৯৯`) match identically across Hero, Pricing, FAQ, Checkout, and Dashboard
 - [ ] Parallax & scroll reveals feel calm and automatically respect `prefers-reduced-motion: reduce`
+- [ ] Horizontal tab bars show zero vertical scrollbars on Windows (`overflow-y: hidden`, `.tab-ink` flush at `bottom: 0`)
+- [ ] Chart legends use matched color swatches (e.g., `#29ABE2` sales vs `#D7D1C6` purchases) and buttons use unified padding tokens
 - [ ] Zero contrast failures (`>= 4.5:1` on text, `>= 3:1` on icons/borders); nested white cards inside dark sections stay crisp
 - [ ] Bangla ascenders/descenders/conjuncts never clip inside buttons, chips, inputs, or table cells
 - [ ] Verified at `360px` (budget Android phone), `768px` (tablet), and `1280px–1440px` (desktop counter)

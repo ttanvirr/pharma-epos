@@ -9,13 +9,18 @@
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   :root {
-    /* ===== BLUE TOKENS FROM EMPLOYO DASHBOARD (ALL OTHER COLORS UNCHANGED) ===== */
+    /* ===== OPTION 1: EMPLOYO SKY-TO-COBALT GRADIENT (AA+ WITH WHITE TEXT; OTHER COLORS UNCHANGED) ===== */
     --brand-950: #0F172B;   /* Employo deep slate-navy dark bands, featured card, footer */
-    --brand-900: #1E67AF;   /* Employo deep cobalt blue (pressed/hover & chart highlight) */
-    --brand-700: #2563EB;   /* Employo royal blue (primary CTA, active nav/tab, links) */
+    --brand-900: #0369A1;   /* Deep ocean blue (pressed/hover & high-contrast states) */
+    --brand-700: #0B7EB5;   /* Sky-ocean primary (4.50:1 w/ white) */
     --brand-600: #29ABE2;   /* Employo sky-cyan accent (highlights & decorative rings) */
     --brand-100: #E5F5FF;   /* Employo ice-blue active highlight (hover #DCEFFF) */
     --brand-50:  #F7F9FB;   /* Employo pale sky-blue surface wash */
+    --brand-grad: linear-gradient(135deg, #0B7EB5 0%, #0369A1 55%, #1E67AF 100%);
+    --brand-grad-hover: linear-gradient(135deg, #096E9E 0%, #025A8B 55%, #175494 100%);
+    --brand-grad-vert: linear-gradient(180deg, #0B7EB5 0%, #1E67AF 100%);
+    --chart-blue-h: linear-gradient(90deg, #4CC3F0 0%, #29ABE2 100%);
+    --chart-blue-v: linear-gradient(180deg, #4CC3F0 0%, #29ABE2 100%);
 
     --canvas:    #FAF9F7;   /* Warm alabaster paper */
     --stone:     #F2EFE9;   /* Alternating editorial band */
@@ -43,7 +48,7 @@
     --danger-bg: #FEF2F2;
     --danger-fg: #B91C1C;
     --info-bg:   #EFF6FF;
-    --info-fg:   #155DFC;
+    --info-fg:   #0369A1;
 
     /* BD payment rails */
     --bkash:  #E2136E;
@@ -137,7 +142,7 @@
     color: var(--ink-500); transition: .18s var(--ease-out); line-height: 1.2;
   }
   .lang-btn:hover { color: var(--ink-900); }
-  .lang-btn.active { background: var(--brand-700); color: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,43,.16); }
+  .lang-btn.active { background: var(--brand-grad); color: #FFFFFF; box-shadow: 0 1px 2px rgba(15,23,43,.16); }
 
   .net-toggle {
     padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
@@ -176,10 +181,10 @@
   }
   .btn:active { transform: scale(.985) translateY(1px); }
   .btn-primary {
-    background: var(--brand-700); color: #fff;
-    box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 8px 20px -8px rgba(37,99,235,.5);
+    background: var(--brand-grad); color: #fff;
+    box-shadow: 0 1px 0 rgba(255,255,255,.2) inset, 0 8px 20px -8px rgba(11,126,181,.55);
   }
-  .btn-primary:hover { background: var(--brand-900); transform: translateY(-1px); }
+  .btn-primary:hover { background: var(--brand-grad-hover); transform: translateY(-1px); box-shadow: 0 1px 0 rgba(255,255,255,.22) inset, 0 12px 24px -10px rgba(3,105,161,.62); }
   .btn-secondary { background: #fff; color: var(--ink-900); border: 1px solid var(--border-hi); }
   .btn-secondary:hover { background: var(--stone); border-color: var(--ink-500); }
   .btn-gold {
@@ -286,8 +291,8 @@
   .hero-grid-bg {
     position: absolute; inset: 0; pointer-events: none; z-index: 0;
     background-image:
-      linear-gradient(to right, rgba(37,99,235,.048) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(37,99,235,.048) 1px, transparent 1px);
+      linear-gradient(to right, rgba(11,126,181,.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11,126,181,.05) 1px, transparent 1px);
     background-size: 64px 64px;
     mask-image: radial-gradient(ellipse 75% 70% at 72% 40%, #000 10%, transparent 78%);
     -webkit-mask-image: radial-gradient(ellipse 75% 70% at 72% 40%, #000 10%, transparent 78%);
@@ -393,14 +398,21 @@
 
   /* ===== FEATURE PILLARS (SLIDING UNDERLINE TABS + HAIRLINE SPEC LIST) ===== */
   .white-band { background: #FFFFFF; border-bottom: 1px solid var(--border); }
-  .pillar-tabs-wrap { position: relative; display: flex; gap: 28px; border-bottom: 1px solid var(--border); margin: 30px 0 32px; overflow-x: auto; padding-bottom: 0; }
+  .pillar-tabs-wrap {
+    position: relative; display: flex; gap: 28px;
+    box-shadow: inset 0 -1px 0 var(--border);
+    margin: 30px 0 32px;
+    overflow-x: auto; overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  .pillar-tabs-wrap::-webkit-scrollbar { display: none; }
   .pillar-tab {
     padding: 12px 0 14px; font-size: 14.5px; font-weight: 600; color: var(--ink-500);
-    white-space: nowrap; transition: color .18s; position: relative;
+    white-space: nowrap; transition: color .18s; position: relative; flex-shrink: 0;
   }
   .pillar-tab:hover { color: var(--ink-900); }
   .pillar-tab.active { color: var(--brand-700); }
-  .tab-ink { position: absolute; bottom: -1px; height: 2.5px; background: var(--brand-700); transition: transform .28s var(--ease-out), width .28s var(--ease-out); border-radius: 2px; }
+  .tab-ink { position: absolute; left: 0; bottom: 0; height: 2.5px; background: var(--brand-grad); transition: transform .28s var(--ease-out), width .28s var(--ease-out); border-radius: 2px; }
   .pillar-panel {
     display: grid; grid-template-columns: .95fr 1.25fr; gap: 48px; align-items: start;
     animation: hero-rise .34s var(--ease-out);
@@ -452,7 +464,15 @@
     will-change: transform;
   }
   .mini-phone-screen { background: var(--canvas); color: var(--ink-900); border-radius: 27px; overflow: hidden; }
-  .mp-top { background: var(--brand-700); color: #fff; padding: 18px 15px 20px; }
+  .mp-top {
+    background: var(--brand-grad); color: #fff; padding: 18px 15px 20px;
+    position: relative; overflow: hidden;
+  }
+  .mp-top::after {
+    content: ""; position: absolute; right: -26px; top: -24px; width: 108px; height: 108px;
+    border-radius: 50%; background: rgba(255,255,255,.1); pointer-events: none;
+  }
+  .mp-top > * { position: relative; z-index: 1; }
   .mp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
   .mp-kpi { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px; font-size: 11px; color: var(--ink-500); }
   .mp-kpi strong { display: block; font-size: 15px; color: var(--ink-900); margin-top: 2px; }
@@ -483,7 +503,7 @@
   .branch-bar { margin-bottom: 13px; }
   .branch-bar-top { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
   .bar-track { height: 7px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
-  .bar-fill { height: 100%; background: var(--brand-700); border-radius: 999px; transition: width .5s var(--ease-out); }
+  .bar-fill { height: 100%; background: var(--chart-blue-h); border-radius: 999px; transition: width .5s var(--ease-out); }
   .transfer-strip { margin-top: 16px; padding: 11px 14px; border-radius: 10px; background: var(--brand-50); border: 1px solid var(--brand-100); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; }
 
   /* ===== PRICING (EDITORIAL HEADER + TILTED CASH MEMO + ELEVATED YEARLY) ===== */
@@ -646,7 +666,7 @@
   @media (max-width: 980px) { .pos-body { grid-template-columns: 1fr; } }
   .pos-cats { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
   .cat-chip { padding: 6px 13px; border-radius: 8px; font-size: 12.5px; font-weight: 600; background: #fff; border: 1px solid var(--border); color: var(--ink-700); transition: .15s; }
-  .cat-chip.active { background: var(--brand-950); color: #fff; border-color: var(--brand-950); }
+  .cat-chip.active { background: var(--brand-grad); color: #fff; border-color: transparent; }
   .med-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 11px; }
   .med-card { background: #fff; border: 1px solid var(--border); border-radius: 13px; padding: 13px; display: flex; flex-direction: column; gap: 7px; transition: border-color .15s, transform .15s var(--ease-out), box-shadow .18s; }
   .med-card:hover:not(.is-expired) { border-color: var(--brand-700); transform: translateY(-2px); box-shadow: var(--shadow-paper); }
@@ -704,7 +724,7 @@
   .chart-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; height: 170px; padding-top: 12px; border-bottom: 1px solid var(--border); }
   .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
   .bar-pair { display: flex; align-items: flex-end; gap: 4px; width: 100%; justify-content: center; height: 140px; }
-  .bar-sale { width: 42%; max-width: 24px; background: var(--brand-700); border-radius: 5px 5px 0 0; transition: height .4s var(--ease-out); }
+  .bar-sale { width: 42%; max-width: 24px; background: var(--chart-blue-v); border-radius: 5px 5px 0 0; transition: height .4s var(--ease-out); }
   .bar-pur { width: 42%; max-width: 24px; background: #D7D1C6; border-radius: 5px 5px 0 0; transition: height .4s var(--ease-out); }
   .bar-lbl { font-size: 11px; color: var(--ink-500); font-weight: 600; }
   .split-bar { display: flex; height: 16px; border-radius: 999px; overflow: hidden; gap: 2px; margin: 12px 0 16px; }
@@ -1285,7 +1305,13 @@
     <div class="kpi-grid" id="dash-kpis"></div>
     <div class="dash-2col">
       <div class="panel">
-        <h3><span data-t="d_chart_t">গত ৭ দিনের বিক্রি বনাম ক্রয়</span><span style="font-size:11.5px;color:var(--ink-500);font-weight:600" data-t="d_chart_leg">■ বিক্রি  ■ ক্রয়</span></h3>
+        <h3>
+          <span data-t="d_chart_t">গত ৭ দিনের বিক্রি বনাম ক্রয়</span>
+          <span style="display:inline-flex;align-items:center;gap:12px;font-size:12px;color:var(--ink-500);font-weight:600">
+            <span style="display:inline-flex;align-items:center"><span class="swatch" style="background:#29ABE2"></span><span data-t="d_leg_sale">বিক্রি</span></span>
+            <span style="display:inline-flex;align-items:center"><span class="swatch" style="background:#D7D1C6"></span><span data-t="d_leg_pur">ক্রয়</span></span>
+          </span>
+        </h3>
         <div class="chart-bars" id="dash-bars"></div>
       </div>
       <div class="panel">
@@ -1351,8 +1377,8 @@
       <h4 style="margin-top:24px;font-size:13.5px;color:var(--ink-700)" data-t="tok_title">নতুন কালার টোকেন সিস্টেম (Royal Indigo + Warm Paper):</h4>
       <div class="swatch-strip">
         <div class="token-chip"><span class="token-dot" style="background:#0F172B"></span>Navy #0F172B</div>
-        <div class="token-chip"><span class="token-dot" style="background:#2563EB"></span>Blue #2563EB</div>
-        <div class="token-chip"><span class="token-dot" style="background:#29ABE2"></span>Sky #29ABE2</div>
+        <div class="token-chip"><span class="token-dot" style="background:linear-gradient(135deg,#0B7EB5,#0369A1,#1E67AF)"></span>Gradient #0B7EB5 → #1E67AF</div>
+        <div class="token-chip"><span class="token-dot" style="background:#0369A1"></span>Ocean #0369A1</div>
         <div class="token-chip"><span class="token-dot" style="background:#FAF9F7"></span>Paper #FAF9F7</div>
         <div class="token-chip"><span class="token-dot" style="background:#C94A38"></span>Coral #C94A38</div>
         <div class="token-chip"><span class="token-dot" style="background:#F2C94C"></span>Gold #F2C94C</div>
@@ -1497,7 +1523,7 @@ const I18N = {
     cart_net:'মোট প্রদেয়', cart_pay_btn:'বিল সম্পন্ন করুন · F9', kb_search:'সার্চ', kb_unit:'ইউনিট', kb_hold:'হোল্ড', kb_pay:'পেমেন্ট',
     cart_empty:'ওষুধ কার্ডে ক্লিক করে কার্টে যোগ করুন',
     d_title:'মালিকের ড্যাশবোর্ড ও ডে বুক', d_sub:'এক অ্যাকাউন্টে সব শাখার লাইভ বিক্রি, বাকি ও মেয়াদ রিপোর্ট',
-    d_chart_t:'গত ৭ দিনের বিক্রি বনাম ক্রয়', d_chart_leg:'■ বিক্রি  ■ ক্রয়',
+    d_chart_t:'গত ৭ দিনের বিক্রি বনাম ক্রয়', d_leg_sale:'বিক্রি', d_leg_pur:'ক্রয়',
     d_split_t:'পেমেন্ট মাধ্যম অনুযায়ী ভাগ', d_db_t:'ডে বুক (ডাবল এন্ট্রি)', d_balanced:'ডেবিট = ক্রেডিট',
     d_exp_t:'মেয়াদ ও সিঙ্ক সতর্কতা',
     ph_branch:'রহিম ফার্মেসি · মিরপুর', pn_home:'হোম', pn_pos:'বিক্রি', pn_dues:'বাকি', pn_stock:'স্টক',
@@ -1585,7 +1611,7 @@ const I18N = {
     cart_net:'Net Payable', cart_pay_btn:'Complete Sale · F9', kb_search:'Search', kb_unit:'Unit', kb_hold:'Hold', kb_pay:'Pay',
     cart_empty:'Click any medicine card to add to cart',
     d_title:'Owner Dashboard & Day Book', d_sub:'Consolidated live sales, baki & expiry alerts across branches',
-    d_chart_t:'Last 7 Days: Sales vs Purchases', d_chart_leg:'■ Sales  ■ Purchases',
+    d_chart_t:'Last 7 Days: Sales vs Purchases', d_leg_sale:'Sales', d_leg_pur:'Purchases',
     d_split_t:'Payment Method Breakdown', d_db_t:'Day Book (Double Entry)', d_balanced:'Debit = Credit',
     d_exp_t:'Expiry & Sync Alerts',
     ph_branch:'Rahim Pharmacy · Mirpur', pn_home:'Home', pn_pos:'POS', pn_dues:'Baki', pn_stock:'Stock',
@@ -2096,10 +2122,12 @@ function renderPhone() {
   document.querySelectorAll('.ph-nav-btn').forEach(b => b.classList.toggle('active', b.dataset.phtab === state.phTab));
   const body = document.getElementById('ph-body');
   if (state.phTab === 'home') {
-    body.innerHTML = `<div class="ph-card" style="background:var(--brand-700);color:#fff;border:none">
-      <div style="font-size:11.5px;opacity:.85">${L==='bn'?'আজকের মোট বিক্রি':'Today’s Total Sale'}</div>
+    body.innerHTML = `<div class="ph-card" style="background:var(--brand-grad);color:#fff;border:none;position:relative;overflow:hidden">
+      <div style="position:absolute;right:-28px;top:-30px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.11);pointer-events:none"></div>
+      <div style="position:relative;z-index:1">
+      <div style="font-size:11.5px;opacity:.9">${L==='bn'?'আজকের মোট বিক্রি':'Today’s Total Sale'}</div>
       <div class="num" style="font-size:28px;font-weight:800;margin:2px 0">${fmtMoney(18450)}</div>
-      <div style="font-size:11px;opacity:.9">${L==='bn'?'৪৮টি বিল · লাভ ৳৩,৪২০':'48 bills · Profit ৳3,420'}</div></div>
+      <div style="font-size:11px;opacity:.92">${L==='bn'?'৪৮টি বিল · লাভ ৳৩,৪২০':'48 bills · Profit ৳3,420'}</div></div></div>
       <div class="ph-kpis">
         <div class="ph-kpi"><span>bKash</span><strong class="num" style="color:var(--bkash)">${fmtMoney(4250)}</strong></div>
         <div class="ph-kpi"><span>Nagad</span><strong class="num" style="color:var(--nagad)">${fmtMoney(2600)}</strong></div>
