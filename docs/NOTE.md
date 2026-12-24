@@ -1,0 +1,3 @@
+- auto generate barcode lf wish
+- alternate brands based on generics while searching
+- dashbard and apps contruction
