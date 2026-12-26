@@ -70,7 +70,7 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; scroll-padding-top: 124px; }
   body {
     background: var(--canvas);
     color: var(--ink-900);
@@ -267,9 +267,10 @@
   .hero-enter-3 { animation: hero-rise .72s .18s var(--ease-out) both; }
   .hero-enter-4 { animation: hero-rise .72s .26s var(--ease-out) both; }
 
-  /* ===== SITE NAV ===== */
+  /* ===== SITE NAV (STICKY — FLUSH BELOW PREVIEW BAR; top:0 IN PROD) ===== */
   .site-nav {
-    background: rgba(250,249,247,.9); backdrop-filter: blur(10px);
+    position: sticky; top: var(--preview-bar-h, 50px); z-index: 120;
+    background: rgba(250,249,247,.94); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
   }
   .site-nav-inner { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
@@ -507,14 +508,48 @@
   .transfer-strip { margin-top: 16px; padding: 11px 14px; border-radius: 10px; background: var(--brand-50); border: 1px solid var(--brand-100); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; }
 
   /* ===== PRICING (EDITORIAL HEADER + TILTED CASH MEMO + ELEVATED YEARLY) ===== */
-  .pricing-top { display: grid; grid-template-columns: 1.2fr .8fr; gap: 36px; align-items: center; margin-bottom: 42px; }
-  @media (max-width: 860px) { .pricing-top { grid-template-columns: 1fr; } }
+  .pricing-top { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: center; margin-bottom: 84px; }
+  @media (max-width: 860px) { .pricing-top { grid-template-columns: 1fr; gap: 36px; margin-bottom: 54px; } }
+  .cashmemo-slot { display: flex; justify-content: flex-end; padding: 8px 6px 14px; will-change: transform; }
+  @media (max-width: 860px) { .cashmemo-slot { justify-content: flex-start; padding-left: 0; } }
   .cashmemo-card {
     background: #FFFDF8; border: 1px solid var(--border-hi); border-radius: 4px;
     padding: 20px 22px 24px; box-shadow: var(--shadow-paper);
-    transform: rotate(-2.2deg); will-change: transform; position: relative; max-width: 380px; justify-self: end; width: 100%;
+    transform: rotate(-2.2deg); will-change: transform, opacity; position: relative; max-width: 380px; width: 100%;
+    transition: box-shadow .28s var(--ease-out);
   }
-  @media (max-width: 860px) { .cashmemo-card { justify-self: start; transform: rotate(-1deg); } }
+  .cashmemo-card:hover { box-shadow: 0 2px 4px rgba(15,23,43,.06), 0 22px 46px -18px rgba(15,23,43,.22); }
+  .js-anim .cashmemo-slot .cashmemo-card {
+    opacity: 0;
+    transform: translate3d(0, -110px, 0) rotate(-7.5deg) scale(.97);
+  }
+  .js-anim .cashmemo-slot.memo-dropped .cashmemo-card {
+    animation: memo-drop .92s cubic-bezier(.22,1,.36,1) both;
+  }
+  .js-anim .cashmemo-slot .stamp { opacity: 0; }
+  .js-anim .cashmemo-slot.memo-dropped .stamp {
+    animation: memo-stamp .38s cubic-bezier(.22,1,.36,1) .74s both;
+  }
+  @keyframes memo-drop {
+    0%   { opacity: 0; transform: translate3d(0, -110px, 0) rotate(-7.5deg) scale(.97); box-shadow: 0 28px 48px -20px rgba(15,23,43,.16); }
+    38%  { opacity: 1; }
+    68%  { opacity: 1; transform: translate3d(0, 10px, 0) rotate(-.8deg) scale(1.008); box-shadow: 0 6px 14px -8px rgba(15,23,43,.16); }
+    84%  { opacity: 1; transform: translate3d(0, -3px, 0) rotate(-2.5deg) scale(1); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(-2.2deg) scale(1); box-shadow: var(--shadow-paper); }
+  }
+  @keyframes memo-stamp {
+    0%   { opacity: 0; transform: scale(1.48) rotate(-14deg); }
+    65%  { opacity: 1; transform: scale(.93) rotate(-5deg); }
+    100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cashmemo-slot { transform: none !important; }
+    .js-anim .cashmemo-slot .cashmemo-card,
+    .js-anim .cashmemo-slot.memo-dropped .cashmemo-card { opacity: 1; transform: rotate(-2.2deg); animation: none; }
+    .js-anim .cashmemo-slot .stamp,
+    .js-anim .cashmemo-slot.memo-dropped .stamp { opacity: 1; transform: rotate(-6deg); animation: none; }
+  }
+  @media (max-width: 860px) { .cashmemo-card { transform: rotate(-1deg); } }
   .cashmemo-card::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px;
     background: linear-gradient(135deg, #FFFDF8 33.3%, transparent 33.3%), linear-gradient(225deg, #FFFDF8 33.3%, transparent 33.3%);
@@ -527,6 +562,19 @@
   }
   .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; align-items: stretch; }
   @media (max-width: 920px) { .pricing-grid { grid-template-columns: 1fr; } }
+  .plan-help-bar {
+    margin-top: 34px; padding: 26px 4px 0; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+  }
+  .plan-help-left { display: flex; align-items: center; gap: 14px; max-width: 640px; }
+  .plan-help-ico {
+    width: 42px; height: 42px; border-radius: 11px; flex-shrink: 0;
+    background: var(--brand-100); color: var(--brand-900);
+    display: grid; place-items: center;
+  }
+  .plan-help-left h4 { font-size: 15.5px; font-weight: 700; color: var(--ink-900); margin-bottom: 2px; }
+  .plan-help-left p { font-size: 13.5px; color: var(--ink-500); line-height: 1.5; }
+  @media (max-width: 640px) { .plan-help-bar { flex-direction: column; align-items: stretch; } }
   .price-card {
     background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 28px;
     display: flex; flex-direction: column; transition: transform .25s var(--ease-out), box-shadow .25s;
@@ -556,7 +604,7 @@
   .price-card.featured .price-list svg { color: var(--gold-400); }
 
   .pay-trust {
-    margin-top: 34px;
+    margin-top: 64px;
     background: var(--canvas);
     border: 1px solid var(--border);
     border-radius: 18px;
@@ -751,10 +799,19 @@
   .ph-nav { display: grid; grid-template-columns: repeat(4,1fr); background: #fff; border-top: 1px solid var(--border); padding: 6px 4px 10px; }
   .ph-nav-btn { min-height: 48px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--ink-500); border-radius: 9px; }
   .ph-nav-btn.active { color: var(--brand-700); background: var(--brand-50); }
+  .alt-brands-wrap {
+    margin-top: 22px; padding-top: 18px; border-top: 1px dashed var(--border-hi);
+  }
+  .alt-brands-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .alt-brands-head h4 { font-size: 14.5px; font-weight: 700; color: var(--ink-900); display: inline-flex; align-items: center; gap: 7px; }
+  .alt-gen-tag {
+    font-size: 12px; font-weight: 600; color: var(--brand-900);
+    background: var(--brand-100); padding: 3px 10px; border-radius: 999px;
+  }
   .spec-list-box { border-top: 1px solid var(--border); margin-top: 24px; }
-  .swatch-strip { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
-  .token-chip { background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; }
-  .token-dot { width: 20px; height: 20px; border-radius: 5px; border: 1px solid rgba(0,0,0,.08); }
 
   /* ===== MODALS, CHAT, TOAST ===== */
   .modal-bg { position: fixed; inset: 0; background: rgba(15,23,43,.55); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 200; }
@@ -854,10 +911,7 @@
         <span data-t="brand">ওষুধখাতা</span>
       </a>
       <nav class="nav-links">
-        <a href="#sec-offline" data-t="nav_offline">অফলাইন</a>
         <a href="#sec-features" data-t="nav_features">ফিচার</a>
-        <a href="#sec-android" data-t="nav_android">অ্যান্ড্রয়েড</a>
-        <a href="#sec-branches" data-t="nav_branches">মাল্টি-ব্রাঞ্চ</a>
         <a href="#sec-pricing" data-t="nav_pricing">মূল্য</a>
         <a href="#sec-faq" data-t="nav_faq">জিজ্ঞাসা</a>
       </nav>
@@ -867,7 +921,7 @@
           <button class="lang-btn" data-lang="en">EN</button>
         </div>
         <button class="btn btn-ghost btn-sm" onclick="switchSurface('pos')" data-t="nav_login">লগইন</button>
-        <button class="btn btn-primary btn-sm" onclick="scrollToEl('sec-pricing')" data-t="nav_cta">৩০ দিন ফ্রি শুরু</button>
+        <button class="btn btn-primary btn-sm" onclick="scrollToEl('sec-pricing')" data-t="nav_cta">১৫ দিন ফ্রি শুরু</button>
       </div>
     </div>
   </header>
@@ -882,7 +936,7 @@
         <p class="lead hero-enter-3" data-t="hero_lead">দ্রুত বিলিং, FEFO ব্যাচ ও মেয়াদ ট্র্যাকিং, কাস্টমার বাকি, সাপ্লায়ার লেজার, বিকাশ/নগদ হিসাব ও মাল্টি-ব্রাঞ্চ সিঙ্ক — বাংলা ও ইংরেজিতে, একই অ্যাকাউন্টে।</p>
         <div class="hero-ctas hero-enter-4">
           <button class="btn btn-primary" onclick="scrollToEl('sec-pricing')">
-            <span data-t="hero_cta1">৩০ দিন ফ্রি শুরু করুন</span>
+            <span data-t="hero_cta1">১৫ দিন ফ্রি শুরু করুন</span>
             <svg class="ico ico-sm"><use href="#i-arrow-r"/></svg>
           </button>
           <a class="hero-text-link" href="#pos-demo" onclick="switchSurface('pos');return false;">
@@ -895,6 +949,7 @@
           <span><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="tr_2">অফলাইনে চলে</span></span>
           <span><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="tr_3">৳০ সেটআপ ফি</span></span>
           <span><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="tr_4">বিকাশ, নগদ ও কার্ড</span></span>
+          <span><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="tr_5">ঐচ্ছিক বারকোড স্ক্যান ও প্রিন্ট</span></span>
         </div>
       </div>
 
@@ -968,7 +1023,7 @@
           <h2 class="section-title" data-t="off_title">ইন্টারনেট চলে গেলেও কাউন্টার থামবে না</h2>
           <p class="section-sub" data-t="off_sub">ক্লাউড-অনলি সফটওয়্যার নেট গেলেই আটকে যায়। ওষুধখাতা আগে ডিভাইসে বিল সেভ করে, আর সংযোগ ফিরলেই নিজে নিজে সিঙ্ক করে নেয়।</p>
           <div class="editorial-steps">
-            <div class="ed-step"><span class="mono">01</span><span data-t="off_s1">নেট ছাড়াই বারকোড স্ক্যান, বিল ও রসিদ প্রিন্ট চালু থাকে</span></div>
+            <div class="ed-step"><span class="mono">01</span><span data-t="off_s1">নেট ছাড়াই সার্চ, বিল, রসিদ প্রিন্ট (ও প্যাকে স্ক্যান) চালু থাকে</span></div>
             <div class="ed-step"><span class="mono">02</span><span data-t="off_s2">প্রতিটি বিল নিরাপদ স্থানীয় কিউতে (UUID সহ) সংরক্ষিত হয়</span></div>
             <div class="ed-step"><span class="mono">03</span><span data-t="off_s3">নেট ফিরলে কোনো ডুপ্লিকেট ছাড়াই সব শাখা ও ফোনে সিঙ্ক হয়</span></div>
           </div>
@@ -1022,7 +1077,7 @@
         <h2 data-t="and_title">পুরো দোকান এখন আপনার পকেটে</h2>
         <p data-t="and_sub">একই অ্যাকাউন্ট দিয়ে কম্পিউটার ও যেকোনো অ্যান্ড্রয়েড ফোনে বিক্রি করুন। বাইরে থেকেও লাইভ বিক্রি, বাকি ও মেয়াদোত্তীর্ণ অ্যালার্ট দেখুন।</p>
         <div class="android-checks">
-          <div><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="and_c1">ফোন ক্যামেরায় বারকোড স্ক্যান</span></div>
+          <div><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="and_c1">দ্রুত সার্চ + ঐচ্ছিক ক্যামেরা স্ক্যান</span></div>
           <div><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="and_c2">ব্লুটুথ ৫৮/৮০ মিমি বাংলা প্রিন্ট</span></div>
           <div><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="and_c3">সম্পূর্ণ অফলাইন SQLite স্টোরেজ</span></div>
           <div><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="and_c4">কম র‍্যামের ফোনেও দ্রুত চলে</span></div>
@@ -1071,6 +1126,13 @@
         <div class="mb-tabs" id="mb-tabs"></div>
         <div class="mb-panel" id="mb-panel"></div>
       </div>
+      <div style="margin-top:26px;display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="switchSurface('dashboard')">
+          <span data-t="mb_demo_btn">ড্যাশবোর্ড ডেমো দেখুন</span>
+          <svg class="ico ico-sm"><use href="#i-arrow-r"/></svg>
+        </button>
+        <button class="btn btn-secondary" onclick="switchSurface('pos')" data-t="hero_cta2">লাইভ POS ডেমো দেখুন</button>
+      </div>
     </div>
   </section>
 
@@ -1081,21 +1143,23 @@
       <div class="pricing-top reveal">
         <div>
           <div class="sec-index" data-t="pr_eye">সহজ ও স্বচ্ছ মূল্য</div>
-          <h2 class="section-title" data-t="pr_title">প্রথম ১ মাস সম্পূর্ণ ফ্রি, তারপর আপনার পছন্দ</h2>
+          <h2 class="section-title" data-t="pr_title">প্রথম ১৫ দিন সম্পূর্ণ ফ্রি, তারপর আপনার পছন্দ</h2>
           <p class="section-sub" data-t="pr_sub">কোনো সেটআপ ফি নেই, কোনো লুকানো চার্জ নেই, ক্রেডিট কার্ডও লাগবে না। ট্রায়াল শেষে বিকাশ, নগদ বা কার্ডে সহজেই পেমেন্ট করুন।</p>
         </div>
 
-        <div class="cashmemo-card" data-parallax="-0.03" data-scroll-level="-2.4">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <strong style="font-size:13px;letter-spacing:.05em" data-t="pr_memo_head">ক্যাশ মেমো</strong>
-            <span class="stamp" data-t="pr_stamp">প্রথম ৩০ দিন ফ্রি</span>
-          </div>
-          <div style="font-size:12.5px;border-top:1px dashed var(--border-hi);padding-top:9px;display:flex;flex-direction:column;gap:5px">
-            <div class="t-row"><span data-t="pm_l1">৩০,০০০+ ওষুধ ও আনলিমিটেড বিল</span><span class="num">৳০</span></div>
-            <div class="t-row"><span data-t="pm_l2">অফলাইন POS + অ্যান্ড্রয়েড অ্যাপ</span><span class="num">৳০</span></div>
-            <div class="t-row"><span data-t="pm_l3">সেটআপ ও ইনস্টলেশন ফি</span><span class="num">৳০</span></div>
-            <div class="t-row" style="border-top:1.5px solid var(--ink-900);padding-top:7px;margin-top:4px;font-size:15px;font-weight:800">
-              <span data-t="pr_memo_due">আজকের প্রদেয়</span><span class="num" style="color:var(--ok-fg)">৳০</span>
+        <div class="cashmemo-slot" id="cashmemo-slot" data-parallax="0.065">
+          <div class="cashmemo-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+              <strong style="font-size:13px;letter-spacing:.05em" data-t="pr_memo_head">ক্যাশ মেমো</strong>
+              <span class="stamp" data-t="pr_stamp">প্রথম ১৫ দিন ফ্রি</span>
+            </div>
+            <div style="font-size:12.5px;border-top:1px dashed var(--border-hi);padding-top:9px;display:flex;flex-direction:column;gap:5px">
+              <div class="t-row"><span data-t="pm_l1">৩০,০০০+ ওষুধ ও আনলিমিটেড বিল</span><span class="num">৳০</span></div>
+              <div class="t-row"><span data-t="pm_l2">অফলাইন POS + অ্যান্ড্রয়েড অ্যাপ</span><span class="num">৳০</span></div>
+              <div class="t-row"><span data-t="pm_l3">সেটআপ ও ইনস্টলেশন ফি</span><span class="num">৳০</span></div>
+              <div class="t-row" style="border-top:1.5px solid var(--ink-900);padding-top:7px;margin-top:4px;font-size:15px;font-weight:800">
+                <span data-t="pr_memo_due">আজকের প্রদেয়</span><span class="num" style="color:var(--ok-fg)">৳০</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1109,7 +1173,7 @@
           <div class="price-amt"><span class="num">৳৫৯৯</span><small data-t="per_mo">/ মাস</small></div>
           <div class="price-save" data-t="p1_save">যেকোনো সময় বন্ধ বা আপগ্রেড করতে পারবেন</div>
           <ul class="price-list" id="p1-list"></ul>
-          <button class="btn btn-secondary btn-block" onclick="showToast(t('toast_trial'))" data-t="p_cta">৩০ দিন ফ্রি শুরু করুন</button>
+          <button class="btn btn-primary btn-block" onclick="showToast(t('toast_trial'))" data-t="p_cta">১৫ দিন ফ্রি শুরু করুন</button>
         </div>
 
         <div class="price-card featured reveal d1">
@@ -1122,7 +1186,7 @@
           </div>
           <div class="price-save" data-t="p2_save">কার্যকর ৳৫০০/মাস · ৳১,১৮৮ সাশ্রয় (১৬.৫% ছাড়)</div>
           <ul class="price-list" id="p2-list"></ul>
-          <button class="btn btn-gold btn-block" onclick="showToast(t('toast_trial'))" data-t="p_cta">৩০ দিন ফ্রি শুরু করুন</button>
+          <button class="btn btn-gold btn-block" onclick="showToast(t('toast_trial'))" data-t="p_cta">১৫ দিন ফ্রি শুরু করুন</button>
         </div>
 
         <div class="price-card reveal d2">
@@ -1132,11 +1196,10 @@
           <div class="price-amt"><span class="num">৳১,৪৯৯</span><small data-t="per_mo">/ মাস</small></div>
           <div class="price-save" data-t="p3_save">অথবা ৳১৫,০০০/বছর · অতিরিক্ত শাখা +৳৪০০/মাস*</div>
           <ul class="price-list" id="p3-list"></ul>
-          <button class="btn btn-primary btn-block" onclick="showToast(t('toast_trial'))" data-t="p_cta">৩০ দিন ফ্রি শুরু করুন</button>
-          <button class="btn btn-ghost btn-block btn-sm" style="margin-top:6px" onclick="toggleChat(true)" data-t="p3_chat">প্রশ্ন আছে? সরাসরি চ্যাট করুন</button>
+          <button class="btn btn-primary btn-block" onclick="showToast(t('toast_trial'))" data-t="p_cta">১৫ দিন ফ্রি শুরু করুন</button>
         </div>
       </div>
-      <p style="font-size:12px;color:var(--ink-500);text-align:center;margin-top:14px" data-t="p3_note">* এন্টারপ্রাইজ মূল্য একটি প্রস্তাবিত প্রারম্ভিক হার — লঞ্চের আগে কনফিগ ফাইল থেকে পরিবর্তন করা যাবে।</p>
+      <p style="font-size:12px;color:var(--ink-500);text-align:center;margin-top:20px" data-t="p3_note">* এন্টারপ্রাইজ মূল্য একটি প্রস্তাবিত প্রারম্ভিক হার — লঞ্চের আগে কনফিগ ফাইল থেকে পরিবর্তন করা যাবে।</p>
 
       <div class="pay-trust reveal">
         <div class="pay-trust-copy">
@@ -1156,6 +1219,20 @@
           <div class="pay-logo-tile" title="Mastercard"><img class="logo-mc" src="./assets/payments/mastercard.svg" alt="Mastercard" /></div>
           <div class="pay-logo-tile" title="DBBL Nexus"><img class="logo-dbbl" src="./assets/payments/dbbl.svg" alt="DBBL" /><span class="pay-nexus-lbl">Nexus</span></div>
         </div>
+      </div>
+
+      <div class="plan-help-bar reveal">
+        <div class="plan-help-left">
+          <span class="plan-help-ico" aria-hidden="true"><svg class="ico"><use href="#i-chat"/></svg></span>
+          <div>
+            <h4 data-t="plan_help_t">কোন প্যাকেজটি নেবেন বা কোনো প্রশ্ন আছে?</h4>
+            <p data-t="plan_help_sub">একক শাখা, মাল্টি-ব্রাঞ্চ বা Excel স্টক ইমপোর্ট — যেকোনো বিষয়ে আমাদের সাথে সরাসরি কথা বলুন।</p>
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="toggleChat(true)">
+          <svg class="ico ico-sm"><use href="#i-chat"/></svg>
+          <span data-t="p3_chat">সরাসরি চ্যাট করুন</span>
+        </button>
       </div>
     </div>
   </section>
@@ -1229,7 +1306,7 @@
       </div>
       <div class="pos-search-wrap">
         <svg class="ico ico-sm"><use href="#i-search"/></svg>
-        <input id="pos-search" type="text" placeholder="ওষুধ, জেনেরিক বা বানান ভুল হলেও লিখুন (যেমন: npaa, seklo)..." />
+        <input id="pos-search" type="text" placeholder="বানান ভুল হলেও খুঁজুন বা প্যাক স্ক্যান করুন (npaa, seklo, ৮৯৪)..." />
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <div class="lang-switch" aria-label="Language switch">
@@ -1247,6 +1324,7 @@
       <div>
         <div class="pos-cats" id="pos-cats"></div>
         <div class="med-grid" id="med-grid"></div>
+        <div id="alt-brands-section"></div>
       </div>
       <aside class="pos-cart" aria-label="Active cart">
         <div class="cart-head">
@@ -1351,7 +1429,7 @@
         <div class="ph-body" id="ph-body"></div>
         <div class="ph-nav" id="ph-nav">
           <button class="ph-nav-btn active" data-phtab="home"><svg class="ico ico-sm"><use href="#i-home"/></svg><span data-t="pn_home">হোম</span></button>
-          <button class="ph-nav-btn" data-phtab="pos"><svg class="ico ico-sm"><use href="#i-scan"/></svg><span data-t="pn_pos">বিক্রি</span></button>
+          <button class="ph-nav-btn" data-phtab="pos"><svg class="ico ico-sm"><use href="#i-search"/></svg><span data-t="pn_pos">বিক্রি</span></button>
           <button class="ph-nav-btn" data-phtab="dues"><svg class="ico ico-sm"><use href="#i-wallet"/></svg><span data-t="pn_dues">বাকি</span></button>
           <button class="ph-nav-btn" data-phtab="stock"><svg class="ico ico-sm"><use href="#i-box"/></svg><span data-t="pn_stock">স্টক</span></button>
         </div>
@@ -1369,20 +1447,10 @@
       <h2 class="section-title" data-t="as_title">কম্পিউটার ছাড়াই শুধু ফোনেও চলবে ফার্মেসি</h2>
       <p class="section-sub" data-t="as_sub">বাম দিকের ফোনে ৪টি ট্যাবে ক্লিক করে দেখুন। expo-sqlite দিয়ে প্রতিটি বিল আগে ফোনে সেভ হয়, আর নেট এলে অটো-সিঙ্ক হয়।</p>
       <div class="spec-list-box">
-        <div class="spec-row"><svg class="ico ico-sm"><use href="#i-scan"/></svg><div><h5 data-t="sp1_t">ক্যামেরা বারকোড স্ক্যান</h5><p data-t="sp1_d">আলাদা স্ক্যানার ছাড়াই ফোনের ক্যামেরা দিয়ে ওষুধ খুঁজুন।</p></div></div>
-        <div class="spec-row"><svg class="ico ico-sm"><use href="#i-printer"/></svg><div><h5 data-t="sp2_t">ব্লুটুথ বাংলা প্রিন্টার</h5><p data-t="sp2_d">৫৮/৮০ মিমি থার্মাল প্রিন্টারে ঝকঝকে বাংলা রসিদ প্রিন্ট।</p></div></div>
+        <div class="spec-row"><svg class="ico ico-sm"><use href="#i-search"/></svg><div><h5 data-t="sp1_t">দ্রুত সার্চ + ঐচ্ছিক ক্যামেরা স্ক্যান</h5><p data-t="sp1_d">বানান ভুল হলেও ওষুধ ও বিকল্প জেনেরিক খুঁজুন; প্যাকেটজাত পণ্যে সার্চ বারের স্ক্যান আইকন চাপুন।</p></div></div>
+        <div class="spec-row"><svg class="ico ico-sm"><use href="#i-printer"/></svg><div><h5 data-t="sp2_t">ব্লুটুথ বাংলা প্রিন্টার ও স্টিকার (ঐচ্ছিক)</h5><p data-t="sp2_d">৫৮/৮০ মিমি বাংলা রসিদ প্রিন্ট; সাথে ঐচ্ছিক কাস্টম বারকোড স্টিকার প্রিন্ট সুবিধা।</p></div></div>
         <div class="spec-row"><svg class="ico ico-sm"><use href="#i-wifi-off"/></svg><div><h5 data-t="sp3_t">অফলাইন SQLite আউটবক্স</h5><p data-t="sp3_d">উপরের “অনলাইন/অফলাইন” বাটনে ক্লিক করে ফোনের সিঙ্ক পিল টেস্ট করুন।</p></div></div>
         <div class="spec-row"><svg class="ico ico-sm"><use href="#i-shield"/></svg><div><h5 data-t="sp4_t">Play Store পলিসি সেফ</h5><p data-t="sp4_d">সাবস্ক্রিপশন পেমেন্ট ওয়েব পোর্টালে (bKash/Nagad/Card), অ্যাপে শুধু সাইন-ইন।</p></div></div>
-      </div>
-      <h4 style="margin-top:24px;font-size:13.5px;color:var(--ink-700)" data-t="tok_title">নতুন কালার টোকেন সিস্টেম (Royal Indigo + Warm Paper):</h4>
-      <div class="swatch-strip">
-        <div class="token-chip"><span class="token-dot" style="background:#0F172B"></span>Navy #0F172B</div>
-        <div class="token-chip"><span class="token-dot" style="background:linear-gradient(135deg,#0B7EB5,#0369A1,#1E67AF)"></span>Gradient #0B7EB5 → #1E67AF</div>
-        <div class="token-chip"><span class="token-dot" style="background:#0369A1"></span>Ocean #0369A1</div>
-        <div class="token-chip"><span class="token-dot" style="background:#FAF9F7"></span>Paper #FAF9F7</div>
-        <div class="token-chip"><span class="token-dot" style="background:#C94A38"></span>Coral #C94A38</div>
-        <div class="token-chip"><span class="token-dot" style="background:#F2C94C"></span>Gold #F2C94C</div>
-        <div class="token-chip"><span class="token-dot" style="background:#0F7A52"></span>Valid #0F7A52</div>
       </div>
     </div>
   </div>
@@ -1467,12 +1535,12 @@ const I18N = {
     net_on:'অনলাইন', net_off:'অফলাইন',
     sync_online:'অনলাইন · সিঙ্কড', sync_syncing:'সিঙ্ক হচ্ছে…',
     nav_offline:'অফলাইন', nav_features:'ফিচার', nav_android:'অ্যান্ড্রয়েড', nav_branches:'মাল্টি-ব্রাঞ্চ',
-    nav_pricing:'মূল্য', nav_faq:'জিজ্ঞাসা', nav_login:'লগইন', nav_cta:'৩০ দিন ফ্রি শুরু',
+    nav_pricing:'মূল্য', nav_faq:'জিজ্ঞাসা', nav_login:'লগইন', nav_cta:'১৫ দিন ফ্রি শুরু',
     hero_eyebrow:'বাংলাদেশের ফার্মেসির জন্য · ওয়েব ও অ্যান্ড্রয়েড',
     hero_h1:'ইন্টারনেট না থাকলেও <em>বিক্রি চলবে।</em><br/>ফার্মেসির হিসাব এখন শান্ত ও নির্ভুল।',
     hero_lead:'দ্রুত বিলিং, FEFO ব্যাচ ও মেয়াদ ট্র্যাকিং, কাস্টমার বাকি, সাপ্লায়ার লেজার, বিকাশ/নগদ হিসাব ও মাল্টি-ব্রাঞ্চ সিঙ্ক — বাংলা ও ইংরেজিতে, একই অ্যাকাউন্টে।',
-    hero_cta1:'৩০ দিন ফ্রি শুরু করুন', hero_cta2:'লাইভ POS ডেমো দেখুন', gp_small:'অ্যান্ড্রয়েড অ্যাপ',
-    tr_1:'কার্ড লাগবে না', tr_2:'অফলাইনে চলে', tr_3:'৳০ সেটআপ ফি', tr_4:'বিকাশ, নগদ ও কার্ড',
+    hero_cta1:'১৫ দিন ফ্রি শুরু করুন', hero_cta2:'লাইভ POS ডেমো দেখুন', gp_small:'অ্যান্ড্রয়েড অ্যাপ',
+    tr_1:'কার্ড লাগবে না', tr_2:'অফলাইনে চলে', tr_3:'৳০ সেটআপ ফি', tr_4:'বিকাশ, নগদ ও কার্ড', tr_5:'ঐচ্ছিক বারকোড স্ক্যান ও প্রিন্ট',
     hm_daybook:'ডে বুক · মিরপুর শাখা', hm_vch:'ভাউচার', hm_type:'ধরন', hm_desc:'বিবরণ', hm_amt:'টাকা',
     hm_sale:'বিক্রি', hm_exp:'খরচ', hm_c1:'মো. শাহীন আলম', hm_c2:'দোকানের বিদ্যুৎ বিল',
     hm_c3:'নুসরাত জাহান (বাকি ৳৮৯)', hm_c3_s:'নুসরাত জাহান', hm_dr:'ডেবিট: ৳২,৬১,৯০১', hm_cr:'ক্রেডিট: ৳২,৬১,৯০১',
@@ -1483,7 +1551,7 @@ const I18N = {
     hm_caption:'একটি বিক্রি সাথে সাথে তিন জায়গায় ওঠে: থার্মাল রসিদ, ডে বুক ও বাকি খাতা।',
     off_eye:'অফলাইন কাউন্টার', off_title:'ইন্টারনেট চলে গেলেও কাউন্টার থামবে না',
     off_sub:'ক্লাউড-অনলি সফটওয়্যার নেট গেলেই আটকে যায়। ওষুধখাতা আগে ডিভাইসে বিল সেভ করে, আর সংযোগ ফিরলেই নিজে নিজে সিঙ্ক করে নেয়।',
-    off_s1:'নেট ছাড়াই বারকোড স্ক্যান, বিল ও রসিদ প্রিন্ট চালু থাকে',
+    off_s1:'নেট ছাড়াই সার্চ, বিল, রসিদ প্রিন্ট (ও প্যাকে স্ক্যান) চালু থাকে',
     off_s2:'প্রতিটি বিল নিরাপদ স্থানীয় কিউতে (UUID সহ) সংরক্ষিত হয়',
     off_s3:'নেট ফিরলে কোনো ডুপ্লিকেট ছাড়াই সব শাখা ও ফোনে সিঙ্ক হয়',
     off_demo_t:'ইন্টারনেট কাট সিমুলেটর', off_q_head:'সিঙ্ক আউটবক্স কিউ',
@@ -1491,15 +1559,16 @@ const I18N = {
     feat_eye:'প্রতিদিনের কাজ', feat_title:'প্রয়োজনীয় সব মডিউল, বাড়তি জটিলতা ছাড়াই',
     and_eye:'অ্যান্ড্রয়েড অ্যাপ', and_title:'পুরো দোকান এখন আপনার পকেটে',
     and_sub:'একই অ্যাকাউন্ট দিয়ে কম্পিউটার ও যেকোনো অ্যান্ড্রয়েড ফোনে বিক্রি করুন। বাইরে থেকেও লাইভ বিক্রি, বাকি ও মেয়াদোত্তীর্ণ অ্যালার্ট দেখুন।',
-    and_c1:'ফোন ক্যামেরায় বারকোড স্ক্যান', and_c2:'ব্লুটুথ ৫৮/৮০ মিমি বাংলা প্রিন্ট',
+    and_c1:'দ্রুত সার্চ + ঐচ্ছিক ক্যামেরা স্ক্যান', and_c2:'ব্লুটুথ ৫৮/৮০ মিমি বাংলা প্রিন্ট',
     and_c3:'সম্পূর্ণ অফলাইন SQLite স্টোরেজ', and_c4:'কম র‍্যামের ফোনেও দ্রুত চলে',
     and_cta:'অ্যান্ড্রয়েড প্রিভিউ দেখুন', mp_greet:'শুভ সন্ধ্যা, রহিম ভাই', mp_today:'আজকের বিক্রি',
     mp_baki:'মোট বাকি', mp_mfs:'বিকাশ + নগদ', mp_low:'কম স্টক', mp_exp:'মেয়াদ ≤৬০ দিন', mp_new:'+ নতুন বিক্রি',
     mb_eye:'মাল্টি-ব্রাঞ্চ এন্টারপ্রাইজ', mb_title:'একই অ্যাকাউন্ট থেকে সব শাখা দেখুন',
     mb_sub:'দ্বিতীয় বা তৃতীয় শাখা খুলুন কোনো মাইগ্রেশন ছাড়াই। কোন শাখা অনলাইন, কোনটি অফলাইনে বিক্রি করছে — সব এক স্ক্রিনে।',
-    pr_eye:'সহজ ও স্বচ্ছ মূল্য', pr_title:'প্রথম ১ মাস সম্পূর্ণ ফ্রি, তারপর আপনার পছন্দ',
+    mb_demo_btn:'ড্যাশবোর্ড ডেমো দেখুন',
+    pr_eye:'সহজ ও স্বচ্ছ মূল্য', pr_title:'প্রথম ১৫ দিন সম্পূর্ণ ফ্রি, তারপর আপনার পছন্দ',
     pr_sub:'কোনো সেটআপ ফি নেই, কোনো লুকানো চার্জ নেই, ক্রেডিট কার্ডও লাগবে না। ট্রায়াল শেষে বিকাশ, নগদ বা কার্ডে সহজেই পেমেন্ট করুন।',
-    pr_memo_head:'ক্যাশ মেমো', pr_stamp:'প্রথম ৩০ দিন ফ্রি',
+    pr_memo_head:'ক্যাশ মেমো', pr_stamp:'প্রথম ১৫ দিন ফ্রি',
     pm_l1:'৩০,০০০+ ওষুধ ও আনলিমিটেড বিল', pm_l2:'অফলাইন POS + অ্যান্ড্রয়েড অ্যাপ', pm_l3:'সেটআপ ও ইনস্টলেশন ফি',
     pr_memo_due:'আজকের প্রদেয়',
     p1_badge:'একক শাখা · মাসিক', p1_name:'মাসিক প্যাকেজ', p1_desc:'যেকোনো ছোট বা মাঝারি একক ফার্মেসির জন্য।',
@@ -1508,8 +1577,8 @@ const I18N = {
     p2_save:'কার্যকর ৳৫০০/মাস · ৳১,১৮৮ সাশ্রয় (১৬.৫% ছাড়)',
     p3_badge:'মাল্টি-ব্রাঞ্চ · এক অ্যাকাউন্ট', p3_name:'এন্টারপ্রাইজ', p3_desc:'একাধিক শাখার ফার্মেসির জন্য (৩টি শাখা পর্যন্ত অন্তর্ভুক্ত)*।',
     p3_save:'অথবা ৳১৫,০০০/বছর · অতিরিক্ত শাখা +৳৪০০/মাস*',
-    p3_chat:'প্রশ্ন আছে? সরাসরি চ্যাট করুন', p3_note:'* এন্টারপ্রাইজ মূল্য একটি প্রস্তাবিত প্রারম্ভিক হার — লঞ্চের আগে কনফিগ ফাইল থেকে পরিবর্তন করা যাবে।',
-    per_mo:'/ মাস', per_yr:'/ বছর', p_cta:'৩০ দিন ফ্রি শুরু করুন',
+    p3_chat:'সরাসরি চ্যাট করুন', plan_help_t:'কোন প্যাকেজটি নেবেন বা কোনো প্রশ্ন আছে?', plan_help_sub:'একক শাখা, মাল্টি-ব্রাঞ্চ বা Excel স্টক ইমপোর্ট — যেকোনো বিষয়ে আমাদের সাথে সরাসরি কথা বলুন।', p3_note:'* এন্টারপ্রাইজ মূল্য একটি প্রস্তাবিত প্রারম্ভিক হার (কনফিগ ফাইল থেকে পরিবর্তনযোগ্য)। বারকোডযুক্ত পণ্যে স্ক্যান এখনই চলে; কাস্টম বারকোড স্টিকার প্রিন্ট Phase 2-তে যুক্ত হবে।',
+    per_mo:'/ মাস', per_yr:'/ বছর', p_cta:'১৫ দিন ফ্রি শুরু করুন',
     pay_title:'ট্রায়াল শেষে সহজ ও নিরাপদ পেমেন্ট', pay_sub:'অটো-ডেবিট ঝামেলা নেই। ওয়েব পোর্টাল থেকে এক ক্লিকে পেমেন্ট করুন।',
     pay_m1:'তাৎক্ষণিক অ্যাক্টিভেশন', pay_m2:'ডাউনলোডযোগ্য ইনভয়েস', pay_m3:'SSL এনক্রিপ্টেড চেকআউট',
     faq_eye:'সাধারণ জিজ্ঞাসা', faq_title:'যা জানা দরকার, সংক্ষেপে',
@@ -1518,7 +1587,7 @@ const I18N = {
     ft_l1:'শর্তাবলি (Terms)', ft_l2:'গোপনীয়তা নীতি (Privacy)', ft_l3:'রিফান্ড ও বাতিল নীতি', ft_l4:'ডিজিটাল ডেলিভারি নীতি',
     ft_chat:'লাইভ চ্যাট / WhatsApp', ft_copy:'© ২০২৬ ওষুধখাতা (Working Name)। সর্বস্বত্ব সংরক্ষিত।', ft_meta:'বাংলা (প্রাথমিক) · English · BDT (৳)',
     pos_shop:'রহিম ফার্মেসি · মিরপুর-১০', pos_cut_btn:'নেট কাট টেস্ট',
-    pos_search_ph:'ওষুধ, জেনেরিক বা বানান ভুল হলেও লিখুন (যেমন: npaa, seklo)...',
+    pos_search_ph:'বানান ভুল হলেও খুঁজুন বা প্যাক স্ক্যান করুন (npaa, seklo, 89411)...',
     cart_clear:'খালি করুন', cart_cust_lbl:'কাস্টমার (বাকি চেক):', cart_sub:'সাবটোটাল', cart_disc:'ছাড় (৳)',
     cart_net:'মোট প্রদেয়', cart_pay_btn:'বিল সম্পন্ন করুন · F9', kb_search:'সার্চ', kb_unit:'ইউনিট', kb_hold:'হোল্ড', kb_pay:'পেমেন্ট',
     cart_empty:'ওষুধ কার্ডে ক্লিক করে কার্টে যোগ করুন',
@@ -1529,11 +1598,10 @@ const I18N = {
     ph_branch:'রহিম ফার্মেসি · মিরপুর', pn_home:'হোম', pn_pos:'বিক্রি', pn_dues:'বাকি', pn_stock:'স্টক',
     as_eye:'Expo (React Native) · Android', as_title:'কম্পিউটার ছাড়াই শুধু ফোনেও চলবে ফার্মেসি',
     as_sub:'বাম দিকের ফোনে ৪টি ট্যাবে ক্লিক করে দেখুন। expo-sqlite দিয়ে প্রতিটি বিল আগে ফোনে সেভ হয়, আর নেট এলে অটো-সিঙ্ক হয়।',
-    sp1_t:'ক্যামেরা বারকোড স্ক্যান', sp1_d:'আলাদা স্ক্যানার ছাড়াই ফোনের ক্যামেরা দিয়ে ওষুধ খুঁজুন।',
-    sp2_t:'ব্লুটুথ বাংলা প্রিন্টার', sp2_d:'৫৮/৮০ মিমি থার্মাল প্রিন্টারে ঝকঝকে বাংলা রসিদ প্রিন্ট।',
+    sp1_t:'দ্রুত সার্চ + ঐচ্ছিক ক্যামেরা স্ক্যান', sp1_d:'বানান ভুল হলেও ওষুধ ও নিচে বিকল্প জেনেরিক ব্র্যান্ড খুঁজুন; বারকোডযুক্ত প্যাকে স্ক্যান আইকন চাপুন।',
+    sp2_t:'ব্লুটুথ বাংলা প্রিন্টার ও বারকোড স্টিকার (ঐচ্ছিক)', sp2_d:'৫৮/৮০ মিমি বাংলা রসিদ প্রিন্ট; সাথে বারকোডবিহীন পণ্যে ঐচ্ছিক কাস্টম স্টিকার প্রিন্ট সুবিধা।',
     sp3_t:'অফলাইন SQLite আউটবক্স', sp3_d:'উপরের “অনলাইন/অফলাইন” বাটনে ক্লিক করে ফোনের সিঙ্ক পিল টেস্ট করুন।',
     sp4_t:'Play Store পলিসি সেফ', sp4_d:'সাবস্ক্রিপশন পেমেন্ট ওয়েব পোর্টালে (bKash/Nagad/Card), অ্যাপে শুধু সাইন-ইন।',
-    tok_title:'নতুন কালার টোকেন সিস্টেম (Employo Blues + Warm Paper):',
     pm_title:'স্প্লিট পেমেন্ট (একাধিক মাধ্যম)', m_cash:'ক্যাশ (Cash)', m_card:'কার্ড (Card)',
     pm_confirm:'বিল সম্পন্ন ও রসিদ দেখুন', cancel:'বাতিল',
     rc_title:'থার্মাল রসিদ প্রিভিউ (৫৮ মিমি)', rc_print:'প্রিন্ট করুন', rc_wa:'WhatsApp / QR',
@@ -1541,7 +1609,7 @@ const I18N = {
     chat_fab:'সাহায্য / চ্যাট', chat_title:'সরাসরি কথা বলুন',
     chat_msg:'আসসালামু আলাইকুম! ফ্রি ট্রায়াল, পেমেন্ট, প্রিন্টার বা মাল্টি-ব্রাঞ্চ নিয়ে যেকোনো প্রশ্ন থাকলে এখানেই লিখুন।',
     chat_send:'WhatsApp-এ পাঠান',
-    toast_trial:'ডেমো প্রিভিউ: এখানে ৩০ দিনের কার্ড-ফ্রি সাইনআপ ফর্ম খুলবে।',
+    toast_trial:'ডেমো প্রিভিউ: এখানে ১৫ দিনের কার্ড-ফ্রি সাইনআপ ফর্ম খুলবে।',
     toast_print:'ডেমো প্রিভিউ: ৫৮/৮০ মিমি প্রিন্টারে রসিদ পাঠানো হয়েছে।',
     toast_wa:'ডেমো প্রিভিউ: কাস্টমারের WhatsApp-এ QR রসিদ লিংক তৈরি হয়েছে।',
     toast_synced:'সব অফলাইন বিল সফলভাবে সিঙ্ক হয়েছে।',
@@ -1555,12 +1623,12 @@ const I18N = {
     net_on:'Online', net_off:'Offline',
     sync_online:'Online · Synced', sync_syncing:'Syncing…',
     nav_offline:'Offline', nav_features:'Features', nav_android:'Android', nav_branches:'Multi-Branch',
-    nav_pricing:'Pricing', nav_faq:'FAQ', nav_login:'Log in', nav_cta:'Start 30-day free',
+    nav_pricing:'Pricing', nav_faq:'FAQ', nav_login:'Log in', nav_cta:'Start 15-day free',
     hero_eyebrow:'Built for Bangladesh Pharmacies · Web & Android',
     hero_h1:'Keep selling even <em>offline.</em><br/>Quiet, accurate pharmacy books.',
     hero_lead:'Fast billing, FEFO batch & expiry tracking, customer baki, supplier ledgers, bKash/Nagad reconciliation & multi-branch sync — Bangla & English, one account.',
-    hero_cta1:'Start 30-day free trial', hero_cta2:'Open live POS demo', gp_small:'Android app',
-    tr_1:'No card needed', tr_2:'Works offline', tr_3:'৳0 setup fee', tr_4:'bKash, Nagad & Card',
+    hero_cta1:'Start 15-day free trial', hero_cta2:'Open live POS demo', gp_small:'Android app',
+    tr_1:'No card needed', tr_2:'Works offline', tr_3:'৳0 setup fee', tr_4:'bKash, Nagad & Card', tr_5:'Optional barcode scan & print',
     hm_daybook:'Day Book · Mirpur Branch', hm_vch:'Voucher', hm_type:'Type', hm_desc:'Description', hm_amt:'Amount',
     hm_sale:'Sale', hm_exp:'Expense', hm_c1:'Md. Shahin Alam', hm_c2:'Electricity bill',
     hm_c3:'Nusrat Jahan (Baki ৳89)', hm_c3_s:'Nusrat Jahan', hm_dr:'Debit: ৳261,901', hm_cr:'Credit: ৳261,901',
@@ -1571,7 +1639,7 @@ const I18N = {
     hm_caption:'One sale posts to three places immediately: thermal receipt, Day Book, and baki ledger.',
     off_eye:'Offline Counter', off_title:'Internet drops never stall your till',
     off_sub:'Cloud-only apps freeze when broadband fails. OshudKhata writes every bill locally first, then quietly syncs the moment connectivity returns.',
-    off_s1:'Scan barcodes, bill customers & print receipts with zero internet',
+    off_s1:'Search, bill, print receipts (& scan sealed packs) with zero internet',
     off_s2:'Every bill queues safely in local storage with a unique UUID',
     off_s3:'Auto-syncs across branches & owner phone with zero duplicates',
     off_demo_t:'Internet Cut Simulator', off_q_head:'Sync Outbox Queue',
@@ -1579,15 +1647,16 @@ const I18N = {
     feat_eye:'Daily Operations', feat_title:'Every module you need, without the clutter',
     and_eye:'Android App', and_title:'Your whole shop, in your pocket',
     and_sub:'Use the same login on counter PC and Android phone. Check live sales, baki dues & expiry alerts from anywhere.',
-    and_c1:'Phone camera barcode scan', and_c2:'Bluetooth 58/80mm Bangla print',
+    and_c1:'Fast search + optional camera scan', and_c2:'Bluetooth 58/80mm Bangla print',
     and_c3:'True offline SQLite storage', and_c4:'Smooth on budget Android phones',
     and_cta:'Preview Android App', mp_greet:'Good evening, Rahim', mp_today:"Today's sales",
     mp_baki:'Total baki', mp_mfs:'bKash + Nagad', mp_low:'Low stock', mp_exp:'Expiry ≤60d', mp_new:'+ New Sale',
     mb_eye:'Multi-Branch Enterprise', mb_title:'Every branch under one calm login',
     mb_sub:'Open branch #2 or #3 with zero migration. Spot which branches are synced and which are selling offline at a glance.',
-    pr_eye:'Simple, Transparent Pricing', pr_title:'First month free, then pick your pace',
+    mb_demo_btn:'Preview Dashboard Demo',
+    pr_eye:'Simple, Transparent Pricing', pr_title:'First 15 days free, then pick your pace',
     pr_sub:'৳0 setup fee, zero hidden limits, no credit card required. Renew easily with bKash, Nagad, or cards after your trial.',
-    pr_memo_head:'CASH MEMO', pr_stamp:'First 30 days free',
+    pr_memo_head:'CASH MEMO', pr_stamp:'First 15 days free',
     pm_l1:'30,000+ medicines & unlimited bills', pm_l2:'Offline POS + Android app', pm_l3:'Setup & installation fee',
     pr_memo_due:'Due today',
     p1_badge:'Single branch · Monthly', p1_name:'Monthly Plan', p1_desc:'For any small to medium independent pharmacy.',
@@ -1596,8 +1665,8 @@ const I18N = {
     p2_save:'Effective ৳500/mo · Save ৳1,188 (16.5% off)',
     p3_badge:'Multi-Branch · Single Account', p3_name:'Enterprise', p3_desc:'For growing multi-branch pharmacies (up to 3 branches included)*.',
     p3_save:'Or ৳15,000/yr · Extra branch +৳400/mo*',
-    p3_chat:'Questions? Chat with us live', p3_note:'* Suggested starting Enterprise price — editable anytime in one config file before launch.',
-    per_mo:'/ month', per_yr:'/ year', p_cta:'Start 30-day free trial',
+    p3_chat:'Chat with us live', plan_help_t:'Not sure which plan fits, or have a question?', plan_help_sub:'Talk to us directly about single-branch, multi-branch, or Excel stock import — no sales forms.', p3_note:'* Suggested starting Enterprise price (editable in config). Barcode scanning for barcoded packs works day 1; custom barcode sticker printing rolls out in Phase 2.',
+    per_mo:'/ month', per_yr:'/ year', p_cta:'Start 15-day free trial',
     pay_title:'Simple payment after your trial', pay_sub:'No surprise auto-debit. Pay in 1 click on the web billing portal.',
     pay_m1:'Instant activation', pay_m2:'Downloadable invoice', pay_m3:'SSL-encrypted checkout',
     faq_eye:'Common Questions', faq_title:'Everything worth knowing, kept brief',
@@ -1606,7 +1675,7 @@ const I18N = {
     ft_l1:'Terms & Conditions', ft_l2:'Privacy Policy', ft_l3:'Refund & Cancellation', ft_l4:'Digital Delivery Policy',
     ft_chat:'Live Chat / WhatsApp', ft_copy:'© 2026 OshudKhata (Working Name). All rights reserved.', ft_meta:'Bangla (Default) · English · BDT (৳)',
     pos_shop:'Rahim Pharmacy · Mirpur-10', pos_cut_btn:'Test Offline',
-    pos_search_ph:'Search brand, generic, or even typos (e.g. npaa, seklo)...',
+    pos_search_ph:'Search with typos or scan sealed pack (npaa, seklo, 89411)...',
     cart_clear:'Clear', cart_cust_lbl:'Customer (Baki):', cart_sub:'Subtotal', cart_disc:'Discount (৳)',
     cart_net:'Net Payable', cart_pay_btn:'Complete Sale · F9', kb_search:'Search', kb_unit:'Unit', kb_hold:'Hold', kb_pay:'Pay',
     cart_empty:'Click any medicine card to add to cart',
@@ -1617,19 +1686,18 @@ const I18N = {
     ph_branch:'Rahim Pharmacy · Mirpur', pn_home:'Home', pn_pos:'POS', pn_dues:'Baki', pn_stock:'Stock',
     as_eye:'Expo (React Native) · Android', as_title:'Run your whole pharmacy on just a phone',
     as_sub:'Tap all 4 tabs inside the phone frame. expo-sqlite saves every sale locally first and syncs automatically once online.',
-    sp1_t:'Camera Barcode Scan', sp1_d:'Find medicines fast using the phone camera — no extra scanner required.',
-    sp2_t:'Bluetooth Bangla Printer', sp2_d:'Crisp 58/80mm Bangla thermal receipts over Bluetooth ESC/POS.',
+    sp1_t:'Fast Search + Optional Camera Scan', sp1_d:'Find medicines & generic alternatives below; tap the scan icon only for products with barcodes.',
+    sp2_t:'Bluetooth Bangla Printer & Label Print (Optional)', sp2_d:'Crisp 58/80mm Bangla receipts plus optional custom barcode sticker printing (Phase 2).',
     sp3_t:'Offline SQLite Outbox', sp3_d:'Hit the top Online/Offline toggle to watch the phone sync pill react.',
     sp4_t:'Play Store Policy Safe', sp4_d:'Subscriptions renew on web (bKash/Nagad/Card); Android simply signs in.',
-    tok_title:'Color Token System (Employo Blues + Warm Paper):',
     pm_title:'Split Payment (Multiple Methods)', m_cash:'Cash', m_card:'Card',
     pm_confirm:'Complete & Preview Receipt', cancel:'Cancel',
     rc_title:'Thermal Receipt Preview (58mm)', rc_print:'Print Receipt', rc_wa:'WhatsApp / QR',
     ob_title:'Offline Sync Outbox', ok_close:'Done',
     chat_fab:'Help / Chat', chat_title:'Chat with us directly',
-    chat_msg:'Hello! Have a question about the 30-day free trial, payments, printers, or multi-branch setup? Ask us here.',
+    chat_msg:'Hello! Have a question about the 15-day free trial, payments, printers, or multi-branch setup? Ask us here.',
     chat_send:'Send via WhatsApp',
-    toast_trial:'Demo preview: opens the instant card-free 30-day signup.',
+    toast_trial:'Demo preview: opens the instant card-free 15-day signup.',
     toast_print:'Demo preview: receipt sent to 58/80mm thermal printer.',
     toast_wa:'Demo preview: WhatsApp QR receipt link generated.',
     toast_synced:'All offline bills synced successfully.',
@@ -1642,14 +1710,14 @@ function t(k) { return (I18N[state.lang] && I18N[state.lang][k]) || k; }
 
 const PILLARS = [
   { id:'pos', bn:'দ্রুত বিলিং ও POS', en:'Fast Billing & POS',
-    ht_bn:'কম্পিউটারে কিবোর্ড গতি, ফোনে সহজ টাচ', ht_en:'Keyboard-fast on PC, thumb-easy on Android',
-    hd_bn:'ব্যস্ত কাউন্টারে মাত্র ২ সেকেন্ডে বিল করুন। বানান ভুল হলেও সঠিক ওষুধ খুঁজে পান এবং স্টক শেষ হলে সাথে সাথে বিকল্প দেখুন।',
-    hd_en:'Complete bills in seconds during rush hour. Typo-tolerant search finds the right medicine plus live in-stock substitutes.',
+    ht_bn:'বানান ভুল হলেও সেকেন্ডে খুঁজুন — আর প্যাকে স্ক্যান করুন', ht_en:'Search in seconds with typos — and scan sealed packs too',
+    hd_bn:'বাংলাদেশে বেশিরভাগ পাতায় বারকোড থাকে না। তাই দ্রুত টাইপ ও বিকল্প জেনেরিক সার্চই মূল গতি — আর কসমেটিক্স, সিরাপ বা প্যাকে USB/ক্যামেরা স্ক্যানও আছে।',
+    hd_en:'Most domestic strips lack barcodes. Fast typo-tolerant search with same-generic alternates leads — plus optional USB/camera scan for sealed packs.',
     items:[
       {bn:['পিস / পাতা / বক্স','এক ক্লিকেই ইউনিট বদল ও সঠিক দাম।'], en:['Piece / Strip / Box','1-tap unit switching with exact base-unit stock.']},
-      {bn:['বিকল্প জেনেরিক সাজেশন','Napa না থাকলে Ace/Fast সাথে সাথে দেখায়।'], en:['Instant Substitutes','Out of Napa? Shows Ace/Fast in stock right away.']},
+      {bn:['সার্চেই বিকল্প ব্র্যান্ড','যেকোনো ওষুধ সার্চ করলেই নিচে একই জেনেরিকের বিকল্প দেখায়।'], en:['Generic Alternatives Below Search','Searching any medicine automatically lists same-generic brands below.']},
       {bn:['স্প্লিট পেমেন্ট','একই বিলে ক্যাশ + bKash + Nagad + কার্ড + বাকি।'], en:['Split Payments','Mix Cash + bKash + Nagad + Card + Baki on one bill.']},
-      {bn:['বাংলা/ইংরেজি রসিদ','৫৮/৮০ মিমি প্রিন্ট ও WhatsApp QR শেয়ার।'], en:['Bangla/EN Receipts','58/80mm thermal print plus WhatsApp QR link.']}
+      {bn:['ঐচ্ছিক বারকোড স্ক্যান ও প্রিন্ট','বারকোডযুক্ত পণ্যে স্ক্যান করুন; চাইলে কাস্টম বারকোড স্টিকারও প্রিন্ট করুন (Phase 2)।'], en:['Optional Barcode Scan & Print','Scan products that have barcodes, plus optional custom sticker printing (Phase 2).']}
     ]
   },
   { id:'batch', bn:'ব্যাচ, FEFO ও মেয়াদ', en:'Batch, FEFO & Expiry',
@@ -1699,27 +1767,27 @@ const PILLARS = [
 ];
 
 const MB_TABS = [
-  {id:'ov', bn:'সব শাখার ড্যাশবোর্ড', en:'Consolidated Dashboard',
+  {id:'ov', ico:'i-branch', bn:'সব শাখার ড্যাশবোর্ড', en:'Consolidated Dashboard',
    note_bn:'৩টি শাখাই এক লগইনে — উত্তরা শাখা অফলাইনে থাকলেও আগের সিঙ্কড ডেটা ও লাইভ স্ট্যাটাস স্পষ্ট দেখায়।',
    note_en:'All 3 branches under 1 owner login — clearly flags Uttara as selling offline with 4 bills queued.'},
-  {id:'tr', bn:'শাখা স্টক ট্রান্সফার', en:'Branch Stock Transfer',
+  {id:'tr', ico:'i-swap', bn:'শাখা স্টক ট্রান্সফার', en:'Branch Stock Transfer',
    note_bn:'ব্যাচ নম্বর ও মেয়াদ অক্ষুণ্ণ রেখে মিরপুর থেকে ধানমন্ডি শাখায় স্টক পাঠান ও রিসিভ কনফার্ম করুন।',
    note_en:'Move stock from Mirpur to Dhanmondi with batch & expiry preserved end-to-end.'},
-  {id:'cat', bn:'কেন্দ্রীয় মূল্য তালিকা', en:'Central Price Catalog',
+  {id:'cat', ico:'i-box', bn:'কেন্দ্রীয় মূল্য তালিকা', en:'Central Price Catalog',
    note_bn:'একবার MRP বা নতুন ওষুধ আপডেট করুন — অনলাইন হলে সব শাখায় অটো-সিঙ্ক হয়ে যাবে।',
    note_en:'Update MRP once centrally — automatically pushes to every branch upon sync.'},
-  {id:'role', bn:'স্টাফ রোল ও অডিট লগ', en:'Staff Roles & Audit Log',
+  {id:'role', ico:'i-shield', bn:'স্টাফ রোল ও অডিট লগ', en:'Staff Roles & Audit Log',
    note_bn:'কোন কর্মচারী কোন শাখায় লগইন করতে পারবে ও কত ডিসকাউন্ট দিতে পারবে, তা নির্ধারণ করুন।',
    note_en:'Control which staff access each branch, maximum discounts, and void approvals.'},
-  {id:'pnl', bn:'শাখাভিত্তিক লাভ-ক্ষতি', en:'Branch P&L Comparison',
+  {id:'pnl', ico:'i-chart', bn:'শাখাভিত্তিক লাভ-ক্ষতি', en:'Branch P&L Comparison',
    note_bn:'কোন শাখার বিক্রি বাড়ছে এবং কোথায় মেয়াদোত্তীর্ণ স্টক জমে আছে — এক নজরে তুলনা করুন।',
    note_en:'Compare gross margin, expenses & slow/expiring stock side by side across branches.'}
 ];
 
 const PLAN_ITEMS = {
   p1: {
-    bn:['১টি শাখা · আনলিমিটেড বিল, ওষুধ ও কাস্টমার','অফলাইন-ফার্স্ট ওয়েব POS + অ্যান্ড্রয়েড অ্যাপ','৩০,০০০+ বাংলাদেশি ওষুধের ডেটাবেস','FEFO ব্যাচ, মেয়াদ অ্যালার্ট ও হার্ড-ব্লক','বাকি খাতা, সাপ্লায়ার লেজার ও বিকাশ/নগদ হিসাব','৫৮/৮০ মিমি বাংলা রসিদ ও WhatsApp QR'],
-    en:['1 branch · Unlimited bills, SKUs & customers','Offline-first Web POS + Android app','30,000+ preloaded BD medicine catalog','FEFO batch, expiry alerts & hard-block','Baki ledger, supplier dues & bKash/Nagad split','58/80mm Bangla/EN receipt & WhatsApp QR']
+    bn:['১টি শাখা · আনলিমিটেড বিল, ওষুধ ও কাস্টমার','অফলাইন-ফার্স্ট ওয়েব POS + অ্যান্ড্রয়েড অ্যাপ','৩০,০০০+ বাংলাদেশি ওষুধের ডেটাবেস','FEFO ব্যাচ, মেয়াদ অ্যালার্ট ও হার্ড-ব্লক','ঐচ্ছিক বারকোড স্ক্যান ও স্টিকার প্রিন্ট*','বাকি খাতা, সাপ্লায়ার লেজার ও বিকাশ/নগদ হিসাব'],
+    en:['1 branch · Unlimited bills, SKUs & customers','Offline-first Web POS + Android app','30,000+ preloaded BD medicine catalog','FEFO batch, expiry alerts & hard-block','Optional barcode scan & label printing*','Baki ledger, supplier dues & bKash/Nagad split']
   },
   p2: {
     bn:['মাসিক প্ল্যানের সব আনলিমিটেড ফিচার','১২ মাসের জন্য ফিক্সড রেট','প্রায়োরিটি WhatsApp ও ফোন অনবোর্ডিং','বিনামূল্যে Excel স্টক ইমপোর্ট সহায়তা','বকেয়া ও মেয়াদ রিপোর্ট অটো-এক্সপোর্ট'],
@@ -1732,27 +1800,33 @@ const PLAN_ITEMS = {
 };
 
 const FAQS = [
-  {q_bn:'৩০ দিনের ফ্রি ট্রায়ালের জন্য কি ক্রেডিট কার্ড বা কল করা লাগবে?', a_bn:'না। শুধু ফোন নম্বর বা ইমেইল দিয়ে ১ মিনিটেই অ্যাকাউন্ট খুলে ব্যবহার শুরু করুন। কোনো কার্ড বা অনুমোদনের অপেক্ষা নেই।',
-   q_en:'Do I need a credit card or phone call to start the 30-day free trial?', a_en:'No. Sign up in 60 seconds with your phone or email and start immediately — no card and no waiting for manual approval.'},
+  {q_bn:'১৫ দিনের ফ্রি ট্রায়ালের জন্য কি ক্রেডিট কার্ড বা কল করা লাগবে?', a_bn:'না। শুধু ফোন নম্বর বা ইমেইল দিয়ে ১ মিনিটেই অ্যাকাউন্ট খুলে ব্যবহার শুরু করুন। কোনো কার্ড বা অনুমোদনের অপেক্ষা নেই।',
+   q_en:'Do I need a credit card or phone call to start the 15-day free trial?', a_en:'No. Sign up in 60 seconds with your phone or email and start immediately — no card and no waiting for manual approval.'},
   {q_bn:'ইন্টারনেট চলে গেলে কি বিল ও প্রিন্ট করা যাবে?', a_bn:'হ্যাঁ। ওয়েব POS এবং অ্যান্ড্রয়েড অ্যাপ উভয়ই অফলাইনে বিল সেভ করে এবং প্রিন্ট করে। ইন্টারনেট ফিরলে স্বয়ংক্রিয়ভাবে ক্লাউডে সিঙ্ক হয়ে যায়।',
    q_en:'Can I bill and print receipts without internet?', a_en:'Yes. Both the Web POS and Expo Android app save sales locally and print normally offline, then auto-sync when reconnected.'},
   {q_bn:'ট্রায়াল শেষে পেমেন্ট না করলে কি আমার বাকি খাতার ডেটা হারিয়ে যাবে?', a_bn:'কখনোই না। ৭ দিনের গ্রেস পিরিয়ডের পর অ্যাকাউন্ট Read-Only মোডে যাবে — আপনি আপনার সব বাকি, ইনভয়েস দেখতে ও Excel-এ ডাউনলোড করতে পারবেন।',
-   q_en:'What happens to my baki & sales data if I don’t pay after 30 days?', a_en:'Never locked out. After a 7-day grace period, your account enters Read-Only mode where you can still view baki balances and export Excel backups anytime.'},
+   q_en:'What happens to my baki & sales data if I don’t pay after 15 days?', a_en:'Never locked out. After a 7-day grace period, your account enters Read-Only mode where you can still view baki balances and export Excel backups anytime.'},
   {q_bn:'কোন পেমেন্ট মাধ্যম ব্যবহার করা যাবে?', a_bn:'আমাদের ওয়েব বিলিং পোর্টাল থেকে বিকাশ (bKash), নগদ (Nagad), রকেট, ভিসা, মাস্টারকার্ড ও DBBL Nexus দিয়ে সহজেই পেমেন্ট করা যায়।',
    q_en:'Which subscription payment methods do you support?', a_en:'Pay easily on the web billing portal via bKash, Nagad, Rocket, Visa, Mastercard, and DBBL Nexus — zero auto-debit surprises.'},
-  {q_bn:'কোন থার্মাল প্রিন্টার ও বারকোড স্ক্যানার সাপোর্ট করে?', a_bn:'যেকোনো স্ট্যান্ডার্ড USB/ব্লুটুথ ৫৮ মিমি ও ৮০ মিমি ESC/POS প্রিন্টার (যেমন Xprinter) এবং USB বারকোড স্ক্যানার। অ্যান্ড্রয়েডে ফোনের ক্যামেরাই স্ক্যানার।',
-   q_en:'Which printers and barcode scanners are supported?', a_en:'Standard 58mm/80mm USB or Bluetooth ESC/POS printers (e.g. Xprinter) and USB scanners. On Android, your phone camera acts as the scanner.'},
+  {q_bn:'বারকোড স্ক্যানার ও কাস্টম স্টিকার প্রিন্ট কি দরকার / সাপোর্ট করে?', a_bn:'পাতা ওষুধের জন্য টাইপ করে সার্চ করাই সবচেয়ে দ্রুত। তবে প্যাকেটজাত OTC/কসমেটিক্সের জন্য যেকোনো USB/ব্লুটুথ স্ক্যানার এখনই চলে এবং অ্যান্ড্রয়েডে ঐচ্ছিক ক্যামেরা স্ক্যান থাকছে। অটো-জেনারেটেড বারকোড ও কাস্টম স্টিকার প্রিন্ট Phase 2-তে যুক্ত হবে।',
+   q_en:'Do I need a barcode scanner, and are custom stickers supported?', a_en:'Typing is fastest for loose strips. Standard USB/Bluetooth scanners work immediately for sealed OTC/cosmetics, Android keeps an optional camera scan icon, and auto-generated barcodes + custom sticker printing are planned for Phase 2.'},
   {q_bn:'মাসিক ৫৯৯ ও বার্ষিক ৬,০০০ টাকার প্ল্যানে কি কোনো ইনভয়েস বা ওষুধের সীমা আছে?', a_bn:'কোনো সীমা নেই। আনলিমিটেড ওষুধ, আনলিমিটেড বিল এবং আনলিমিটেড কাস্টমার — সব প্ল্যানেই অন্তর্ভুক্ত।',
    q_en:'Are there any invoice or medicine SKU caps on ৳599/mo or ৳6,000/yr?', a_en:'Zero caps. Unlimited medicines, unlimited invoices, and unlimited customers are included on every single plan.'}
 ];
 
 const MEDS = [
-  {id:'m1', name:'Napa Extra', alias:['napa','npaa','paracetamol','নাপা'], gen:'Paracetamol 500mg + Caffeine', co:'Beximco', cat:'fever', unitPrice:{piece:2.5, strip:25, box:250}, stockUnits:340, expDays:420, batch:'BX-8841'},
-  {id:'m2', name:'Napa Extend', alias:['napa extend','paracetamol xr','নাপা এক্সটেন্ড'], gen:'Paracetamol 665mg ER', co:'Beximco', cat:'fever', unitPrice:{piece:2, strip:20, box:200}, stockUnits:0, expDays:310, batch:'—', subId:'m3'},
-  {id:'m3', name:'Ace XR', alias:['ace','paracetamol xr','এস'], gen:'Paracetamol 665mg ER', co:'Square', cat:'fever', unitPrice:{piece:2, strip:20, box:200}, stockUnits:180, expDays:260, batch:'SQ-4410'},
-  {id:'m4', name:'Seclo 20mg', alias:['seclo','seklo','omeprazole','সেক্লো'], gen:'Omeprazole 20mg', co:'Square', cat:'gastric', unitPrice:{piece:7, strip:70, box:700}, stockUnits:220, expDays:380, batch:'SQ-9120'},
+  {id:'m1', name:'Napa Extra', alias:['napa','npa','npaa','paracetamol','নাপা'], barcode:'89411010', gen:'Paracetamol 500mg + Caffeine', co:'Beximco', cat:'fever', unitPrice:{piece:2.5, strip:25, box:250}, stockUnits:340, expDays:420, batch:'BX-8841'},
+  {id:'m12', name:'Ace Plus', alias:['ace plus','paracetamol caffeine','এস প্লাস'], barcode:'89411011', gen:'Paracetamol 500mg + Caffeine', co:'Square', cat:'fever', unitPrice:{piece:2.5, strip:25, box:250}, stockUnits:280, expDays:390, batch:'SQ-3304'},
+  {id:'m13', name:'Fast Plus', alias:['fast plus','paracetamol caffeine','ফাস্ট প্লাস'], barcode:'89411012', gen:'Paracetamol 500mg + Caffeine', co:'ACME', cat:'fever', unitPrice:{piece:2.5, strip:25, box:250}, stockUnits:150, expDays:315, batch:'AC-2091'},
+  {id:'m2', name:'Napa Extend', alias:['napa extend','paracetamol xr','নাপা এক্সটেন্ড'], gen:'Paracetamol 665mg ER', co:'Beximco', cat:'fever', unitPrice:{piece:2, strip:20, box:200}, stockUnits:0, expDays:310, batch:'—'},
+  {id:'m3', name:'Ace XR', alias:['ace xr','paracetamol xr','এস এক্সআর'], gen:'Paracetamol 665mg ER', co:'Square', cat:'fever', unitPrice:{piece:2, strip:20, box:200}, stockUnits:180, expDays:260, batch:'SQ-4410'},
+  {id:'m14', name:'Renova XR', alias:['renova xr','paracetamol xr','রেনোভা'], gen:'Paracetamol 665mg ER', co:'Opsonin', cat:'fever', unitPrice:{piece:2, strip:20, box:200}, stockUnits:90, expDays:240, batch:'OP-6118'},
+  {id:'m4', name:'Seclo 20mg', alias:['seclo','seklo','omeprazole','সেক্লো'], barcode:'89411001', gen:'Omeprazole 20mg', co:'Square', cat:'gastric', unitPrice:{piece:7, strip:70, box:700}, stockUnits:220, expDays:380, batch:'SQ-9120'},
+  {id:'m11', name:'Losectil 20mg', alias:['losectil','omeprazole','লোসেকটিল'], barcode:'89411002', gen:'Omeprazole 20mg', co:'Eskayef', cat:'gastric', unitPrice:{piece:7, strip:70, box:700}, stockUnits:160, expDays:340, batch:'SK-5201'},
   {id:'m5', name:'Maxpro 20mg', alias:['maxpro','esomeprazole','ম্যাক্সপ্রো'], gen:'Esomeprazole 20mg', co:'Renata', cat:'gastric', unitPrice:{piece:8, strip:80, box:800}, stockUnits:140, expDays:290, batch:'RN-3102'},
+  {id:'m15', name:'Sergel 20mg', alias:['sergel','esomeprazole','সার্জেল'], gen:'Esomeprazole 20mg', co:'Healthcare', cat:'gastric', unitPrice:{piece:8, strip:80, box:800}, stockUnits:190, expDays:360, batch:'HC-8820'},
   {id:'m6', name:'Fexo 120mg', alias:['fexo','fexofenadine','ফেক্সো'], gen:'Fexofenadine 120mg', co:'Square', cat:'allergy', unitPrice:{piece:10, strip:100, box:500}, stockUnits:95, expDays:195, batch:'SQ-7012'},
+  {id:'m16', name:'Fexofast 120mg', alias:['fexofast','fexofenadine','ফেক্সোফাস্ট'], gen:'Fexofenadine 120mg', co:'Drug Intl', cat:'allergy', unitPrice:{piece:10, strip:100, box:500}, stockUnits:70, expDays:280, batch:'DI-4051'},
   {id:'m7', name:'Monas 10mg', alias:['monas','montelukast','মোনাস'], gen:'Montelukast 10mg', co:'ACME', cat:'allergy', unitPrice:{piece:16, strip:160, box:480}, stockUnits:64, expDays:305, batch:'AC-5590'},
   {id:'m8', name:'Ceevit 250mg', alias:['ceevit','vitamin c','সিভিট'], gen:'Ascorbic Acid 250mg', co:'Square', cat:'vitamin', unitPrice:{piece:2, strip:20, box:200}, stockUnits:510, expDays:500, batch:'SQ-1208'},
   {id:'m9', name:'Azithrocin 500mg', alias:['azithro','azithromycin','এজিথ্রো'], gen:'Azithromycin 500mg', co:'Beximco', cat:'otc', unitPrice:{piece:35, strip:210, box:420}, stockUnits:24, expDays:38, batch:'BX-1922'},
@@ -1773,10 +1847,69 @@ const CUSTOMERS = [
 ];
 
 const BRANCH_DATA = {
-  all: {name_bn:'সব শাখা (৩টি)', name_en:'All Branches (3)', sale:64820, profit:11940, collected:58410, baki:6410, bars:[42,58,51,69,63,78,65], pbars:[28,39,35,44,41,50,42], split:[48,24,11,7,10]},
-  mirpur: {name_bn:'মিরপুর-১০ শাখা', name_en:'Mirpur-10 Branch', sale:28450, profit:5280, collected:26100, baki:2350, bars:[35,48,42,60,55,70,58], pbars:[22,30,28,38,34,44,36], split:[50,25,10,6,9]},
-  dhanmondi: {name_bn:'ধানমন্ডি শাখা', name_en:'Dhanmondi Branch', sale:22920, profit:4310, collected:20890, baki:2030, bars:[40,52,46,58,52,66,54], pbars:[26,34,30,38,33,40,35], split:[44,26,13,9,8]},
-  uttara: {name_bn:'উত্তরা শাখা (অফলাইন · ৪টি বাকি)', name_en:'Uttara Branch (Offline · 4 queued)', sale:13450, profit:2350, collected:11420, baki:2030, bars:[28,36,33,42,40,48,38], pbars:[18,24,22,27,26,31,24], split:[52,19,10,5,14]}
+  all: {
+    name_bn:'সব শাখা (৩টি)', name_en:'All Branches (3)',
+    sale:64820, profit:11940, collected:58410, baki:6410,
+    delta_bn:'↑ ১২.৪% গতকাল থেকে', delta_en:'↑ 12.4% vs yesterday',
+    margin:'18.4', drawer_bn:'২টি শাখা মিলেছে · উত্তরা অফলাইন', drawer_en:'2 matched · Uttara offline', bakiCust:5,
+    bars:[42,58,51,69,63,78,65], pbars:[28,39,35,44,41,50,42], split:[48,24,11,7,10],
+    daybook:[
+      {vch:'000167', type:'sale', desc_bn:'নুসরাত জাহান (bKash+বাকি) · মিরপুর', desc_en:'Nusrat Jahan (bKash+Baki) · Mirpur', amt:200},
+      {vch:'000168', type:'due', desc_bn:'কামাল হোসেন (ক্যাশ) · ধানমন্ডি', desc_en:'Kamal Hossain (Cash) · Dhanmondi', amt:1000},
+      {vch:'000169', type:'exp', desc_bn:'দোকানের বিদ্যুৎ বিল · মিরপুর', desc_en:'Electricity bill · Mirpur', amt:-398}
+    ],
+    alerts:[
+      {item:'Azithrocin 500mg', batch:'BX-1922', cls:'warn', lbl_bn:'৩৮ দিন (ধানমন্ডি)', lbl_en:'38d (Dhanmondi)'},
+      {item:'Orsaline-N', batch:'SM-0901', cls:'danger', lbl_bn:'মেয়াদোত্তীর্ণ (মিরপুর)', lbl_en:'Expired (Mirpur)'},
+      {item_bn:'উত্তরা শাখা', item_en:'Uttara Branch', batch:'SYNC', cls:'warn', lbl_bn:'৪টি বিল বাকি', lbl_en:'4 queued'}
+    ]
+  },
+  mirpur: {
+    name_bn:'মিরপুর-১০ শাখা', name_en:'Mirpur-10 Branch',
+    sale:28450, profit:5280, collected:26100, baki:2350,
+    delta_bn:'↑ ১৫.১% গতকাল থেকে', delta_en:'↑ 15.1% vs yesterday',
+    margin:'18.6', drawer_bn:'ড্রয়ার মিলেছে (৳০ গরমিল)', drawer_en:'Drawer matched (৳0 diff)', bakiCust:2,
+    bars:[35,48,42,60,55,70,58], pbars:[22,30,28,38,34,44,36], split:[50,25,10,6,9],
+    daybook:[
+      {vch:'MR1-0167', type:'sale', desc_bn:'নুসরাত জাহান (bKash+বাকি)', desc_en:'Nusrat Jahan (bKash+Baki)', amt:200},
+      {vch:'MR1-0168', type:'sale', desc_bn:'ওয়াক-ইন (ক্যাশ · Sergel 20mg)', desc_en:'Walk-in (Cash · Sergel 20mg)', amt:160},
+      {vch:'MR1-0169', type:'exp', desc_bn:'দোকানের বিদ্যুৎ বিল', desc_en:'Electricity bill', amt:-398}
+    ],
+    alerts:[
+      {item:'Orsaline-N', batch:'SM-0901', cls:'danger', lbl_bn:'মেয়াদোত্তীর্ণ — ব্লকড', lbl_en:'Expired — Blocked'}
+    ]
+  },
+  dhanmondi: {
+    name_bn:'ধানমন্ডি শাখা', name_en:'Dhanmondi Branch',
+    sale:22920, profit:4310, collected:20890, baki:2030,
+    delta_bn:'↑ ১০.৮% গতকাল থেকে', delta_en:'↑ 10.8% vs yesterday',
+    margin:'18.8', drawer_bn:'ড্রয়ার মিলেছে (৳০ গরমিল)', drawer_en:'Drawer matched (৳0 diff)', bakiCust:2,
+    bars:[40,52,46,58,52,66,54], pbars:[26,34,30,38,33,40,35], split:[44,26,13,9,8],
+    daybook:[
+      {vch:'DH2-0412', type:'due', desc_bn:'কামাল হোসেন (বাকি আদায় · ক্যাশ)', desc_en:'Kamal Hossain (Baki paid · Cash)', amt:1000},
+      {vch:'DH2-0413', type:'sale', desc_bn:'মো. শাহীন আলম (Nagad)', desc_en:'Md. Shahin Alam (Nagad)', amt:240},
+      {vch:'DH2-0414', type:'exp', desc_bn:'কুরিয়ার / স্টক ট্রান্সফার', desc_en:'Courier / stock transfer', amt:-180}
+    ],
+    alerts:[
+      {item:'Azithrocin 500mg', batch:'BX-1922', cls:'warn', lbl_bn:'৩৮ দিন বাকি', lbl_en:'38 days left'}
+    ]
+  },
+  uttara: {
+    name_bn:'উত্তরা শাখা (অফলাইন · ৪টি বাকি)', name_en:'Uttara Branch (Offline · 4 queued)',
+    sale:13450, profit:2350, collected:11420, baki:2030,
+    delta_bn:'↑ ৬.২% (সর্বশেষ সিঙ্ক ১০:৪২)', delta_en:'↑ 6.2% (Last sync 10:42)',
+    margin:'17.5', drawer_bn:'অফলাইন · ৪টি বিল সিঙ্ক অপেক্ষায়', drawer_en:'Offline · 4 bills queued', bakiCust:1,
+    bars:[28,36,33,42,40,48,38], pbars:[18,24,22,27,26,31,24], split:[52,19,10,5,14],
+    daybook:[
+      {vch:'UT3-0089', type:'sale', desc_bn:'ওয়াক-ইন (ক্যাশ · Napa Extra)', desc_en:'Walk-in (Cash · Napa Extra)', amt:75},
+      {vch:'UT3-0090', type:'sale', desc_bn:'রফিকুল ইসলাম (বাকি)', desc_en:'Rafiqul Islam (Baki)', amt:460},
+      {vch:'UT3-0091', type:'exp', desc_bn:'চা / আপ্যায়ন খরচ', desc_en:'Tea & refreshments', amt:-90}
+    ],
+    alerts:[
+      {item_bn:'উত্তরা শাখা', item_en:'Uttara Branch', batch:'SYNC', cls:'warn', lbl_bn:'৪টি বিল সিঙ্ক অপেক্ষায়', lbl_en:'4 bills queued'},
+      {item:'Ciprocin 500mg', batch:'SQ-6044', cls:'warn', lbl_bn:'৪৪ দিন বাকি', lbl_en:'44 days left'}
+    ]
+  }
 };
 
 const state = {
@@ -1916,16 +2049,15 @@ function renderPillars() {
 }
 
 function renderMB() {
+  const L = state.lang;
   document.getElementById('mb-tabs').innerHTML = MB_TABS.map(tab =>
-    `<button class="mb-tab ${state.mbTab===tab.id?'active':''}" onclick="state.mbTab='${tab.id}';renderMB()"><svg class="ico ico-sm"><use href="#i-branch"/></svg>${tab[state.lang]}</button>`
+    `<button class="mb-tab ${state.mbTab===tab.id?'active':''}" onclick="state.mbTab='${tab.id}';renderMB()"><svg class="ico ico-sm"><use href="#${tab.ico}"/></svg>${tab[L]}</button>`
   ).join('');
   const cur = MB_TABS.find(x => x.id === state.mbTab);
-  const L = state.lang;
-  document.getElementById('mb-panel').innerHTML = `
-    <div style="margin-bottom:16px">
-      <strong style="font-size:17px">${cur[L]}</strong>
-      <p style="font-size:13.5px;color:var(--ink-500);margin-top:4px">${L==='bn'?cur.note_bn:cur.note_en}</p>
-    </div>
+  let body = '';
+
+  if (state.mbTab === 'ov') {
+    body = `
     <div class="mb-kpis">
       <div class="mb-kpi"><span>${L==='bn'?'মোট স্টক মূল্য':'Total Stock'}</span><strong class="num">${fmtMoney(1080000)}</strong></div>
       <div class="mb-kpi"><span>${L==='bn'?'আজকের বিক্রি':'Sales Today'}</span><strong class="num">${fmtMoney(64820)}</strong></div>
@@ -1954,6 +2086,103 @@ function renderMB() {
       <span><strong class="mono">TRF-2026-084</strong> · ${L==='bn'?'মিরপুর → ধানমন্ডি (১২০টি প্যাক, ব্যাচ সহ)':'Mirpur → Dhanmondi (120 packs, batch tracked)'}</span>
       <span class="status-chip info">${L==='bn'?'ট্রানজিটে আছে':'In Transit'}</span>
     </div>`;
+  } else if (state.mbTab === 'tr') {
+    body = `
+    <div class="mb-kpis">
+      <div class="mb-kpi"><span>${L==='bn'?'চলমান ট্রান্সফার':'In Transit'}</span><strong class="num" style="color:var(--info-fg)">${fmtNum(2)}</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'এই মাসে সম্পন্ন':'Completed (Mo)'}</span><strong class="num">${fmtNum(12)}</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'পথে মোট প্যাক':'Packs Moving'}</span><strong class="num">${fmtNum(200)}</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'ব্যাচ গরমিল':'Batch Mismatch'}</span><strong class="num" style="color:var(--ok-fg)">${fmtNum(0)}</strong></div>
+    </div>
+    <div style="overflow-x:auto"><table class="data-table">
+      <thead><tr><th>ID</th><th>${L==='bn'?'রুট':'Route'}</th><th>${L==='bn'?'ওষুধ ও ব্যাচ':'Item & Batch'}</th><th>${L==='bn'?'পরিমাণ':'Qty'}</th><th>${L==='bn'?'অবস্থা':'Status'}</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">TRF-2026-084</td><td>${L==='bn'?'মিরপুর → ধানমন্ডি':'Mirpur → Dhanmondi'}</td><td><strong>Seclo 20mg</strong> <span class="mono" style="font-size:11px;color:var(--ink-500)">SQ-9120</span></td><td class="num">${fmtNum(120)}</td><td><span class="status-chip info">${L==='bn'?'ট্রানজিটে আছে':'In Transit'}</span></td></tr>
+        <tr><td class="mono">TRF-2026-083</td><td>${L==='bn'?'সেন্ট্রাল → উত্তরা':'Central → Uttara'}</td><td><strong>Napa Extra</strong> <span class="mono" style="font-size:11px;color:var(--ink-500)">BX-8841</span></td><td class="num">${fmtNum(80)}</td><td><span class="status-chip warn">${L==='bn'?'রিসিভ অপেক্ষায়':'Pending Sync'}</span></td></tr>
+        <tr><td class="mono">TRF-2026-082</td><td>${L==='bn'?'ধানমন্ডি → মিরপুর':'Dhanmondi → Mirpur'}</td><td><strong>Sergel 20mg</strong> <span class="mono" style="font-size:11px;color:var(--ink-500)">HC-8820</span></td><td class="num">${fmtNum(50)}</td><td><span class="status-chip ok">${L==='bn'?'রিসিভড':'Received'}</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="transfer-strip">
+      <span>${L==='bn'?'প্রতিটি ট্রান্সফারে আসল ব্যাচ নম্বর ও মেয়াদ অক্ষুণ্ণ থাকে — ডাবল স্টক গণনা হয় না।':'Original batch & expiry stay attached end-to-end — zero double counting.'}</span>
+      <span class="status-chip ok">${L==='bn'?'লেজার লকড':'Ledger Safe'}</span>
+    </div>`;
+  } else if (state.mbTab === 'cat') {
+    body = `
+    <div class="mb-kpis">
+      <div class="mb-kpi"><span>${L==='bn'?'মোট ক্যাটালগ':'Catalog SKUs'}</span><strong class="num">${fmtNum(30000)}+</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'আজ আপডেট':'Updated Today'}</span><strong class="num">${fmtNum(3)}</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'সিঙ্কড শাখা':'Branches Synced'}</span><strong class="num" style="color:var(--ok-fg)">${fmtNum(2)}/${fmtNum(3)}</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'অপেক্ষমাণ শাখা':'Pending Branch'}</span><strong class="num" style="color:var(--warn-fg)">${fmtNum(1)}</strong></div>
+    </div>
+    <div style="overflow-x:auto"><table class="data-table">
+      <thead><tr><th>${L==='bn'?'ওষুধ':'Medicine'}</th><th>${L==='bn'?'পূর্বের MRP':'Old MRP'}</th><th>${L==='bn'?'নতুন MRP':'New MRP'}</th><th>${L==='bn'?'বারকোড':'Barcode'}</th><th>${L==='bn'?'সিঙ্ক':'Sync'}</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Maxpro 20mg</strong></td><td class="num" style="color:var(--ink-500);text-decoration:line-through">${fmtMoney(78)}</td><td class="num" style="font-weight:700">${fmtMoney(80)}</td><td><span class="status-chip info">${L==='bn'?'ঐচ্ছিক (Auto)':'Optional (Auto)'}</span></td><td><span class="status-chip warn">${L==='bn'?'২/৩ · উত্তরা বাকি':'2/3 · Uttara'}</span></td></tr>
+        <tr><td><strong>Seclo 20mg</strong></td><td class="num" style="color:var(--ink-500)">${fmtMoney(70)}</td><td class="num" style="font-weight:700">${fmtMoney(70)}</td><td><span class="mono" style="font-size:11px">89411001</span></td><td><span class="status-chip ok">${L==='bn'?'৩/৩ সিঙ্কড':'3/3 Synced'}</span></td></tr>
+        <tr><td><strong>Napa Extra</strong></td><td class="num" style="color:var(--ink-500)">${fmtMoney(25)}</td><td class="num" style="font-weight:700">${fmtMoney(25)}</td><td><span class="mono" style="font-size:11px">89411010</span></td><td><span class="status-chip ok">${L==='bn'?'৩/৩ সিঙ্কড':'3/3 Synced'}</span></td></tr>
+        <tr><td><strong>Sergel 20mg</strong></td><td class="num" style="color:var(--ink-500)">${fmtMoney(80)}</td><td class="num" style="font-weight:700">${fmtMoney(80)}</td><td style="color:var(--ink-400)">—</td><td><span class="status-chip ok">${L==='bn'?'৩/৩ সিঙ্কড':'3/3 Synced'}</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="transfer-strip">
+      <span>${L==='bn'?'কেন্দ্রীয়ভাবে একবার দাম বদলালেই অনলাইন থাকা সব শাখায় সাথে সাথে আপডেট হয়।':'Change MRP once centrally — pushes live to every online branch.'}</span>
+      <span class="status-chip info">${L==='bn'?'ভার্শন #২৪৮':'Rev #248'}</span>
+    </div>`;
+  } else if (state.mbTab === 'role') {
+    body = `
+    <div class="mb-kpis">
+      <div class="mb-kpi"><span>${L==='bn'?'মোট স্টাফ':'Total Staff'}</span><strong class="num">${fmtNum(7)}</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'রোল টেমপ্লেট':'Role Tiers'}</span><strong class="num">${fmtNum(4)}</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'আজকের অডিট':'Audit Events'}</span><strong class="num">${fmtNum(18)}</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'ব্লকড ভয়েড':'Blocked Voids'}</span><strong class="num" style="color:var(--danger-fg)">${fmtNum(1)}</strong></div>
+    </div>
+    <div style="overflow-x:auto"><table class="data-table">
+      <thead><tr><th>${L==='bn'?'সময়':'Time'}</th><th>${L==='bn'?'ব্যবহারকারী ও রোল':'User & Role'}</th><th>${L==='bn'?'শাখা':'Branch'}</th><th>${L==='bn'?'কার্যক্রম':'Action'}</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">12:19</td><td><strong>${L==='bn'?'তানভীর আহমেদ':'Tanvir Ahmed'}</strong> <span style="font-size:11px;color:var(--ink-500)">(${L==='bn'?'ম্যানেজার':'Manager'})</span></td><td>${L==='bn'?'মিরপুর-১০':'Mirpur-10'}</td><td><span class="status-chip info">${L==='bn'?'ছাড় ৫% অনুমোদিত':'5% Disc Approved'}</span></td></tr>
+        <tr><td class="mono">11:44</td><td><strong>${L==='bn'?'সাকিব হাসান':'Sakib Hasan'}</strong> <span style="font-size:11px;color:var(--ink-500)">(${L==='bn'?'ক্যাশিয়ার':'Cashier'})</span></td><td>${L==='bn'?'ধানমন্ডি':'Dhanmondi'}</td><td><span class="status-chip danger">${L==='bn'?'বিল ডিলিট ব্লকড':'Bill Void Blocked'}</span></td></tr>
+        <tr><td class="mono">10:02</td><td><strong>${L==='bn'?'রহিম উদ্দিন':'Rahim Uddin'}</strong> <span style="font-size:11px;color:var(--ink-500)">(${L==='bn'?'মালিক':'Owner'})</span></td><td>${L==='bn'?'সব শাখা':'All Branches'}</td><td><span class="status-chip ok">${L==='bn'?'Maxpro MRP আপডেট':'Maxpro MRP Edit'}</span></td></tr>
+      </tbody>
+    </table></div>
+    <div class="transfer-strip">
+      <span>${L==='bn'?'স্টাফ মোবাইল বা পিসি হারালে মালিক এক ক্লিকে রিমোট লগআউট করতে পারবেন।':'Revoke any lost phone or counter PC remotely in one click.'}</span>
+      <span class="status-chip ok">${L==='bn'?'অপরিবর্তনীয় লগ':'Immutable Log'}</span>
+    </div>`;
+  } else {
+    const rows = [
+      {name:L==='bn'?'মিরপুর-১০':'Mirpur-10', sale:28450, profit:5280, margin:18.6, risk:1820, cls:'ok', lbl:L==='bn'?'সর্বোচ্চ বিক্রি':'Top Revenue', bar:86, barCol:''},
+      {name:L==='bn'?'ধানমন্ডি':'Dhanmondi', sale:22920, profit:4310, margin:18.8, risk:1490, cls:'info', lbl:L==='bn'?'সেরা মার্জিন':'Best Margin', bar:88, barCol:''},
+      {name:L==='bn'?'উত্তরা (অফলাইন)':'Uttara (Offline)', sale:13450, profit:2350, margin:17.5, risk:1910, cls:'warn', lbl:L==='bn'?'৪টি সিঙ্ক বাকি':'4 Queued', bar:74, barCol:'background:#D97706'}
+    ];
+    body = `
+    <div class="mb-kpis">
+      <div class="mb-kpi"><span>${L==='bn'?'মোট বিক্রি (আজ)':'Total Sales'}</span><strong class="num">${fmtMoney(64820)}</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'মোট নেট লাভ':'Est. Net Profit'}</span><strong class="num" style="color:var(--ok-fg)">${fmtMoney(11940)}</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'গড় মার্জিন':'Avg Margin'}</span><strong class="num">${fmtNum(18.4)}%</strong></div>
+      <div class="mb-kpi"><span>${L==='bn'?'মেয়াদ ঝুঁকি':'Expiry Risk'}</span><strong class="num" style="color:var(--warn-fg)">${fmtMoney(5220)}</strong></div>
+    </div>
+    <div style="overflow-x:auto"><table class="data-table">
+      <thead><tr><th>${L==='bn'?'শাখা':'Branch'}</th><th style="text-align:right">${L==='bn'?'বিক্রি':'Sales'}</th><th style="text-align:right">${L==='bn'?'নেট লাভ':'Net Profit'}</th><th>${L==='bn'?'মার্জিন':'Margin'}</th><th style="text-align:right">${L==='bn'?'মেয়াদ ঝুঁকি':'Expiry Risk'}</th></tr></thead>
+      <tbody>
+        ${rows.map(r => `<tr>
+          <td><strong>${r.name}</strong> <span class="status-chip ${r.cls}" style="margin-left:4px">${r.lbl}</span></td>
+          <td class="num" style="text-align:right">${fmtMoney(r.sale)}</td>
+          <td class="num" style="text-align:right;font-weight:700;color:var(--ok-fg)">${fmtMoney(r.profit)}</td>
+          <td style="min-width:110px"><div class="branch-bar-top" style="font-size:12px;margin-bottom:3px"><span class="num">${fmtNum(r.margin)}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${r.bar}%;${r.barCol}"></div></div></td>
+          <td class="num" style="text-align:right;color:var(--warn-fg)">${fmtMoney(r.risk)}</td>
+        </tr>`).join('')}
+      </tbody>
+    </table></div>
+    <div class="transfer-strip">
+      <span>${L==='bn'?'সব শাখার খরচ ও বোনাস প্যাকের আসল ক্রয়মূল্য (WAC) বাদ দিয়ে লাভ হিসাব করা হয়েছে।':'Net profit factors in expenses & bonus-pack weighted average cost (WAC).'}</span>
+      <span class="status-chip ok">${L==='bn'?'লাইভ তুলনা':'Live Comparison'}</span>
+    </div>`;
+  }
+
+  document.getElementById('mb-panel').innerHTML = `
+    <div style="margin-bottom:16px">
+      <strong style="font-size:17px">${cur[L]}</strong>
+      <p style="font-size:13.5px;color:var(--ink-500);margin-top:4px">${L==='bn'?cur.note_bn:cur.note_en}</p>
+    </div>${body}`;
 }
 
 function renderPricingLists() {
@@ -1976,28 +2205,53 @@ function renderFAQ() {
 }
 
 /* ===== WEB POS ===== */
+function renderMedCard(m, L) {
+  const expired = m.expDays < 0, nearExp = m.expDays >= 0 && m.expDays <= 60, oos = m.stockUnits === 0;
+  const badge = expired ? `<span class="status-chip danger"><svg class="ico ico-sm"><use href="#i-ban"/></svg>${L==='bn'?'মেয়াদোত্তীর্ণ — বন্ধ':'Expired — Blocked'}</span>`
+    : nearExp ? `<span class="status-chip warn"><svg class="ico ico-sm"><use href="#i-alert"/></svg>${L==='bn'?`মেয়াদ ${fmtNum(m.expDays)} দিন`:`Exp ${m.expDays}d`}</span>`
+    : oos ? `<span class="status-chip danger">${L==='bn'?'স্টক শেষ':'Out of Stock'}</span>`
+    : `<span class="status-chip ok">${L==='bn'?`স্টক: ${fmtNum(m.stockUnits)} পিস`:`${m.stockUnits} pcs`}</span>`;
+  const btn = expired ? `<button class="btn btn-secondary btn-sm" disabled style="opacity:.48;cursor:not-allowed">${L==='bn'?'বিক্রি বন্ধ':'Blocked'}</button>`
+    : oos ? `<button class="btn btn-secondary btn-sm" disabled style="opacity:.6;cursor:not-allowed">${L==='bn'?'নিচে বিকল্প':'See below'}</button>`
+    : `<button class="btn btn-primary btn-sm" onclick="addToCart('${m.id}')"><svg class="ico ico-sm"><use href="#i-plus-cross"/></svg>${L==='bn'?'যোগ':'Add'}</button>`;
+  return `<div class="med-card ${expired?'is-expired':''} ${oos?'is-oos':''}">
+    <div><div class="med-name">${m.name}</div><div class="med-gen">${m.gen} · ${m.co}</div></div>
+    <div class="med-meta">${badge}<span class="mono" style="font-size:11px;color:var(--ink-500)">${m.barcode||m.batch}</span></div>
+    <div class="med-foot"><span class="med-price num">${fmtMoney(m.unitPrice.strip)}<small style="font-size:11px;font-weight:500;color:var(--ink-500)">/${L==='bn'?'পাতা':'strip'}</small></span>${btn}</div>
+  </div>`;
+}
+
 function renderPOS() {
   document.getElementById('pos-cats').innerHTML = CATS.map(c =>
     `<button class="cat-chip ${state.posCat===c.id?'active':''}" onclick="state.posCat='${c.id}';renderPOS()">${c[state.lang]}</button>`
   ).join('');
   const q = state.posQuery.trim().toLowerCase();
-  const list = MEDS.filter(m => (state.posCat === 'all' || m.cat === state.posCat) && (!q || m.name.toLowerCase().includes(q) || m.gen.toLowerCase().includes(q) || m.alias.some(a => a.includes(q))));
+  const list = MEDS.filter(m => (state.posCat === 'all' || m.cat === state.posCat) && (!q || m.name.toLowerCase().includes(q) || m.gen.toLowerCase().includes(q) || (m.barcode && m.barcode.includes(q)) || m.alias.some(a => a.includes(q))));
   const L = state.lang;
-  document.getElementById('med-grid').innerHTML = list.map(m => {
-    const expired = m.expDays < 0, nearExp = m.expDays >= 0 && m.expDays <= 60, oos = m.stockUnits === 0;
-    const badge = expired ? `<span class="status-chip danger"><svg class="ico ico-sm"><use href="#i-ban"/></svg>${L==='bn'?'মেয়াদোত্তীর্ণ — বন্ধ':'Expired — Blocked'}</span>`
-      : nearExp ? `<span class="status-chip warn"><svg class="ico ico-sm"><use href="#i-alert"/></svg>${L==='bn'?`মেয়াদ ${fmtNum(m.expDays)} দিন`:`Exp ${m.expDays}d`}</span>`
-      : oos ? `<span class="status-chip danger">${L==='bn'?'স্টক শেষ':'Out of Stock'}</span>`
-      : `<span class="status-chip ok">${L==='bn'?`স্টক: ${fmtNum(m.stockUnits)} পিস`:`${m.stockUnits} pcs`}</span>`;
-    const btn = expired ? `<button class="btn btn-secondary btn-sm" disabled style="opacity:.48;cursor:not-allowed">${L==='bn'?'বিক্রি বন্ধ':'Blocked'}</button>`
-      : oos ? `<button class="btn btn-gold btn-sm" onclick="addToCart('${m.subId}')"><svg class="ico ico-sm"><use href="#i-swap"/></svg>${L==='bn'?'বিকল্প (Ace XR)':'Substitute'}</button>`
-      : `<button class="btn btn-primary btn-sm" onclick="addToCart('${m.id}')"><svg class="ico ico-sm"><use href="#i-plus-cross"/></svg>${L==='bn'?'যোগ':'Add'}</button>`;
-    return `<div class="med-card ${expired?'is-expired':''} ${oos?'is-oos':''}">
-      <div><div class="med-name">${m.name}</div><div class="med-gen">${m.gen} · ${m.co}</div></div>
-      <div class="med-meta">${badge}<span class="mono" style="font-size:11px;color:var(--ink-500)">${m.batch}</span></div>
-      <div class="med-foot"><span class="med-price num">${fmtMoney(m.unitPrice.strip)}<small style="font-size:11px;font-weight:500;color:var(--ink-500)">/${L==='bn'?'পাতা':'strip'}</small></span>${btn}</div>
-    </div>`;
-  }).join('') || `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--ink-400)">${L==='bn'?'কোনো ওষুধ পাওয়া যায়নি':'No medicines matched'}</div>`;
+  document.getElementById('med-grid').innerHTML = list.map(m => renderMedCard(m, L)).join('') || `<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--ink-400)">${L==='bn'?'কোনো ওষুধ পাওয়া যায়নি':'No medicines matched'}</div>`;
+
+  // Dedicated generic-wise alternative brands section BELOW search results
+  const altWrap = document.getElementById('alt-brands-section');
+  if (q && list.length > 0) {
+    const matchedGens = [...new Set(list.map(m => m.gen))];
+    const directIds = new Set(list.map(m => m.id));
+    const alts = MEDS
+      .filter(m => matchedGens.includes(m.gen) && !directIds.has(m.id))
+      .sort((a, b) => (b.stockUnits > 0 ? 1 : 0) - (a.stockUnits > 0 ? 1 : 0) || b.stockUnits - a.stockUnits);
+    if (alts.length > 0) {
+      altWrap.innerHTML = `<div class="alt-brands-wrap">
+        <div class="alt-brands-head">
+          <h4><svg class="ico ico-sm" style="color:var(--brand-700)"><use href="#i-swap"/></svg>${L==='bn'?'একই জেনেরিকের বিকল্প ব্র্যান্ড':'Alternative Brands (Same Generic)'}</h4>
+          <span class="alt-gen-tag">${matchedGens.join(' · ')}</span>
+        </div>
+        <div class="med-grid">${alts.map(m => renderMedCard(m, L)).join('')}</div>
+      </div>`;
+    } else {
+      altWrap.innerHTML = '';
+    }
+  } else {
+    altWrap.innerHTML = '';
+  }
   const sel = document.getElementById('cart-customer');
   const prev = sel.value || 'nusrat';
   sel.innerHTML = CUSTOMERS.map(c => `<option value="${c.id}" ${c.id===prev?'selected':''}>${c[L]}${c.due>0?` (${L==='bn'?'বাকি':'Due'} ${fmtMoney(c.due)})`:''}</option>`).join('');
@@ -2089,10 +2343,10 @@ function renderDashboard() {
   sel.innerHTML = Object.entries(BRANCH_DATA).map(([k, v]) => `<option value="${k}" ${k===curKey?'selected':''}>${L==='bn'?v.name_bn:v.name_en}</option>`).join('');
   const d = BRANCH_DATA[curKey] || BRANCH_DATA.all;
   document.getElementById('dash-kpis').innerHTML = [
-    [L==='bn'?'আজকের বিক্রি':'Today’s Sales', fmtMoney(d.sale), L==='bn'?'↑ ১২.৪% গতকাল থেকে':'↑ 12.4% vs yesterday', 'var(--ok-fg)'],
-    [L==='bn'?'আনুমানিক নেট লাভ':'Est. Net Profit', fmtMoney(d.profit), L==='bn'?'মার্জিন ১৮.৪%':'18.4% margin', 'var(--brand-700)'],
-    [L==='bn'?'আদায় (ক্যাশ+MFS+কার্ড)':'Collected (Cash+MFS)', fmtMoney(d.collected), L==='bn'?'ড্রয়ার মিলেছে':'Drawer matched', 'var(--ok-fg)'],
-    [L==='bn'?'আজকের বাকি':'Today’s Baki', fmtMoney(d.baki), L==='bn'?'৫ জন কাস্টমার':'5 customers', 'var(--danger-fg)']
+    [L==='bn'?'আজকের বিক্রি':'Today’s Sales', fmtMoney(d.sale), L==='bn'?d.delta_bn:d.delta_en, 'var(--ok-fg)'],
+    [L==='bn'?'আনুমানিক নেট লাভ':'Est. Net Profit', fmtMoney(d.profit), L==='bn'?`মার্জিন ${fmtNum(d.margin)}%`:`${d.margin}% margin`, 'var(--brand-700)'],
+    [L==='bn'?'আদায় (ক্যাশ+MFS+কার্ড)':'Collected (Cash+MFS)', fmtMoney(d.collected), L==='bn'?d.drawer_bn:d.drawer_en, curKey==='uttara'?'var(--warn-fg)':'var(--ok-fg)'],
+    [L==='bn'?'আজকের বাকি':'Today’s Baki', fmtMoney(d.baki), L==='bn'?`${fmtNum(d.bakiCust)} জন কাস্টমার`:`${d.bakiCust} ${d.bakiCust===1?'customer':'customers'}`, 'var(--danger-fg)']
   ].map(([lbl,val,sub,col]) => `<div class="kpi-card"><div class="k-label">${lbl}</div><div class="k-val num">${val}</div><div class="k-sub" style="color:${col}">${sub}</div></div>`).join('');
   const days = L==='bn' ? ['শনি','রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র'] : ['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
   const max = Math.max(...d.bars);
@@ -2100,18 +2354,15 @@ function renderDashboard() {
   const sp = d.split, spMeta = [[L==='bn'?'ক্যাশ':'Cash','#0F172B'],['bKash','#E2136E'],['Nagad','#EA580C'],[L==='bn'?'কার্ড':'Card','#1E67AF'],[L==='bn'?'বাকি':'Baki','#B91C1C']];
   document.getElementById('dash-split-bar').innerHTML = sp.map((p,i) => `<div style="width:${p}%;background:${spMeta[i][1]}"></div>`).join('');
   document.getElementById('dash-split-leg').innerHTML = sp.map((p,i) => `<div class="legend-row"><span><span class="swatch" style="background:${spMeta[i][1]}"></span>${spMeta[i][0]}</span><strong class="num">${fmtNum(p)}%</strong></div>`).join('');
+  const dbType = tp => tp==='sale' ? t('hm_sale') : tp==='due' ? (L==='bn'?'বাকি আদায়':'Baki Paid') : t('hm_exp');
   document.getElementById('dash-daybook').innerHTML = `<thead><tr><th>${t('hm_vch')}</th><th>${t('hm_type')}</th><th>${t('hm_desc')}</th><th style="text-align:right">${t('hm_amt')}</th></tr></thead>
-    <tbody>
-      <tr><td class="mono">000167</td><td>${t('hm_sale')}</td><td>${L==='bn'?'নুসরাত জাহান (bKash+বাকি)':'Nusrat Jahan (bKash+Baki)'}</td><td class="num" style="text-align:right">${fmtMoney(200)}</td></tr>
-      <tr><td class="mono">000168</td><td>${L==='bn'?'বাকি আদায়':'Baki Paid'}</td><td>${L==='bn'?'কামাল হোসেন (ক্যাশ)':'Kamal Hossain (Cash)'}</td><td class="num" style="text-align:right">${fmtMoney(1000)}</td></tr>
-      <tr><td class="mono">000169</td><td>${t('hm_exp')}</td><td>${L==='bn'?'দোকানের বিদ্যুৎ বিল':'Electricity bill'}</td><td class="num" style="text-align:right;color:var(--danger-fg)">-${fmtMoney(398)}</td></tr>
-    </tbody>`;
+    <tbody>${d.daybook.map(r => `<tr><td class="mono">${r.vch}</td><td>${dbType(r.type)}</td><td>${L==='bn'?r.desc_bn:r.desc_en}</td><td class="num" style="text-align:right${r.amt<0?';color:var(--danger-fg)':''}">${r.amt<0?'-':''}${fmtMoney(Math.abs(r.amt))}</td></tr>`).join('')}</tbody>`;
+  const hasDanger = d.alerts.some(a => a.cls==='danger');
+  const badge = document.getElementById('dash-exp-badge');
+  badge.className = 'status-chip ' + (hasDanger ? 'danger' : 'warn');
+  badge.textContent = L==='bn' ? `${fmtNum(d.alerts.length)}টি` : `${d.alerts.length} alert${d.alerts.length===1?'':'s'}`;
   document.getElementById('dash-expiry').innerHTML = `<thead><tr><th>${L==='bn'?'ওষুধ / শাখা':'Item / Branch'}</th><th>${L==='bn'?'ব্যাচ':'Batch'}</th><th>${L==='bn'?'অবস্থা':'Status'}</th></tr></thead>
-    <tbody>
-      <tr><td><strong>Azithrocin 500mg</strong></td><td class="mono">BX-1922</td><td><span class="status-chip warn">${L==='bn'?'৩৮ দিন':'38 days'}</span></td></tr>
-      <tr><td><strong>Orsaline-N</strong></td><td class="mono">SM-0901</td><td><span class="status-chip danger">${L==='bn'?'মেয়াদোত্তীর্ণ':'Expired'}</span></td></tr>
-      <tr><td><strong>${L==='bn'?'উত্তরা শাখা':'Uttara Branch'}</strong></td><td class="mono">SYNC</td><td><span class="status-chip warn">${L==='bn'?'৪টি বিল বাকি':'4 queued'}</span></td></tr>
-    </tbody>`;
+    <tbody>${d.alerts.map(a => `<tr><td><strong>${a.item || (L==='bn'?a.item_bn:a.item_en)}</strong></td><td class="mono">${a.batch}</td><td><span class="status-chip ${a.cls}">${L==='bn'?a.lbl_bn:a.lbl_en}</span></td></tr>`).join('')}</tbody>`;
 }
 
 /* ===== ANDROID PHONE ===== */
@@ -2134,11 +2385,14 @@ function renderPhone() {
         <div class="ph-kpi"><span>${L==='bn'?'মোট বাকি':'Total Baki'}</span><strong class="num" style="color:var(--danger-fg)">${fmtMoney(42300)}</strong></div>
         <div class="ph-kpi"><span>${L==='bn'?'মেয়াদ ≤৬০ দিন':'Exp ≤60d'}</span><strong class="num" style="color:var(--warn-fg)">${fmtNum(3)}</strong></div>
       </div>
-      <button class="btn btn-primary btn-block btn-touch" onclick="state.phTab='pos';renderPhone()">+ ${L==='bn'?'নতুন বিক্রি ও স্ক্যান':'New Sale & Scan'}</button>
+      <button class="btn btn-primary btn-block btn-touch" onclick="state.phTab='pos';renderPhone()">+ ${L==='bn'?'নতুন বিক্রি (সার্চ)':'New Sale (Search)'}</button>
       <div class="ph-card" style="margin-top:10px;font-size:12.5px"><strong>${L==='bn'?'সকাল ৮টার ডাইজেস্ট':'8 AM Alert Digest'}</strong>
       <div style="color:var(--ink-500);margin-top:3px">${L==='bn'?'Azithrocin 500mg-এর মেয়াদ ৩৮ দিন বাকি।':'Azithrocin 500mg expires in 38 days.'}</div></div>`;
   } else if (state.phTab === 'pos') {
-    body.innerHTML = `<button class="btn btn-gold btn-block btn-touch" style="margin-bottom:10px" onclick="showToast('${L==='bn'?'ক্যামেরা স্ক্যান: Napa Extra পাওয়া গেছে।':'Scanned: Napa Extra added.'}')"><svg class="ico ico-sm"><use href="#i-scan"/></svg>${L==='bn'?'ক্যামেরা দিয়ে বারকোড স্ক্যান':'Scan Barcode with Camera'}</button>`
+    body.innerHTML = `<div style="position:relative;margin-bottom:10px">
+      <input type="text" placeholder="${L==='bn'?'ওষুধ বা জেনেরিক খুঁজুন...':'Search brand or generic...'}" style="width:100%;padding:11px 44px 11px 12px;border-radius:10px;border:1px solid var(--border-hi);background:#fff;font-size:13px" />
+      <button aria-label="Optional barcode camera scan" title="${L==='bn'?'ঐচ্ছিক ক্যামেরা স্ক্যান':'Optional camera scan'}" onclick="showToast('${L==='bn'?'ঐচ্ছিক ক্যামেরা স্ক্যান (প্যাকের জন্য): Seclo 20mg পাওয়া গেছে।':'Optional camera scan (sealed pack): Seclo 20mg added.'}')" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:8px;background:var(--brand-100);color:var(--brand-900);display:grid;place-items:center"><svg class="ico ico-sm"><use href="#i-scan"/></svg></button>
+    </div>`
       + MEDS.slice(0,4).map(m => `<div class="ph-card" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px"><div><strong style="font-size:13px">${m.name}</strong><div style="font-size:11px;color:var(--ink-500)">${m.stockUnits>0?`${fmtNum(m.stockUnits)} pcs`:(L==='bn'?'স্টক শেষ':'OOS')}</div></div><button class="btn btn-primary btn-sm" onclick="addDemoSimSale()">${fmtMoney(m.unitPrice.strip)} +</button></div>`).join('');
   } else if (state.phTab === 'dues') {
     body.innerHTML = CUSTOMERS.slice(1).map(c => {
@@ -2209,6 +2463,8 @@ function revealVisible() {
   document.querySelectorAll('.reveal').forEach(el => {
     if (el.getBoundingClientRect().top < vh + 40) el.classList.add('in-view');
   });
+  const memo = document.getElementById('cashmemo-slot');
+  if (memo && memo.getBoundingClientRect().top < vh * 0.92) memo.classList.add('memo-dropped');
 }
 
 function initScrollEffects() {
@@ -2220,6 +2476,15 @@ function initScrollEffects() {
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+    const memo = document.getElementById('cashmemo-slot');
+    if (memo) {
+      const memoIo = new IntersectionObserver((entries) => {
+        entries.forEach(en => {
+          if (en.isIntersecting) { en.target.classList.add('memo-dropped'); memoIo.unobserve(en.target); }
+        });
+      }, { threshold: 0.25, rootMargin: '0px 0px -40px 0px' });
+      memoIo.observe(memo);
+    }
     revealVisible();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -2234,6 +2499,17 @@ document.getElementById('global-net-btn').addEventListener('click', toggleNet);
 document.getElementById('sim-toggle-net').addEventListener('click', toggleNet);
 document.getElementById('sim-add-sale').addEventListener('click', addDemoSimSale);
 document.getElementById('pos-search').addEventListener('input', e => { state.posQuery = e.target.value; renderPOS(); });
+document.getElementById('pos-search').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const val = e.target.value.trim();
+  const hit = MEDS.find(m => m.barcode && m.barcode === val);
+  if (hit && hit.expDays >= 0 && hit.stockUnits > 0) {
+    e.preventDefault();
+    addToCart(hit.id);
+    e.target.value = ''; state.posQuery = ''; renderPOS();
+    showToast(state.lang==='bn' ? `স্ক্যান ম্যাচ: ${hit.name} কার্টে যোগ হয়েছে।` : `Scan match: ${hit.name} added.`);
+  }
+});
 document.querySelectorAll('.ph-nav-btn').forEach(b => b.addEventListener('click', () => { state.phTab = b.dataset.phtab; renderPhone(); }));
 document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', e => { if (e.target === bg) bg.classList.remove('open'); }));
 document.addEventListener('keydown', e => {
@@ -2244,7 +2520,13 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { ['pay-modal','receipt-modal','outbox-modal'].forEach(closeModal); }
 });
 
+function syncStickyOffsets() {
+  const pb = document.querySelector('.preview-bar');
+  if (pb) document.documentElement.style.setProperty('--preview-bar-h', pb.offsetHeight + 'px');
+}
 /* INIT */
+syncStickyOffsets();
+window.addEventListener('resize', syncStickyOffsets, { passive: true });
 applyStaticText();
 initScrollEffects();
 if (document.fonts && document.fonts.ready) {

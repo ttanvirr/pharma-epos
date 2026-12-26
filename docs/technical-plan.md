@@ -40,12 +40,13 @@ pharma-epos/
 │   ├── web-pos/              # React + Vite + PWA → app.oshudkhata.com
 │   │                         #   • Ultra-fast SPA cached via Service Worker (Workbox)
 │   │                         #   • Local DB: Dexie.js (IndexedDB) + Outbox sync queue
+│   │                         #   • Typo-tolerant search first + USB/BT scanner auto-add on Enter
 │   │                         #   • Keyboard shortcuts (F2/F4/F6/F8/F9), 58/80mm print, QR receipt
 │   │
 │   ├── mobile-android/       # Expo (SDK 52+/53+) React Native → Google Play Store (AAB)
 │   │                         #   • Local DB: expo-sqlite (WAL mode) + Outbox sync queue
-│   │                         #   • expo-camera barcode scanner, Bluetooth ESC/POS thermal print
-│   │                         #   • Secure token storage (expo-secure-store)
+│   │                         #   • Search-first POS + optional expo-camera scan icon (never blocking)
+│   │                         #   • Bluetooth ESC/POS thermal print, expo-secure-store tokens
 │   │
 │   └── api/                  # Node.js 22 + Fastify + TypeScript + Prisma → api.oshudkhata.com
 │                             #   • REST + OpenAPI (/docs), Zod validation, JWT + Refresh rotation
@@ -137,6 +138,7 @@ global_medicines (                       -- Shared read-only master catalog sync
 org_products (                           -- Per-org overrides & non-medicine items (cosmetics/surgicals)
   id, org_id, global_medicine_id NULL,
   brand_name, generic_name, category, manufacturer, barcode,
+  barcode_source,                        -- 'manufacturer' | 'auto_generated' | NULL (ready for Phase 2 stickers!)
   units_per_strip, strips_per_box,
   default_sale_paisa_per_unit, reorder_level_units,
   is_active, updated_at, deleted_at, server_seq
@@ -251,10 +253,10 @@ Simple, battle-tested **Outbox Push + Monotonic Cursor Pull** (no fragile CRDT c
    - On callback/IPN webhook, API **calls the gateway's Server-to-Server Validation API** to verify `status === 'VALID'`, `amount_paisa === expected`, and `currency === 'BDT'` before flipping `subscriptions.status = 'active'`!
    - **Idempotent IPN:** Duplicate webhooks safely do nothing.
 4. **Trial & Renewal Lifecycle (Automated Daily Job):**
-   - Day 0: Instant **`trialing`** (`30 days`, no card needed)
-   - Day 23 / 27 / 29 / 30: In-app banner + email/SMS/push with 1-click link to `oshudkhata.com/billing`
-   - Day 31–37: **`grace_period`** (7 days: loud banner, billing STILL works so a busy night rush isn't disrupted!)
-   - Day 38+: **`read_only`** (can view all sales, *baki* ledger, print past bills, and export Excel/CSV — cannot create new sales until renewed).
+   - Day 0: Instant **`trialing`** (`15 days`, no card needed)
+   - Day 10 / 13 / 14 / 15: In-app banner + email/SMS/push with 1-click link to `oshudkhata.com/billing`
+   - Day 16–22: **`grace_period`** (7 days: loud banner, billing STILL works so a busy night rush isn't disrupted!)
+   - Day 23+: **`read_only`** (can view all sales, *baki* ledger, print past bills, and export Excel/CSV — cannot create new sales until renewed).
 5. **Google Play Store Compliance:** The Android app does **not** render direct bKash/Nagad/card subscription checkout flows inside the Play build; renewals happen on the owner's web portal account (`oshudkhata.com/billing`). Verify current Google Play B2B multi-platform billing guidelines before Play submission.
 6. **Paperwork to Start NOW (Takes 1–4 Weeks in Parallel With Coding!):**
    - Updated **Trade License**, **TIN Certificate**, **VAT/BIN** (consult CA on threshold), **Business Bank Account**
@@ -270,9 +272,13 @@ Simple, battle-tested **Outbox Push + Monotonic Cursor Pull** (no fragile CRDT c
    Sorts available batches by `expiry_date ASC` excluding `expiry_date < today`. Splits line items automatically across 2 batches if the earliest batch only has 4 tabs and the customer wants 10!
 3. **Hard Expiry Block:**  
    Returns a typed `BATCH_EXPIRED` error on normal checkout; expired batches remain visible only under `মেয়াদোত্তীর্ণ স্টক` for **Supplier Return** or **Write-Off** (audited).
-4. **Substitute / Generic Lookup:**  
-   Queries local catalog where `generic_name = selected.generic_name AND strength = selected.strength AND dosage_form = selected.dosage_form`, sorted by **in-stock qty DESC**.
-5. **Blind Shift Cash Close:**  
+4. **Search-First Lookup + Generic Alternate Brands While Searching:**  
+   - **Exact barcode match first:** If the search input matches `org_products.barcode` or `global_medicines.barcode` exactly (e.g., USB/Bluetooth scanner typing digits + `Enter` for sealed OTC, cosmetics, syrups, baby care, or devices), immediately add the matched item to cart.
+   - **Typo-tolerant fuzzy search:** Otherwise query `pg_trgm` (server) / normalized local trigram + alias index (offline Dexie / `expo-sqlite`) across `brand_name`, `generic_name`, and `manufacturer` in Bangla & English.
+   - **Dedicated alternative-brands section below search:** Every search response returns direct matches plus a separate `alternatives` array of other brands sharing the exact same `generic_name` + `strength` + `dosage_form`, sorted by **in-stock qty DESC** — displayed cleanly below the main search results in Web POS and Android!
+5. **Optional Auto-Generated Internal Barcodes (Schema Ready Day 1; Sticker Printing in Phase 2):**  
+   If a shop enables auto-generated barcodes for loose/in-house items lacking manufacturer barcodes, generate a collision-free internal **EAN-13 (`200`–`299` in-store restricted prefix)** or **Code-128** SKU (`barcode_source = 'auto_generated'`). Phase 2 adds batch thermal label printing (`38×25mm` / `50×25mm` rolls and A4 sticker sheets with Shop Name, Brand, Strength, MRP, and Expiry).
+6. **Blind Shift Cash Close:**  
    Cashier enters counted drawer cash *before* seeing expected cash (`opening_cash + cash_sales + cash_baki_collected - cash_expenses - cash_refunds`); system logs `variance_paisa` for owner transparency.
 
 ---
@@ -283,11 +289,11 @@ Simple, battle-tested **Outbox Push + Monotonic Cursor Pull** (no fragile CRDT c
 | :--- | :--- | :--- |
 | **Phase 0: Foundation** | Week 1 | `pnpm` + Turborepo scaffold, `packages/config` (plans + brand), `ui-tokens`, `i18n` (`bn`/`en`), `shared-types`, `business-logic` + unit tests, Postgres + Prisma migrations, `global_medicines` seed script (30k BD CSV import) |
 | **Phase 1: Core API + Sync** | Weeks 2–3 | Fastify auth (JWT + refresh + org/branch scoping), catalog & batch CRUD, purchases w/ bonus-pack WAC, idempotent `/v1/sync/push` & `/v1/sync/pull`, sales/split payments/*baki*/suppliers/shifts, audit logs, OpenAPI docs |
-| **Phase 2: Web POS (PWA)** | Weeks 4–6 | Vite + Dexie offline-first counter, keyboard shortcuts, FEFO + hard expiry block + substitutes, 58/80mm Bangla/EN thermal receipt + WhatsApp QR share, Owner Dashboard & Day Book, multi-branch selector & transfer screen |
-| **Phase 3: Marketing + Billing** | Week 7 | Next.js `web-marketing` (Bangla-first landing matching approved preview), instant 30-day self-serve signup, SSLCommerz/aamarPay sandbox → live billing portal, trial expiry cron, 4 legal policy pages |
-| **Phase 4: Expo Android App** | Weeks 8–10 | Expo SQLite offline POS + owner dashboard + *baki* khata + expiry alerts, camera barcode scanner, Bluetooth 58/80mm thermal printer, EAS internal APK → 3–5 real Dhaka pilot pharmacies → Play Store AAB |
+| **Phase 2: Web POS (PWA)** | Weeks 4–6 | Vite + Dexie offline-first counter (**search-first** w/ inline generic alternate brands + exact-match USB/BT barcode scanner auto-add), keyboard shortcuts, FEFO + hard expiry block, 58/80mm Bangla/EN thermal receipt + WhatsApp QR share, Owner Dashboard & Day Book, multi-branch selector & transfer screen |
+| **Phase 3: Marketing + Billing** | Week 7 | Next.js `web-marketing` (Bangla-first landing matching approved preview), instant 15-day self-serve signup, SSLCommerz/aamarPay sandbox → live billing portal, trial expiry cron, 4 legal policy pages |
+| **Phase 4: Expo Android App** | Weeks 8–10 | Expo SQLite offline **search-first** POS + owner dashboard + *baki* khata + expiry alerts, **optional** `expo-camera` scan icon inside search bar (sealed OTC/cosmetics/syrups; no forced camera permission), Bluetooth 58/80mm thermal printer, EAS internal APK → 3–5 real Dhaka pilot pharmacies → Play Store AAB |
 | **Phase 5: Launch & Polish** | Week 11–12 | Real pilot feedback, typo/contrast/Bangla QA, backup restore drill, load testing, SSLCommerz live activation, soft launch! |
-| **Phase 2 Backlog (Post-MVP)** | Later | AI supplier invoice photo-to-PO, direct bKash Tokenized auto-prompt, SMS due-reminder credits, QR customer storefront, morning WhatsApp owner digest, custom Enterprise contracts |
+| **Phase 2 Backlog (Post-MVP)** | Later | **Auto-generated internal barcodes & custom barcode sticker printing** (`38×25mm` / `50×25mm` thermal rolls + A4 sheets), AI supplier invoice photo-to-PO, direct bKash Tokenized auto-prompt, SMS due-reminder credits, QR customer storefront, morning WhatsApp owner digest, custom Enterprise contracts, **GS1 2D DataMatrix batch/expiry parsing** (when domestic BD packaging adopts it) |
 
 ---
 
@@ -299,4 +305,4 @@ Simple, battle-tested **Outbox Push + Monotonic Cursor Pull** (no fragile CRDT c
 | **Lost offline data if browser clears IndexedDB** | Request `navigator.storage.persist()` on Web POS, show loud reminder if `>24h` unsynced, and recommend **Expo Android App** (true SQLite filesystem) for primary mobile tills. |
 | **30,000-medicine dataset licensing / accuracy** | Build from verified public/licensed pharma datasets or DGDA public lists; allow owner edits/overrides per org & batch-level MRP (since BD MRPs update periodically!). |
 | **Payment gateway onboarding delay** | Start Trade License / bank / SSLCommerz or aamarPay application during **Week 1** while coding with sandbox keys. |
-| **First-time SaaS scope creep** | Strictly enforce Phase 0–5 MVP scope above; defer AI scan, storefront, and SMS marketing until first 25 paying pharmacies! |
+| **First-time SaaS scope creep** | Strictly enforce Phase 0–5 MVP scope above; defer custom barcode sticker printing, GS1 2D parsing, AI scan, storefront, and SMS marketing until first 25 paying pharmacies! |

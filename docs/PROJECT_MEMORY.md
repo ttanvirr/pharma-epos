@@ -5,7 +5,7 @@
 
 ---
 
-## 1. Current State (Last Updated: 2026-12-24)
+## 1. Current State (Last Updated: 2026-12-26)
 
 - **Stage:** **Design & Planning Complete — Ready for Phase 0 (Foundation)**
 - **Repo Contents:** Docs & interactive preview only (`AGENTS.md`, `docs/*`). **No `apps/`, `packages/`, `package.json`, or git commits yet.**
@@ -23,10 +23,12 @@
 | **Colors (Blues Only)** | **Option 1 Gradient:** `#0B7EB5 → #0369A1 → #1E67AF` | Derived from Employo dashboard blues. White text on raw `#29ABE2` fails WCAG (`2.62:1`) — use `#29ABE2` / `#4CC3F0 → #29ABE2` **only** for charts, progress bars, non-text accents, or dark `#0F172B` ink. Dark surfaces `#0F172B`; Warm Paper `#FAF9F7`/`#F2EFE9`; Coral `#C94A38`; Gold-on-dark `#F2C94C`; Sage `#0F7A52`; Ochre `#A16207`; Crimson `#B91C1C`. Never revert to generic green AI templates or neon purple-pink gradients. |
 | **Anti-AI Craft** | Plain subtitles, uniform buttons, real logos | **No** pill eyebrow badges, **no** diamonds/dashes/icons, and **no** `০১ —`/`01 —` numbering on section subtitles. Unified button paddings (`13px 24px` / `46px`, `10px 18px` / `40px`, `48dp` Android; no shrinking ghost override). Real official SVG payment logos live in `docs/design-preview/assets/payments/` (pure vector; `mastercard.svg` already has `viewBox` fixed). |
 | **CSS Gotcha** | Horizontal scrolling tab bars | Never pair `overflow-x: auto` with `bottom: -1px` on active underlines (triggers vertical scrollbar on Windows). Use `box-shadow: inset 0 -1px 0`, `bottom: 0; left: 0;`, `overflow-y: hidden`. |
-| **Pricing & Trial** | `30d` instant card-free trial, `৳0` setup, `৳599/mo`, `৳6,000/yr`, **published Enterprise** | Single source of truth in `packages/config/plans.ts`. **No** `"Custom / Talk to sales"` gating on Enterprise (keep live chat/WhatsApp open). |
+| **Pricing & Trial** | `15d` instant card-free trial, `৳0` setup, `৳599/mo`, `৳6,000/yr`, **published Enterprise** | Single source of truth in `packages/config/plans.ts`. **No** `"Custom / Talk to sales"` gating on Enterprise (keep live chat/WhatsApp open). Changed from `30d → 15d` on 2026-12-26. |
 | **Payments & Play Store** | Web portal (`SSLCommerz`/`aamarPay` + optional `bKash Tokenized`) | Never put direct digital subscription checkout inside the Google Play Android build. Always verify webhooks server-side. Trial expiry: `trialing → active → grace_period (7d) → read_only` (data/exports never locked). |
 | **Stack & DB** | `pnpm` + Turborepo · Next.js · Vite PWA (`Dexie`) · Expo (`expo-sqlite`) · Fastify + Prisma + **PostgreSQL** | Strictly **PostgreSQL** (NOT MongoDB) for ACID double-entry ledgers, FEFO batch integrity & `pg_trgm` typo-tolerant search. Money = `BIGINT` paisa; stock = atomic base units via append-only `stock_movements`; offline idempotency via `(org_id, client_tx_id)`. |
-| **Scope Guard** | MVP Phases 0–5 only | Do **not** build Phase 2 backlog (AI invoice scan, SMS campaigns, QR storefront) unless asked. |
+| **Counter Input** | **Search-First, Barcode-Optional** *(highlighted)* | BD inner strips rarely have barcodes (`Drugs & Cosmetics Act 2023` has no blanket domestic serialization yet). Primary flow = typo-tolerant `bn`/`en` brand + generic search (`F2`) with a **dedicated generic-wise alternative brands section below search results**. Explicitly highlight both **optional barcode scanning** (USB/BT exact-match in MVP; optional non-blocking `expo-camera` in Phase 4) and **optional custom barcode printing** (auto-generated `200–299` EAN-13 / Code-128 stickers `38×25mm`/`50×25mm` thermal rolls or A4 sheets in Phase 2, schema ready Day 1). GS1 2D DataMatrix parsing parked Phase 2+. |
+| **Marketing Nav & Demos** | Minimal sticky navbar + contextual section buttons | Keep `ফিচার · মূল্য · জিজ্ঞাসা` + `বাংলা \| EN` + `লগইন` + `১৫ দিন ফ্রি শুরু` (removed `অফলাইন`, `অ্যান্ড্রয়েড`, `মাল্টি-ব্রাঞ্চ` from navbar). Open Web POS/Dashboard/Android demos via CTA buttons inside related sections. Full 11-view `pos-full-app.html` stays **internal-only** (never linked from marketing site). |
+| **Scope Guard** | MVP Phases 0–5 only | Do **not** build Phase 2 backlog (custom barcode sticker printing, auto-generated barcode sheets, GS1 2D parsing, AI invoice scan, SMS campaigns, QR storefront) during MVP unless asked. |
 
 ---
 
@@ -36,7 +38,9 @@
 - [docs/inspiration.md](./inspiration.md) — 11-site competitor audit + 19 screenshots in `docs/screenshots/`
 - [docs/design-guide.md](./design-guide.md) — Full tokens, typography, component specs & QA checklist
 - [docs/technical-plan.md](./technical-plan.md) — Monorepo layout, SQL schema, sync engine, BD billing & roadmap
-- [docs/design-preview/index.html](./design-preview/index.html) — Approved 4-surface interactive prototype (`JS OK`, `173/173` i18n keys, `6/6` SVG logos)
+- [docs/design-preview/index.html](./design-preview/index.html) — Public visitor 4-surface interactive demo (`JS OK`, sticky minimal navbar, contextual demo buttons, `6/6` SVG logos)
+- [docs/design-preview/pos-full-app.html](./design-preview/pos-full-app.html) — **Internal-only** full Web POS app blueprint (11 sidebar views, forms, lists, bonus-pack WAC, auto-barcode generator, blind shift close; **do NOT link on marketing site**)
+- [docs/NOTE.md](./NOTE.md) — Owner scratchpad (auto-generate barcodes if wished, generic alternate brands in search, dashboard & app construction)
 - [docs/start-build-prompt.md](./start-build-prompt.md) — Copy-paste prompt for fresh sessions
 
 ---

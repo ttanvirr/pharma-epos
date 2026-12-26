@@ -11,7 +11,7 @@
 
 Across all 9 competitors inspected, **not a single one** combines all five things Bangladeshi small-to-medium pharmacy owners want most:
 
-1. **Instant, card-free 30-day free trial** (self-serve, no waiting on a phone call or Super Admin approval)
+1. **Instant, card-free 15-day free trial** (self-serve, no waiting on a phone call or Super Admin approval — longer than MediPOS/PharmaHisab/AT Pharma's 7d and POSify Rx's 10d!)
 2. **Simple self-serve bKash, Nagad & Card billing** with **৳0 signup/installation fee**
 3. **Transparent, unlimited single-branch pricing** (**৳599/month** or **৳6,000/year** — effectively **৳500/month**, saving **৳1,188/year**, ~2 months free!)
 4. **True offline-first billing with automatic cloud sync** (critical during broadband drops & load-shedding)
@@ -32,7 +32,7 @@ Across all 9 competitors inspected, **not a single one** combines all five thing
 | **[PrimeRx](https://www.primerx.io/)** | US | Hidden | Quote | Hidden | Hidden | No (cloud) | Yes (Android POS) | US only (Worldpay) | Yes | No |
 | **[Loyverse](https://loyverse.com/)** *(Benchmark)* | Global | Free core / 14d add-ons | $0 | Free core ($5–$25 add-ons) | Yes (*"Save 2 months"*) | **Yes (strong)** | **Yes (Play + App Store)** | Global | Yes (Free) | Multi-lang |
 | **[Square POS](https://squareup.com/us/en/point-of-sale)** *(Benchmark)* | Global | **30-day trial** on Plus/Premium | $0 | $0 / $49 / $149 | N/A | Limited (24h cap) | Yes | Global | Yes | Multi-lang |
-| **YOUR PRODUCT** | **BD** | **30 days, instant, no card** | **৳0** | **৳599 (unlimited!)** | **৳6,000/yr (save ৳1,188)** | **Yes (offline-first + auto-sync)** | **Yes (Android + Web)** | **Yes (bKash, Nagad, Cards)** | **Enterprise (1 account)** | **Yes (`বাংলা / EN`)** |
+| **YOUR PRODUCT** | **BD** | **15 days, instant, no card** | **৳0** | **৳599 (unlimited!)** | **৳6,000/yr (save ৳1,188)** | **Yes (offline-first + auto-sync)** | **Yes (Android + Web)** | **Yes (bKash, Nagad, Cards)** | **Enterprise (1 account)** | **Yes (`বাংলা / EN`)** |
 
 > **Pricing Sweet Spot Insight:**  
 > - **৳599/mo** undercuts PharmaHisab (৳700), POSify Rx (৳799), AT Pharma (৳1,000), Riser POS (৳1,000–৳2,000), and MediPharma24's unlimited tier (৳1,000) — while offering **unlimited invoices + unlimited SKUs + offline + Android**.  
@@ -98,13 +98,13 @@ Quick visual scan of what NOT to copy in our Hero:
 
 #### ✅ **Our Hero Recommendation**
 Combine **MediPharma24's transaction storytelling** + **POSify Rx's calm forest-emerald/warm-ivory craft** + **PharmaHisab's Web + Android dual-device proof**:
-- **Top bar (single slim row, clean):** Logo · `Features` · `Offline & Sync` · `Pricing` · `FAQ` · **`বাংলা | EN`** toggle · `Log in` · **`Start 30-day free trial`**
+- **Top bar (single slim row, clean):** Logo · `Features` · `Offline & Sync` · `Pricing` · `FAQ` · **`বাংলা | EN`** toggle · `Log in` · **`Start 15-day free trial`**
 - **Headline (Bangla default or matched toggle):**
   - EN: *"Sell faster, even offline. Built for Bangladeshi pharmacies."*
   - BN: *"ইন্টারনেট না থাকলেও বিক্রি চলবে। বাংলাদেশের ফার্মেসির জন্য তৈরি।"*
 - **Subhead:** Billing, FEFO batch & expiry, customer *baki*, supplier ledger, bKash/Nagad tracking & multi-branch sync — on Web and Android.
-- **CTAs:** Solid **`Start 30-day free trial →`** (no credit card needed) + outlined **`Try live demo`** (sandbox pharmacy, zero signup) + compact `Get it on Google Play` badge.
-- **Trust micro-strip:** `✓ 1 month free · No card` · `✓ Works offline` · `✓ ৳0 setup fee` · `✓ bKash / Nagad / Card`
+- **CTAs:** Solid **`Start 15-day free trial →`** (no credit card needed) + outlined **`Try live demo`** (sandbox pharmacy, zero signup) + compact `Get it on Google Play` badge.
+- **Trust micro-strip:** `✓ 15 days free · No card` · `✓ Works offline` · `✓ ৳0 setup fee` · `✓ bKash / Nagad / Card`
 - **Right visual:** Split **Desktop POS + overlapping Android Phone** showing a **live-style offline/online status badge** (`● Synced · 24ms` switching via micro-animation to `◐ Offline · Saved locally → 3 pending`), a thermal receipt (`Napa Extra + Seclo 20mg`), and `Cash / bKash / Nagad / বাকি` buttons!
 
 ---
@@ -121,7 +121,7 @@ Since **offline-first + Android** is one of your strongest differentiators (Miti
 Build a **two-part interactive showcase**:
 1. **The "Internet Drop Simulator" (Unique!):** A tiny interactive toggle right inside the section (`Online` ↔ `Simulate Internet Cut`). When toggled offline, the demo phone/POS card smoothly switches badge to **`Offline Mode — 100% Working`**, lets a visitor see a mock Napa sale get saved locally (`Queued: #INV-4092`), and flipping back online animates **`Synced in 0.8s ✓`**. Nobody in Bangladesh does this!
 2. **Android Capabilities Card:** Show **Android phone + tablet** (for small counter tablets) highlighting:
-   - Phone camera barcode & QR scan (no scanner hardware needed on day 1!)
+   - **Search-first fast lookup** (brand + generic + typos + inline alternate brands) + **optional phone camera scan** for sealed OTC/cosmetics/syrups (no scanner hardware needed!)
    - 58mm / 80mm Bluetooth thermal Bangla receipt printing
    - Owner live dashboard from anywhere (sales, cash, bKash, Nagad, *baki*, low-stock, expiry)
    - Push notifications (morning expiry digest, void/discount alerts, offline sync complete)
@@ -156,7 +156,7 @@ This is where you **decisively beat the market** visually and commercially. Look
 
 #### 1. Best Emotional Trial Framing — `MediPharma24` (`medipharma24.com/en/pricing/`)
 ![MediPharma24 Pricing Cash Memo](./screenshots/medipharma24-pricing.png)
-- **Why it works:** Turning the 1-month free trial into a **Bangladeshi "CASH MEMO"** with a tilted red **`First month free`** rubber stamp, every feature row priced at **`৳0`**, `-৳500`, and bold total **`Your first month: ৳0`** is **unforgettable and culturally native**. Shopkeepers immediately trust it because it looks like a receipt they hand customers every day.
+- **Why it works:** Turning the free trial into a **Bangladeshi "CASH MEMO"** with a tilted red **`First 15 days free`** rubber stamp, every feature row priced at **`৳0`**, and bold total **`Due today: ৳0`** is **unforgettable and culturally native**. Shopkeepers immediately trust it because it looks like a receipt they hand customers every day.
 
 #### 2. Best 3-Card Visual Hierarchy — `POSify Rx` (`posifyrx.com/#pricing`)
 ![POSify Rx Pricing](./screenshots/posifyrx-pricing.png)
@@ -184,7 +184,7 @@ This is where you **decisively beat the market** visually and commercially. Look
 Use **zero confusion** — literally **3 side-by-side cards** (matching your exact packages!) + a compact **Cash Memo Trial Callout** above or beside them, and **explicit bKash / Nagad / Visa / Mastercard badges** right beneath the CTA:
 
 - **Top Pill Strip (Cash Memo Style):**  
-  `First 30 days = ৳0` stamped receipt summary: *All single-branch features · Unlimited medicines & invoices · Web + Android · Offline sync · ৳0 setup fee · No card needed.*
+  `First 15 days = ৳0` stamped receipt summary: *All single-branch features · Unlimited medicines & invoices · Web + Android · Offline sync · ৳0 setup fee · No card needed.*
 - **Card 1 — Monthly (Single Branch):**  
   **`৳599`** `/ month` · *Cancel or pause anytime*  
   - 1 Branch · Unlimited invoices, medicines & customers  
@@ -193,7 +193,7 @@ Use **zero confusion** — literally **3 side-by-side cards** (matching your exa
   - Customer *baki*, supplier ledger & bKash/Nagad reconciliation  
   - Thermal receipt (58/80mm Bangla/EN) + WhatsApp QR share  
   - Staff roles, shift cash close & daily backups  
-  - CTA: **`Start 30-day free trial`**
+  - CTA: **`Start 15-day free trial`**
 - **Card 2 — Yearly (Single Branch) — ★ Highlighted Dark Forest-Emerald Card (`BEST VALUE · Save ~2 Months`):**  
   **`৳6,000`** `/ year` *(strikethrough `৳7,188`)*  
   *`= ৳500/month effective · Save ৳1,188 (16.5% off)`*  
@@ -201,7 +201,7 @@ Use **zero confusion** — literally **3 side-by-side cards** (matching your exa
   - Priority WhatsApp & phone onboarding support  
   - Free initial Excel/stock migration assistance  
   - Locked-in rate for 12 months  
-  - CTA (warm amber/gold button): **`Start 30-day free trial`**
+  - CTA (warm amber/gold button): **`Start 15-day free trial`**
 - **Card 3 — Enterprise (Multi-Branch · Single Account):**  
   **`Custom`** *(e.g. "Multiple branches under one login" — decide later whether to publish a starting anchor like `From ৳1,499/mo for 3 branches`)*  
   - Manage 2 to 50+ branches from one owner account  
@@ -211,7 +211,7 @@ Use **zero confusion** — literally **3 side-by-side cards** (matching your exa
   - Dedicated setup & SLA support  
   - CTA: **`Talk to sales`** (WhatsApp + short callback form)
 - **Payment Trust Row (directly below the 3 cards):**  
-  `"Pay easily when your 30-day trial ends —"` **`[bKash]` `[Nagad]` `[Rocket]` `[Visa]` `[Mastercard]` `[Amex / DBBL Nexus]`** · *No auto-debit surprise. Instant activation. VAT invoice downloadable.*
+  `"Pay easily when your 15-day trial ends —"` **`[bKash]` `[Nagad]` `[Rocket]` `[Visa]` `[Mastercard]` `[Amex / DBBL Nexus]`** · *No auto-debit surprise. Instant activation. VAT invoice downloadable.*
 
 *(Note: Verify every single price & trial number identically across Bangla, English, FAQ, checkout, and dashboard — avoid the POSify Rx mismatch!)*
 
@@ -223,13 +223,12 @@ From our deep research across Bangladeshi & global leaders (`MediPharma24`, `Mar
 
 1. **Always-Visible Sync & Connectivity Pill (Offline Trust UI):**  
    In both Web POS and Android, show a calm persistent pill: `● Online · Synced` (green), `◐ Offline · 12 bills queued` (amber), `↻ Syncing 12…` (teal), `⚠ 1 conflict` (red, rare). Never leave the cashier wondering *"Did that sale save?"*
-2. **Keyboard-First + Touch-First Hybrid Counter (Marg ERP Speed × Square Cleanliness):**  
-   - On desktop PC counters: `F2` Search, `F4` Qty/Strip/Box toggle, `F8` *Baki*, `F9` Cash/bKash/Nagad split pay, `Enter` Print.  
-   - On Android/tablets: Big 48dp+ touch targets, fast-moving OTC quick tiles, camera barcode scan.
+2. **Search-First, Barcode-Optional Hybrid Counter (BD Reality × Speed):**  
+   Inner Bangladeshi blister strips rarely carry scannable barcodes (and *Drugs and Cosmetics Act 2023* has no blanket domestic GS1 serialization mandate yet). So make **typo-tolerant brand/generic search** (`F2`, `F4` unit cycle, `F8` *baki*, `F9` split pay, `Enter` print) the **#1 workflow**, keep **exact-match USB/BT scanner-as-keyboard auto-add** for sealed OTC/cosmetics/syrups, and keep **Android camera scan** as a small optional icon inside the search bar. Auto-generated internal barcodes + custom barcode sticker printing (`38×25mm` / `50×25mm` rolls or A4) are planned for Phase 2.
 3. **"Start Selling in 10 Minutes" (30,000+ Preloaded BD Medicine DB + Gradual Stock Count):**  
    Inspired by MediPharma24 & DGDA Model Pharmacy specs: let shops start billing immediately on day 1 with preloaded brand/generic/strength/company/MRP data, and enter opening shelf counts gradually over their first week instead of forcing 3 days of Excel pain.
-4. **Smart Generic / Substitute Finder Right Inside POS Search:**  
-   When *Napa Extra* is out of stock, show an inline `⇄ Substitutes (Paracetamol + Caffeine)` chip with live shelf stock and margin — huge real-world counter win!
+4. **Smart Generic / Alternate Brand Finder Right Inside POS Search:**  
+   Show **same-generic alternate brands** inline *while searching* (subtle when in stock, highlighted when out of stock — e.g. `Seclo 20mg` ↔ `Losectil 20mg`, `Napa Extend` → `Ace XR`) with live shelf stock and margin.
 5. **Hard Expiry Block + FEFO Auto-Pick + DGDA Model Pharmacy Compliance Ready:**  
    Automatically pick the earliest-expiring batch (First-Expired, First-Out), amber-badge batches expiring in ≤60 days, and **hard-block expired batches** from being sold (with audit-logged owner override if ever needed for return/write-off).
 6. **True Cash / bKash / Nagad / Card / *Baki* Drawer Reconciliation:**  
@@ -237,7 +236,7 @@ From our deep research across Bangladeshi & global leaders (`MediPharma24`, `Mar
 7. **WhatsApp + QR Receipt Share (Saves Thermal Paper!):**  
    For quick ৳20–৳50 sales or regular customers, offer `Print 58/80mm` *or* `Send on WhatsApp / QR` — cuts thermal roll cost and naturally spreads your brand footer (*"Powered by [YourBrand]"* — free viral growth!).
 8. **Graceful Trial Expiry (Never Hostage-Lock Shop Data!):**  
-   On day 23/27/29 show polite banners; if unpaid after day 30, shift to **Read-Only + Exportable Mode** (they can still check their *baki* ledger & download Excel backups anytime!) until they pay ৳599 or ৳6,000 via bKash/Nagad/card. This builds enormous word-of-mouth trust in BD!
+   On day 10/13/14 show polite banners; if unpaid after day 15 (+ 7-day grace), shift to **Read-Only + Exportable Mode** (they can still check their *baki* ledger & download Excel backups anytime!) until they pay ৳599 or ৳6,000 via bKash/Nagad/card. This builds enormous word-of-mouth trust in BD!
 9. **Bonus-Pack Unit Costing & Strip/Box/Loose-Tablet Math:**  
    Bangladeshi pharma distributors regularly give `"10 + 1 bonus"` or `"box of 100 tabs"`. Handle buy-in-box + bonus, sell-by-piece/strip accurately so profit margins never lie.
 10. **Phase 2 Ideas (Post-MVP, Don't Bloat v1!):**  
@@ -252,7 +251,7 @@ Before we write the full Design Guide, here is the high-level direction supporte
 - **Palette Direction:** **Avoid** generic purple/magenta gradients (`MediPOS`) or pure corporate bright-blue (`PrimeRx`/`AT Pharma`). Choose a **calm clinical-modern palette** inspired by the best of `POSify Rx` + `MediPharma24` + `Loyverse`:
   - Background: Soft warm ivory / crisp off-white (`#F8FAF8` / `#FFFFFF`)
   - Primary Brand: Deep Forest Emerald / Clinical Teal (`#0B4F43` / `#0F766E`) — conveys healthcare trust + money reliability
-  - Conversion Accent (used sparingly!): Warm Amber / Marigold (`#D97706` / `#F59E0B`) — stands out sharply against emerald (great for `"Start 30-day free trial"` on dark sections and `"Save ~2 months"` badges!)
+  - Conversion Accent (used sparingly!): Warm Amber / Marigold (`#D97706` / `#F59E0B`) — stands out sharply against emerald (great for `"Start 15-day free trial"` on dark sections and `"Save ~2 months"` badges!)
   - Semantic Pharma Colors: Emerald (Valid/Synced), Amber (Near-Expiry ≤60d / Offline Queued), Coral-Red (Expired / Hard-Blocked / Overdue *Baki*), Slate (Neutral)
 - **Typography Pairing:**
   - **English Headings & UI:** Clean geometric/humanist sans (`Plus Jakarta Sans` or `DM Sans` — or `Noto Serif` *only* for marketing hero if we want editorial feel like `POSify Rx`) + **tabular numerals (`tabular-nums`)** for every `৳` price, stock count, and Day Book row!
@@ -282,7 +281,7 @@ Android App (Google Play)  -> Offline-first Mobile/Tablet ePOS connecting to api
 1. **Google Play Store Policy & 15–30% Fee Avoidance:** If users buy/renew a digital subscription *inside* an Android app using bKash/Nagad/card directly, Google Play billing policies can flag or reject your app. By handling **subscription checkout on `yourbrand.com/billing`** (web) and letting the Android app simply **sign in** to the active workspace, you avoid Play's fee and keep renewals smooth! *(Tip: Verify Google Play's latest B2B/multi-platform billing wording before Play submission — specifically avoid aggressive in-app "buy on our website" checkout buttons if flagged.)*
 2. **SEO & Speed:** `yourbrand.com` can be a blazing-fast static/SSR site in Bangla + English (ranking for `"pharmacy software Bangladesh"`), completely separate from the heavy offline POS JS bundle in `app.yourbrand.com`.
 3. **Reliability & Security:** A bug in a POS receipt printer screen can **never** break your signup or payment webhook! You can deploy marketing copy 10 times a day without risking active pharmacy cashiers.
-4. **One Single Account Everywhere:** Users sign up **once** on `yourbrand.com` (or inside the Android app for the free 30-day trial with phone OTP/email + password). The same account logs into `app.yourbrand.com`, Android, and `yourbrand.com/billing`.
+4. **One Single Account Everywhere:** Users sign up **once** on `yourbrand.com` (or inside the Android app for the free 15-day trial with phone OTP/email + password). The same account logs into `app.yourbrand.com`, Android, and `yourbrand.com/billing`.
 5. **Payment Gateway Approval Requirement:** Bangladeshi gateways (`SSLCommerz`, `aamarPay`, `ShurjoPay`, `bKash Tokenized`) **legally require** a public website URL showing clear pricing in BDT, Terms of Service, Privacy Policy, Refund/Cancellation Policy, and Digital Delivery Policy *before* they activate your live merchant keys! Having `yourbrand.com` handles this cleanly.
 
 ---
@@ -333,7 +332,7 @@ You don't need to build these today — just make sure our Design Guide & Tech P
 | **Multi-Tenancy** | Every table has `org_id` + `branch_id` (even for single-branch shops!) | Makes upgrading a single-branch customer to Enterprise multi-branch a **zero-migration toggle**! |
 | **Offline-First Sync Engine** | **Local DB first** (SQLite on Android, IndexedDB/SQLite-WASM on Web) + **Outbox `sync_queue`** + server **idempotency key (`client_tx_id`)** | Prevents duplicate sales if internet flickers mid-upload; bills never freeze during load-shedding! |
 | **Stock Conflict Rule** | Append-only **inventory ledger** (`stock_movements`: `+purchase`, `-sale`, `±adjust`, `±transfer`), never just overwriting `qty = 50` | Two cashiers selling offline at the same time both sync cleanly without losing a sale! Flag negative stock for owner review instead of crashing. |
-| **Subscription State Machine** | `trialing` (30d) → `active` → `grace_period` (e.g. 5–7d warning) → `read_only` (expired, export allowed!) | Handles Bangladeshi manual/semi-recurring renewals cleanly without ever corrupting or locking shop data. |
+| **Subscription State Machine** | `trialing` (15d) → `active` → `grace_period` (7d warning) → `read_only` (expired, export allowed!) | Handles Bangladeshi manual/semi-recurring renewals cleanly without ever corrupting or locking shop data. |
 | **BD Payment Reality** | **Aggregator (`SSLCommerz` or `aamarPay`)** for Cards + Nagad + Rocket + bKash **+ optional direct `bKash Tokenized Checkout`** | Remember BD 2FA/OTP rules: silent auto-debit rarely works reliably on local cards. Build **smart renewal reminders** (in-app banner + SMS/WhatsApp + 1-click payment link) at Day -7, -3, -1, 0! |
 | **Gateway Compliance** | Need **Trade License, TIN, VAT/BIN (check threshold), Business Bank Account**, plus real **Terms, Privacy, Refund, Digital Delivery Policy** pages on `yourbrand.com` | Required by SSLCommerz/aamarPay/bKash before issuing live API credentials. Start paperwork early (takes 1–4 weeks!). |
 | **Auth & Roles** | Phone/email + password + optional OTP; roles: `Owner`, `Branch Manager`, `Cashier/Staff` | Needed immediately even in small pharmacies where the owner checks sales from home while staff run the counter. |
@@ -341,12 +340,11 @@ You don't need to build these today — just make sure our Design Guide & Tech P
 
 ---
 
-## 6. Suggested Next Steps
+## 6. Decisions Locked (See `docs/PROJECT_MEMORY.md`)
 
-Once you review this file and let me know your preferences on a few quick decisions, I'll prepare the **Design Guide, Technical Plan, and Interactive Design Preview**:
-
-1. **Brand Direction:** Do you have a product name in mind yet, and do you like the **Forest Emerald + Warm Ivory + Amber accent** direction (adapted from `POSify Rx` + `MediPharma24` + `Loyverse`)?
-2. **Primary Landing Language:** Start in **Bangla default** with `EN` toggle (like `MediPharma24`), or **English default** with `বাংলা` toggle?
-3. **Enterprise Pricing Display:** Show `"Custom — Talk to sales"` (cleanest for now) or show a starting anchor like `"From ৳1,499/mo (up to 3 branches)"`?
-4. **Tech Stack / Mobile Preference:** **TypeScript + Expo/React Native** (Option A: single monorepo) vs **Flutter / native Kotlin** (Option B: 2-repo hybrid)?
-5. **MVP Scope:** Confirm we prioritize **Billing + Offline Sync + FEFO/Expiry + 30k Medicine DB + *Baki* + Supplier Ledger + bKash/Nagad/Card SaaS Billing + Android** for v1, and save AI Invoice Scan / Storefront / SMS Campaigns for v2.
+All initial open questions have been resolved and synced across [AGENTS.md](../AGENTS.md), [PROJECT_MEMORY.md](./PROJECT_MEMORY.md), [design-guide.md](./design-guide.md), [technical-plan.md](./technical-plan.md), and [design-preview/index.html](./design-preview/index.html):
+- **Palette:** Employo sky-to-cobalt gradient (`#0B7EB5 → #0369A1 → #1E67AF`) on primary CTAs + `#4CC3F0 → #29ABE2` sky-cyan charts + warm paper (`#FAF9F7`/`#F2EFE9`) + coral/gold accents *(superseding the initial emerald concept above)*.
+- **Language:** Bangla (`bn`) default with 100% English (`en`) parity and `Noto Sans Bengali`.
+- **Pricing:** Published Enterprise pricing (no custom sales gating; live chat/WhatsApp open).
+- **Stack:** `pnpm` + Turborepo monorepo (`Next.js`, `Vite PWA`, `Expo Android`, `Fastify + Prisma + PostgreSQL`).
+- **Counter Strategy:** **Search-First, Barcode-Optional** — typo-tolerant `bn`/`en` search + inline generic alternate brands first; USB/BT exact-match barcode scan in MVP; optional Android camera scan in Phase 4; auto-generated internal barcodes & custom sticker printing planned for Phase 2.
