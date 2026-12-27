@@ -1171,6 +1171,381 @@
     #surface-marketing .nav-actions .btn-sm { padding: 9px 13px; min-height: 38px; }
     #surface-marketing .lang-btn { padding: 5px 9px; }
   }
+
+  /* =====================================================================
+     ORIGINAL PHARMACY INTRO: "THE SPLITTING CAPSULE" + CASH-MEMO STAMP + SHEET PEEL
+     100% pharmacy-native concept (inspired by studio poster discipline — matte cobalt grain,
+     flat pure-white geometry, weighted inertia, zero HUD clutter, corner-pivoted exit peel).
+     ===================================================================== */
+  body.intro-locked { overflow: hidden; }
+  .intro-loader {
+    --cap-h: clamp(112px, 19vh, 174px);
+    --cap-w: calc(var(--cap-h) * 0.90);
+    --open-x: clamp(122px, 18vw, 192px);
+    --frame-x: clamp(172px, 22vw, 252px);
+    position: fixed; inset: 0; z-index: 900;
+    display: grid; place-items: center;
+    background: radial-gradient(circle at 48% 45%, #0D78C2 0%, #0565B4 54%, #074E9C 100%);
+    color: #FFFFFF;
+    overflow: hidden;
+    user-select: none;
+    transform-origin: 0 0;
+    will-change: transform, opacity;
+  }
+  /* Matte analog print grain (tactile editorial stock feel) */
+  .intro-loader::before {
+    content: ""; position: absolute; inset: -10%; pointer-events: none; z-index: 1;
+    opacity: .075;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.92' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  }
+  .intro-loader.is-hidden { display: none; }
+  /* Corner-pivoted poster sheet peel exit (opaque for first 560ms) */
+  .intro-loader.is-peeled {
+    pointer-events: none;
+    transform: translate3d(4%, -108%, 0) rotate(-5.5deg);
+    opacity: 0;
+    transition:
+      transform .88s cubic-bezier(.55, 0, .1, 1),
+      opacity .32s cubic-bezier(.2, .8, .2, 1) .56s;
+  }
+
+  .cap-stage {
+    position: relative; z-index: 2;
+    width: min(94vw, 760px);
+    height: min(62vh, 360px);
+    display: grid; place-items: center;
+  }
+
+  /* Whole capsule assembly (drops onto counter with weighted tilt bounce) */
+  .cap-assembly {
+    position: relative;
+    width: 100%; height: 100%;
+    display: grid; place-items: center;
+    transform-origin: center;
+  }
+  .intro-loader.is-playing .cap-assembly {
+    animation: cap-drop .38s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  @keyframes cap-drop {
+    0%   { transform: translate3d(0, -34px, 0) rotate(-18deg) scale(.86); opacity: 0; }
+    58%  { transform: translate3d(0, 4px, 0) rotate(3deg) scale(1.03); opacity: 1; }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); opacity: 1; }
+  }
+
+  /* The two crisp pure-white capsule domes (mirrored around exact 50% center!) */
+  .cap-half {
+    position: absolute;
+    top: 50%;
+    width: var(--cap-w);
+    height: var(--cap-h);
+    margin-top: calc(var(--cap-h) * -0.5);
+    background: #FFFFFF;
+    z-index: 4;
+    will-change: transform, width;
+    display: grid; place-items: center;
+  }
+  .cap-left {
+    right: calc(50% + 2px);
+    border-radius: var(--cap-h) 10px 10px var(--cap-h);
+  }
+  .cap-right {
+    left: calc(50% + 2px);
+    border-radius: 10px var(--cap-h) var(--cap-h) 10px;
+    background: #EAF4FF;
+  }
+  /* Knocked-out cobalt pharmacy cross inside the right dome (fades smoothly as domes become brackets) */
+  .cap-cross-cut {
+    width: 38%; height: 38%;
+    color: #0565B4;
+    transform: translateX(-8%);
+  }
+  .intro-loader.is-playing .cap-cross-cut {
+    animation: cap-cross-fade .22s 2.10s ease forwards;
+  }
+  @keyframes cap-cross-fade { to { opacity: 0; transform: translateX(-8%) scale(.6); } }
+
+  /* Subtle glossy capsule highlight band (flat studio ink notch, NOT a blur glow) */
+  .cap-left::after {
+    content: ""; position: absolute;
+    top: 19%; left: 26%; width: 48%; height: 11%;
+    border-radius: 999px;
+    background: rgba(5, 101, 180, .14);
+    transition: opacity .22s ease;
+  }
+  .intro-loader.is-playing .cap-left::after {
+    animation: cap-cross-fade .22s 2.10s ease forwards;
+  }
+
+  /* Left & right dome choreography: snap open → hold gap for 4 beats → morph to crisp pill-bars! */
+  .intro-loader.is-playing .cap-left {
+    animation: cap-move-left 2.74s .30s cubic-bezier(.22, 1, .36, 1) forwards;
+  }
+  .intro-loader.is-playing .cap-right {
+    animation: cap-move-right 2.74s .30s cubic-bezier(.22, 1, .36, 1) forwards;
+  }
+  @keyframes cap-move-left {
+    0%   { width: var(--cap-w); transform: translate3d(0, 0, 0); border-radius: var(--cap-h) 10px 10px var(--cap-h); }
+    8%   { width: var(--cap-w); transform: translate3d(calc(var(--open-x) * -1), 0, 0) rotate(-3deg); border-radius: var(--cap-h) 12px 12px var(--cap-h); }
+    12%  { width: var(--cap-w); transform: translate3d(calc(var(--open-x) * -1), 0, 0) rotate(0deg); border-radius: var(--cap-h) 12px 12px var(--cap-h); }
+    66%  { width: var(--cap-w); transform: translate3d(calc(var(--open-x) * -1), 0, 0) rotate(0deg); border-radius: var(--cap-h) 12px 12px var(--cap-h); }
+    79%  { width: 9px; transform: translate3d(calc(var(--frame-x) * -1), 0, 0); border-radius: 999px; }
+    100% { width: 9px; transform: translate3d(calc(var(--frame-x) * -1), 0, 0); border-radius: 999px; }
+  }
+  @keyframes cap-move-right {
+    0%   { width: var(--cap-w); transform: translate3d(0, 0, 0); border-radius: 10px var(--cap-h) var(--cap-h) 10px; background: #EAF4FF; }
+    8%   { width: var(--cap-w); transform: translate3d(var(--open-x), 0, 0) rotate(3deg); border-radius: 12px var(--cap-h) var(--cap-h) 12px; background: #EAF4FF; }
+    12%  { width: var(--cap-w); transform: translate3d(var(--open-x), 0, 0) rotate(0deg); border-radius: 12px var(--cap-h) var(--cap-h) 12px; background: #EAF4FF; }
+    66%  { width: var(--cap-w); transform: translate3d(var(--open-x), 0, 0) rotate(0deg); border-radius: 12px var(--cap-h) var(--cap-h) 12px; background: #EAF4FF; }
+    79%  { width: 9px; transform: translate3d(var(--frame-x), 0, 0); border-radius: 999px; background: #FFFFFF; }
+    100% { width: 9px; transform: translate3d(var(--frame-x), 0, 0); border-radius: 999px; background: #FFFFFF; }
+  }
+
+  /* 3 flat geometric micro-tablets that spill cleanly out of the capsule seam when it cracks open */
+  .cap-pill-pop {
+    position: absolute; top: 50%; left: 50%; z-index: 3;
+    border-radius: 999px; opacity: 0; pointer-events: none;
+    background: #FFFFFF;
+  }
+  .cap-pill-pop.p1 { width: 30px; height: 15px; margin: -7.5px 0 0 -15px; }
+  .cap-pill-pop.p2 { width: 22px; height: 22px; margin: -11px 0 0 -11px; background: var(--gold-400); }
+  .cap-pill-pop.p3 { width: 26px; height: 13px; margin: -6.5px 0 0 -13px; }
+  .intro-loader.is-playing .cap-pill-pop.p1 {
+    animation: pill-arc-1 .54s .34s cubic-bezier(.22, 1, .36, 1) forwards;
+  }
+  .intro-loader.is-playing .cap-pill-pop.p2 {
+    animation: pill-arc-2 .50s .38s cubic-bezier(.22, 1, .36, 1) forwards;
+  }
+  .intro-loader.is-playing .cap-pill-pop.p3 {
+    animation: pill-arc-3 .56s .36s cubic-bezier(.22, 1, .36, 1) forwards;
+  }
+  @keyframes pill-arc-1 {
+    0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(.6); }
+    20%  { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(-66px, -118px, 0) rotate(-125deg) scale(.9); }
+  }
+  @keyframes pill-arc-2 {
+    0%   { opacity: 0; transform: translate3d(0, 0, 0) scale(.5); }
+    20%  { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(18px, -138px, 0) scale(.85); }
+  }
+  @keyframes pill-arc-3 {
+    0%   { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg) scale(.6); }
+    20%  { opacity: 1; }
+    100% { opacity: 0; transform: translate3d(78px, 114px, 0) rotate(135deg) scale(.9); }
+  }
+
+  /* Center slot revealed between the open capsule domes */
+  .cap-slot {
+    position: relative; z-index: 2;
+    width: calc(var(--open-x) * 1.9);
+    height: clamp(110px, 22vh, 180px);
+    display: grid; place-items: center;
+    overflow: visible;
+  }
+  .cap-beat {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    opacity: 0;
+    transform: translate3d(0, 22px, 0);
+  }
+  .intro-loader.is-playing .cb-1 { animation: cap-beat-flip .44s .40s cubic-bezier(.22,1,.36,1) forwards; }
+  .intro-loader.is-playing .cb-2 { animation: cap-beat-flip .44s .80s cubic-bezier(.22,1,.36,1) forwards; }
+  .intro-loader.is-playing .cb-3 { animation: cap-beat-flip .42s 1.20s cubic-bezier(.22,1,.36,1) forwards; }
+  @keyframes cap-beat-flip {
+    0%   { opacity: 0; transform: translate3d(0, 26px, 0) scale(.94); }
+    22%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    78%  { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    100% { opacity: 0; transform: translate3d(0, -26px, 0) scale(.94); }
+  }
+  .cb-ico {
+    width: clamp(32px, 4.2vw, 44px);
+    height: clamp(32px, 4.2vw, 44px);
+    fill: #FFFFFF; margin-bottom: 8px;
+  }
+  .cb-title {
+    font-size: clamp(20px, 2.8vw, 32px);
+    font-weight: 800; line-height: 1.18; letter-spacing: -.02em;
+    color: #FFFFFF; white-space: nowrap;
+  }
+  body.lang-en .cb-title {
+    font-family: var(--font-en);
+    font-size: clamp(18px, 2.4vw, 27px);
+    letter-spacing: -.025em;
+  }
+  .cb-big {
+    font-size: clamp(34px, 5vw, 54px);
+    font-weight: 800; line-height: 1.05; letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+    color: #FFFFFF;
+  }
+  .cb-sub {
+    margin-top: 3px;
+    font-size: clamp(11.5px, 1.1vw, 13.5px);
+    font-weight: 600; color: rgba(255,255,255,.9);
+    white-space: nowrap;
+  }
+
+  /* Finale Brand Lockup — clean & completely unobstructed inside the straight white pill-bars! */
+  .cap-brand-lockup {
+    position: absolute; z-index: 3;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center;
+    opacity: 0;
+    transform: scale(.86);
+    pointer-events: none;
+  }
+  .intro-loader.is-playing .cap-brand-lockup {
+    animation: cap-brand-pop .44s 2.24s cubic-bezier(.16, 1, .3, 1) forwards;
+  }
+  @keyframes cap-brand-pop {
+    0%   { opacity: 0; transform: scale(.82) translateY(8px); }
+    65%  { opacity: 1; transform: scale(1.03) translateY(0); }
+    100% { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .cap-wm-row {
+    display: inline-flex; align-items: center; justify-content: center; gap: .16em;
+    font-size: clamp(34px, 5.2vw, 66px);
+    font-weight: 800; line-height: 1.16; letter-spacing: -.03em;
+    color: #FFFFFF; white-space: nowrap;
+  }
+  body.lang-en .cap-wm-row {
+    font-family: var(--font-en);
+    font-size: clamp(28px, 4.4vw, 56px);
+    letter-spacing: -.035em;
+  }
+  .cap-wm-mark {
+    width: .78em; height: .78em; border-radius: .2em;
+    background: #FFFFFF; color: #0565B4;
+    display: inline-grid; place-items: center;
+    position: relative; flex-shrink: 0;
+  }
+  .cap-wm-mark::after {
+    content: ""; position: absolute; right: -.09em; bottom: -.09em;
+    width: .26em; height: .26em; border-radius: .07em;
+    background: var(--gold-400);
+  }
+  .cap-wm-mark svg { width: 66%; height: 66%; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; fill: none; }
+
+  .cap-wm-tagline {
+    margin-top: 6px;
+    font-size: clamp(11.5px, 1.25vw, 15px);
+    font-weight: 600; color: rgba(255,255,255,.9);
+    letter-spacing: .01em;
+  }
+
+  /* Compact watermark stamp beat (stamps CLEANLY inside the capsule gap BEFORE OshudKhata!) */
+  .cap-seal-beat {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .intro-loader.is-playing .cap-seal-beat {
+    animation: cap-seal-beat-seq .62s 1.56s cubic-bezier(.22, 1.15, .36, 1) forwards;
+  }
+  @keyframes cap-seal-beat-seq {
+    0%   { opacity: 0; transform: rotate(-11deg) scale(1.9); }
+    24%  { opacity: 1; transform: rotate(-5.5deg) scale(.94); }
+    34%  { opacity: 1; transform: rotate(-6deg) scale(1); }
+    80%  { opacity: 1; transform: rotate(-6deg) scale(1); }
+    100% { opacity: 0; transform: rotate(-6deg) scale(.92) translateY(-14px); }
+  }
+  .cap-mini-seal {
+    position: relative;
+    padding: clamp(9px, 1.3vh, 13px) clamp(15px, 2vw, 24px);
+    background: transparent;
+    border: 2.5px solid rgba(255, 255, 255, .62);
+    border-radius: 10px;
+    color: rgba(255, 255, 255, .78);
+    text-align: center;
+  }
+  .cap-mini-seal::before {
+    content: ""; position: absolute; inset: 4px;
+    border: 1.5px dashed rgba(255, 255, 255, .42);
+    border-radius: 7px;
+    pointer-events: none;
+  }
+  .cap-seal-main {
+    font-size: clamp(16px, 2.2vw, 25px);
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.01em;
+    white-space: nowrap;
+  }
+  body.lang-en .cap-seal-main {
+    font-family: var(--font-en);
+    font-size: clamp(14px, 1.8vw, 21px);
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    line-height: 1.1;
+  }
+  .cap-seal-sub {
+    margin-top: 4px;
+    padding-top: 4px;
+    border-top: 1px solid rgba(255, 255, 255, .30);
+    font-size: clamp(9.5px, .88vw, 11.5px);
+    font-weight: 700;
+    letter-spacing: .03em;
+    color: rgba(255, 255, 255, .66);
+    white-space: nowrap;
+  }
+  body.lang-en .cap-seal-sub {
+    font-family: var(--font-en);
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    font-size: clamp(8.5px, .76vw, 10px);
+  }
+
+  /* Discreet skip button (only chrome on the poster!) */
+  .intro-skip {
+    position: absolute; bottom: 22px; right: 26px; z-index: 5;
+    padding: 7px 14px; border-radius: 999px;
+    border: 1px solid rgba(255,255,255,.28);
+    background: rgba(5, 42, 92, .16);
+    color: rgba(255,255,255,.92);
+    font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+    transition: background .18s, border-color .18s, opacity .2s ease;
+  }
+  .intro-skip:hover { background: rgba(5, 42, 92, .34); border-color: rgba(255,255,255,.6); }
+  .intro-loader.is-peeled .intro-skip { opacity: 0; }
+
+  /* Subtle hero unfold synchronized with sheet peel */
+  .hero-peel-enter {
+    animation: hero-editorial-unfold .95s cubic-bezier(.22, 1, .36, 1) both;
+  }
+  @keyframes hero-editorial-unfold {
+    from { opacity: 0; transform: translate3d(0, 26px, 0) scale(.985); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+
+  /* Replay button in dark preview bar */
+  .intro-replay-btn {
+    padding: 5px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(242,201,76,.14); color: var(--gold-400);
+    border: 1px solid rgba(242,201,76,.35);
+    transition: .18s; white-space: nowrap;
+  }
+  .intro-replay-btn:hover { background: rgba(242,201,76,.26); border-color: rgba(242,201,76,.62); }
+
+  @media (max-width: 520px) {
+    .intro-loader {
+      --cap-h: 110px;
+      --cap-w: 96px;
+      --open-x: 102px;
+      --frame-x: 164px;
+    }
+    .intro-skip { bottom: 18px; right: 18px; padding: 6px 12px; font-size: 11.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .intro-loader { display: none !important; }
+    .hero-peel-enter { animation: none !important; }
+  }
 </style>
 </head>
 <body>
@@ -1200,7 +1575,72 @@
   <symbol id="i-arrow-r" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol>
   <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4M12 17h.01"/></symbol>
   <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4" fill="currentColor" stroke="none"/></symbol>
 </svg>
+
+<!-- ===== ORIGINAL PHARMACY INTRO: "THE SPLITTING CAPSULE" ===== -->
+<div class="intro-loader" id="intro-loader" role="status" aria-live="polite" aria-label="Loading OshudKhata">
+  <div class="cap-stage" aria-hidden="true">
+    <div class="cap-assembly">
+      <!-- 3 flat geometric tablets spilling cleanly out when the capsule cracks open -->
+      <span class="cap-pill-pop p1"></span>
+      <span class="cap-pill-pop p2"></span>
+      <span class="cap-pill-pop p3"></span>
+
+      <!-- Two crisp medicine capsule domes: crack open → stretch into vertical pill-brackets! -->
+      <div class="cap-half cap-left"></div>
+      <div class="cap-half cap-right">
+        <svg class="cap-cross-cut" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </div>
+
+      <!-- Kinetic pharmacy infographics revealed right inside the open capsule seam -->
+      <div class="cap-slot">
+        <div class="cap-beat cb-1">
+          <svg class="cb-ico" viewBox="0 0 96 76">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M16 4h64a12 12 0 0 1 12 12v44a12 12 0 0 1-12 12H16A12 12 0 0 1 4 60V16A12 12 0 0 1 16 4Zm8 12a9 9 0 1 0 0 18h11a9 9 0 1 0 0-18H24Zm37 0a9 9 0 1 0 0 18h11a9 9 0 1 0 0-18H61ZM24 42a9 9 0 1 0 0 18h11a9 9 0 1 0 0-18H24Zm37 0a9 9 0 1 0 0 18h11a9 9 0 1 0 0-18H61Z"/>
+          </svg>
+          <div class="cb-title" id="il-cb1-t">FEFO · মেয়াদ</div>
+          <div class="cb-sub" id="il-cb1-s">মেয়াদোত্তীর্ণ বিক্রি বন্ধ</div>
+        </div>
+
+        <div class="cap-beat cb-2">
+          <svg class="cb-ico" viewBox="0 0 88 88">
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M18 6h52a6 6 0 0 1 6 6v68l-10-6-11 6-11-6-11 6-11-6-10 6V12a6 6 0 0 1 6-6Zm14 21a4 4 0 0 1 4-4h16a4 4 0 1 1 0 8H36a4 4 0 0 1-4-4Zm0 15a4 4 0 0 1 4-4h20a4 4 0 1 1 0 8H36a4 4 0 0 1-4-4Zm11 20 17-17a4 4 0 1 1 5.66 5.66L45.8 70.5a4 4 0 0 1-5.66 0l-9.9-9.9a4 4 0 1 1 5.66-5.66L43 62Z"/>
+          </svg>
+          <div class="cb-title" id="il-cb2-t">অফলাইন · বাকি</div>
+          <div class="cb-sub" id="il-cb2-s">ইন্টারনেট ছাড়াই বিলিং</div>
+        </div>
+
+        <div class="cap-beat cb-3">
+          <div class="cb-big" id="il-cb3-n">৩০,০০০+</div>
+          <div class="cb-sub" id="il-cb3-s">দেশি ওষুধের ডেটাবেস</div>
+        </div>
+
+        <!-- Compact watermark stamp beat right BEFORE the clean OshudKhata finale -->
+        <div class="cap-seal-beat">
+          <div class="cap-mini-seal">
+            <div class="cap-seal-main" id="il-stamp">১৫ দিন ফ্রি ব্যবহার</div>
+            <div class="cap-seal-sub" id="il-stamp-sub">৳০ সেটআপ · কোনো কার্ড লাগবে না</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Final brand lockup framed cleanly & unobstructed inside the straight pill-bars -->
+      <div class="cap-brand-lockup">
+        <div class="cap-wm-row">
+          <span class="cap-wm-mark"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+          <span id="il-brand">ওষুধখাতা</span>
+        </div>
+        <div class="cap-wm-tagline" id="il-wm-tag">বাংলাদেশের ফার্মেসির আধুনিক ই-পস</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="intro-skip" id="intro-skip-btn" type="button" onclick="peelIntro(true)">
+    <span id="il-skip-lbl">স্কিপ</span>
+    <span aria-hidden="true">↗</span>
+  </button>
+</div>
 
 <!-- ===== PREVIEW SWITCHER BAR ===== -->
 <div class="preview-bar" role="region" aria-label="Design preview controls">
@@ -1218,6 +1658,10 @@
   </div>
 
   <div class="preview-controls">
+    <button class="intro-replay-btn" id="replay-intro-btn" type="button" onclick="playIntro(true)" title="Replay intro animation">
+      <svg class="ico ico-sm"><use href="#i-play"/></svg>
+      <span id="replay-intro-lbl">ইন্ট্রো</span>
+    </button>
     <button class="net-toggle" id="global-net-btn" title="Simulate internet drop">
       <svg class="ico ico-sm" id="global-net-ico"><use href="#i-wifi"/></svg>
       <span id="global-net-lbl">অনলাইন</span>
@@ -2296,6 +2740,7 @@ function applyStaticText() {
   renderDashboard();
   renderPhone();
   renderSimList();
+  syncIntroCopy();
   requestAnimationFrame(updateTabInk);
 }
 
@@ -3300,11 +3745,105 @@ function syncStickyOffsets() {
   const pb = document.querySelector('.preview-bar');
   if (pb) document.documentElement.style.setProperty('--preview-bar-h', pb.offsetHeight + 'px');
 }
+
+/* ===== SPLITTING CAPSULE PHARMACY INTRO CONTROLLER =====
+   Original pharmacy-native choreography:
+   - Giant matte-white medicine capsule drops onto the cobalt poster with tilt bounce.
+   - Cracks cleanly open like sliding doors, releasing 3 flat tablets.
+   - Reveals 3 punchy pharmacy facts inside the gap (FEFO → Offline/Baki → 30,000+).
+   - Domes glide outward into slim rounded vertical pill-brackets framing the brand lockup.
+   - A tilted Butter-Gold Cash-Memo stamp thumps in, then the entire poster peels away. */
+let introPlayTimer = null;
+let introPeelTimer = null;
+let introActive = false;
+
+function stopIntroLoop() {
+  if (introPlayTimer) { clearTimeout(introPlayTimer); introPlayTimer = null; }
+  if (introPeelTimer) { clearTimeout(introPeelTimer); introPeelTimer = null; }
+}
+
+function syncIntroCopy() {
+  const bn = state.lang === 'bn';
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+  set('il-cb1-t', bn ? 'FEFO · মেয়াদ' : 'FEFO · Expiry');
+  set('il-cb1-s', bn ? 'মেয়াদোত্তীর্ণ বিক্রি বন্ধ' : 'Expired sales blocked');
+  set('il-cb2-t', bn ? 'অফলাইন · বাকি' : 'Offline · Ledger');
+  set('il-cb2-s', bn ? 'ইন্টারনেট ছাড়াই বিলিং' : 'Bill without internet');
+  set('il-cb3-n', bn ? '৩০,০০০+' : '30,000+');
+  set('il-cb3-s', bn ? 'দেশি ওষুধের ডেটাবেস' : 'Local medicines ready');
+  set('il-brand', bn ? 'ওষুধখাতা' : 'OshudKhata');
+  set('il-wm-tag', bn ? 'বাংলাদেশের ফার্মেসির আধুনিক ই-পস' : 'Modern ePOS for Bangladeshi pharmacies');
+  set('il-stamp', bn ? '১৫ দিন ফ্রি ব্যবহার' : '15 DAYS FREE USE');
+  set('il-stamp-sub', bn ? '৳০ সেটআপ · কোনো কার্ড লাগবে না' : '৳0 SETUP · NO CARD REQUIRED');
+  set('il-skip-lbl', bn ? 'স্কিপ' : 'Skip');
+  set('replay-intro-lbl', bn ? 'ইন্ট্রো' : 'Intro');
+}
+
+function peelIntro(immediate) {
+  const loader = document.getElementById('intro-loader');
+  if (!loader || (!introActive && loader.classList.contains('is-hidden'))) return;
+  stopIntroLoop();
+  introActive = false;
+  loader.classList.add('is-peeled');
+  document.body.classList.remove('intro-locked');
+
+  // Unfold the hero cleanly beneath the peeling cobalt sheet
+  if (state.surface === 'marketing') {
+    const hero = document.getElementById('top');
+    if (hero) {
+      hero.querySelectorAll('.hero-enter, .hero-enter-2, .hero-enter-3, .hero-enter-4').forEach(el => {
+        el.classList.remove('hero-peel-enter');
+        el.style.animation = 'none';
+        void el.offsetWidth;
+        el.style.animation = '';
+        el.classList.add('hero-peel-enter');
+      });
+    }
+  }
+
+  introPeelTimer = setTimeout(() => {
+    loader.classList.remove('is-playing', 'is-peeled');
+    loader.classList.add('is-hidden');
+  }, immediate ? 650 : 940);
+}
+
+function playIntro(forceReplay) {
+  const loader = document.getElementById('intro-loader');
+  if (!loader) return;
+  if (reduceMotion) {
+    loader.classList.add('is-hidden');
+    document.body.classList.remove('intro-locked');
+    return;
+  }
+  stopIntroLoop();
+  syncIntroCopy();
+  if (forceReplay && state.surface !== 'marketing') switchSurface('marketing');
+  if (forceReplay) window.scrollTo({ top: 0, behavior: 'auto' });
+
+  loader.classList.remove('is-hidden', 'is-peeled', 'is-playing');
+  void loader.offsetWidth; // Restart pure GPU CSS timeline cleanly
+  document.body.classList.add('intro-locked');
+  introActive = true;
+  loader.classList.add('is-playing');
+
+  // Peel poster sheet cleanly after the unobstructed OshudKhata finale hold (~3.08s)
+  introPlayTimer = setTimeout(() => peelIntro(false), 3080);
+}
+
+document.addEventListener('keydown', e => {
+  if (introActive && (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')) {
+    e.preventDefault();
+    peelIntro(true);
+  }
+});
+
 /* INIT */
 syncStickyOffsets();
 window.addEventListener('resize', syncStickyOffsets, { passive: true });
 applyStaticText();
 initScrollEffects();
+// Note: In production Next.js, wrap this with sessionStorage so repeat tab visits skip straight to hero.
+playIntro(false);
 if (document.fonts && document.fonts.ready) {
   document.fonts.ready.then(() => { updateTabInk(); tickParallax(); });
 }
