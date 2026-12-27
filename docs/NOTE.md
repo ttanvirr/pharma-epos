@@ -1,1 +1,5 @@
-No notes for now.
+- add form e box/pata/bottle/piece
+- form ki 2 ta hobe kina - oshudh and others
+- notun jog korar shomoy puran data check korbe. ager
+- supplier field
+- attachment field
