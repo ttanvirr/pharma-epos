@@ -38,8 +38,9 @@
 - [docs/inspiration.md](./inspiration.md) — 11-site competitor audit + 19 screenshots in `docs/screenshots/`
 - [docs/design-guide.md](./design-guide.md) — Full tokens, typography, component specs & QA checklist
 - [docs/technical-plan.md](./technical-plan.md) — Monorepo layout, SQL schema, sync engine, BD billing & roadmap
-- [docs/design-preview/index.html](./design-preview/index.html) — Public visitor 4-surface interactive demo (`JS OK`, sticky minimal navbar, contextual demo buttons, `6/6` SVG logos)
+- [docs/design-preview/index.html](./design-preview/index.html) — Public visitor 4-surface interactive demo (`JS OK`, sticky minimal navbar, contextual demo buttons, SVG charts/donut, `6/6` SVG logos)
 - [docs/design-preview/pos-full-app.html](./design-preview/pos-full-app.html) — **Internal-only** full Web POS app blueprint (11 sidebar views, forms, lists, bonus-pack WAC, auto-barcode generator, blind shift close; **do NOT link on marketing site**)
+- [docs/design-preview/owner-dashboard.html](./design-preview/owner-dashboard.html) — **Internal-only** central account owner dashboard (8 sidebar views, branch/period filters, interactive SVG bar/area/donut/comparison charts, sparklines, offline reconciliation flags, central MRP push, remote staff revoke, 15d trial + billing logos; **do NOT link on marketing site**)
 - [docs/NOTE.md](./NOTE.md) — Owner scratchpad (auto-generate barcodes if wished, generic alternate brands in search, dashboard & app construction)
 - [docs/start-build-prompt.md](./start-build-prompt.md) — Copy-paste prompt for fresh sessions
 

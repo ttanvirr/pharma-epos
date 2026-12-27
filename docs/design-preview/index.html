@@ -767,8 +767,30 @@
   .kpi-card .k-sub { font-size: 12px; font-weight: 600; }
   .dash-2col { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-bottom: 18px; }
   @media (max-width: 920px) { .dash-2col { grid-template-columns: 1fr; } }
+  .dash-sync-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+  @media (max-width: 720px) { .dash-sync-strip { grid-template-columns: 1fr; } }
+  .dash-sync-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 11px 14px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px;
+    cursor: pointer; transition: border-color .15s, background .15s;
+  }
+  .dash-sync-card:hover { border-color: var(--brand-700); }
+  .dash-sync-card.active { border-color: var(--brand-700); background: var(--brand-50); }
+  .dash-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: var(--sunken); border: 1px solid var(--border); }
+  .dash-seg button { padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 700; color: var(--ink-500); }
+  .dash-seg button.active { background: #fff; color: var(--brand-900); box-shadow: 0 1px 2px rgba(15,23,43,.08); }
+  .donut-demo-wrap { display: grid; grid-template-columns: 168px 1fr; gap: 16px; align-items: center; }
+  @media (max-width: 520px) { .donut-demo-wrap { grid-template-columns: 1fr; justify-items: center; } }
+  .dash-tip {
+    position: fixed; pointer-events: none; z-index: 310; display: none;
+    background: var(--brand-950); color: #fff; padding: 9px 12px; border-radius: 9px;
+    font-size: 12px; box-shadow: var(--shadow-lift); min-width: 145px; line-height: 1.45;
+  }
+  .dash-tip strong { display: block; color: var(--gold-400); margin-bottom: 2px; }
+  .kpi-spark-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; }
+  .kpi-spark { width: 72px; height: 24px; flex-shrink: 0; }
   .panel { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
-  .panel h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .panel h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .chart-bars { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; height: 170px; padding-top: 12px; border-bottom: 1px solid var(--border); }
   .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
   .bar-pair { display: flex; align-items: flex-end; gap: 4px; width: 100%; justify-content: center; height: 140px; }
@@ -1380,24 +1402,29 @@
         <span class="sync-pill online" data-sync-pill><span class="dot"></span><span class="sp-lbl">অনলাইন · সিঙ্কড</span></span>
       </div>
     </div>
+    <div class="dash-sync-strip" id="dash-sync-strip"></div>
     <div class="kpi-grid" id="dash-kpis"></div>
     <div class="dash-2col">
       <div class="panel">
         <h3>
           <span data-t="d_chart_t">গত ৭ দিনের বিক্রি বনাম ক্রয়</span>
-          <span style="display:inline-flex;align-items:center;gap:12px;font-size:12px;color:var(--ink-500);font-weight:600">
+          <span style="display:inline-flex;align-items:center;gap:12px;font-size:12px;color:var(--ink-500);font-weight:600;flex-wrap:wrap">
             <span style="display:inline-flex;align-items:center"><span class="swatch" style="background:#29ABE2"></span><span data-t="d_leg_sale">বিক্রি</span></span>
             <span style="display:inline-flex;align-items:center"><span class="swatch" style="background:#D7D1C6"></span><span data-t="d_leg_pur">ক্রয়</span></span>
+            <span class="dash-seg" id="dash-mode-seg">
+              <button class="active" data-mode="bar" onclick="state.dashMode='bar';renderDashboard()">Bar</button>
+              <button data-mode="line" onclick="state.dashMode='line';renderDashboard()">Trend</button>
+            </span>
           </span>
         </h3>
-        <div class="chart-bars" id="dash-bars"></div>
+        <div id="dash-bars" style="width:100%"></div>
       </div>
       <div class="panel">
         <h3 data-t="d_split_t">পেমেন্ট মাধ্যম অনুযায়ী ভাগ</h3>
-        <div class="split-bar" id="dash-split-bar"></div>
-        <div class="split-legend" id="dash-split-leg"></div>
+        <div id="dash-donut"></div>
       </div>
     </div>
+    <div class="dash-tip" id="dash-tip"></div>
     <div class="dash-2col">
       <div class="panel">
         <h3><span data-t="d_db_t">ডে বুক (ডাবল এন্ট্রি)</span><span class="status-chip ok" data-t="d_balanced">ডেবিট = ক্রেডিট</span></h3>
@@ -1920,7 +1947,7 @@ const state = {
     {inv:'MR1-A2-001040', item:'Seclo 20mg × 2', amt:140, status:'synced'},
     {inv:'MR1-A2-001041', item:'Fexo 120mg × 1', amt:100, status:'synced'}
   ],
-  phTab: 'home', duesPaid: {}, invSeq: 1042
+  phTab: 'home', duesPaid: {}, invSeq: 1042, dashMode: 'bar'
 };
 
 function pendingCount() { return state.outbox.filter(x => x.status !== 'synced').length; }
@@ -2338,22 +2365,94 @@ function openOutboxModal() {
 }
 
 /* ===== DASHBOARD ===== */
+function dashShowTip(ev, html) {
+  const tip = document.getElementById('dash-tip'); if (!tip) return;
+  tip.innerHTML = html; tip.style.display = 'block';
+  tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 14, ev.clientX + 12) + 'px';
+  tip.style.top = Math.max(12, ev.clientY - tip.offsetHeight - 12) + 'px';
+}
+function dashHideTip() { const tip = document.getElementById('dash-tip'); if (tip) tip.style.display = 'none'; }
+function dashShort(n) {
+  if (n >= 1000) return '৳' + fmtNum((n/1000).toFixed(1).replace(/\.0$/,'')) + 'k';
+  return '৳' + fmtNum(n);
+}
+function dashSpark(vals, col) {
+  const w = 72, h = 24, p = 2, mx = Math.max(...vals), mn = Math.min(...vals), rng = Math.max(1, mx - mn);
+  const pts = vals.map((v,i) => `${(p + i/(vals.length-1)*(w-p*2)).toFixed(1)},${(h-p - (v-mn)/rng*(h-p*2)).toFixed(1)}`).join(' ');
+  return `<svg class="kpi-spark" viewBox="0 0 ${w} ${h}" aria-hidden="true"><polygon points="${p},${h} ${pts} ${w-p},${h}" fill="${col}" opacity="0.14"/><polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
 function renderDashboard() {
   const L = state.lang, sel = document.getElementById('dash-branch'), curKey = sel.value || 'all';
   sel.innerHTML = Object.entries(BRANCH_DATA).map(([k, v]) => `<option value="${k}" ${k===curKey?'selected':''}>${L==='bn'?v.name_bn:v.name_en}</option>`).join('');
   const d = BRANCH_DATA[curKey] || BRANCH_DATA.all;
+  document.getElementById('dash-sync-strip').innerHTML = [
+    ['mirpur', L==='bn'?'মিরপুর-১০':'Mirpur-10', 'ok', L==='bn'?'● অনলাইন · সিঙ্কড':'● Online · Synced', 28450],
+    ['dhanmondi', L==='bn'?'ধানমন্ডি':'Dhanmondi', 'ok', L==='bn'?'● অনলাইন · সিঙ্কড':'● Online · Synced', 22920],
+    ['uttara', L==='bn'?'উত্তরা':'Uttara', 'warn', L==='bn'?'◐ অফলাইন · ৪টি বাকি':'◐ Offline · 4 queued', 13450]
+  ].map(([k, nm, cls, st, amt]) => `<div class="dash-sync-card ${curKey===k?'active':''}" onclick="document.getElementById('dash-branch').value=(document.getElementById('dash-branch').value==='${k}'?'all':'${k}');renderDashboard()">
+    <div><strong>${nm}</strong><div style="font-size:11.5px;color:var(--ink-500)" class="num">${fmtMoney(amt)}</div></div>
+    <span class="status-chip ${cls}">${st}</span>
+  </div>`).join('');
+
   document.getElementById('dash-kpis').innerHTML = [
-    [L==='bn'?'আজকের বিক্রি':'Today’s Sales', fmtMoney(d.sale), L==='bn'?d.delta_bn:d.delta_en, 'var(--ok-fg)'],
-    [L==='bn'?'আনুমানিক নেট লাভ':'Est. Net Profit', fmtMoney(d.profit), L==='bn'?`মার্জিন ${fmtNum(d.margin)}%`:`${d.margin}% margin`, 'var(--brand-700)'],
-    [L==='bn'?'আদায় (ক্যাশ+MFS+কার্ড)':'Collected (Cash+MFS)', fmtMoney(d.collected), L==='bn'?d.drawer_bn:d.drawer_en, curKey==='uttara'?'var(--warn-fg)':'var(--ok-fg)'],
-    [L==='bn'?'আজকের বাকি':'Today’s Baki', fmtMoney(d.baki), L==='bn'?`${fmtNum(d.bakiCust)} জন কাস্টমার`:`${d.bakiCust} ${d.bakiCust===1?'customer':'customers'}`, 'var(--danger-fg)']
-  ].map(([lbl,val,sub,col]) => `<div class="kpi-card"><div class="k-label">${lbl}</div><div class="k-val num">${val}</div><div class="k-sub" style="color:${col}">${sub}</div></div>`).join('');
+    [L==='bn'?'আজকের বিক্রি':'Today’s Sales', fmtMoney(d.sale), L==='bn'?d.delta_bn:d.delta_en, 'var(--ok-fg)', dashSpark(d.bars,'#29ABE2')],
+    [L==='bn'?'আনুমানিক নেট লাভ':'Est. Net Profit', fmtMoney(d.profit), L==='bn'?`মার্জিন ${fmtNum(d.margin)}%`:`${d.margin}% margin`, 'var(--brand-700)', dashSpark(d.bars.map(x=>x*0.184),'#0F7A52')],
+    [L==='bn'?'আদায় (ক্যাশ+MFS+কার্ড)':'Collected (Cash+MFS)', fmtMoney(d.collected), L==='bn'?d.drawer_bn:d.drawer_en, curKey==='uttara'?'var(--warn-fg)':'var(--ok-fg)', dashSpark(d.pbars,'#0B7EB5')],
+    [L==='bn'?'আজকের বাকি':'Today’s Baki', fmtMoney(d.baki), L==='bn'?`${fmtNum(d.bakiCust)} জন কাস্টমার`:`${d.bakiCust} ${d.bakiCust===1?'customer':'customers'}`, 'var(--danger-fg)', dashSpark([12,9,13,8,10,7,9],'#B91C1C')]
+  ].map(([lbl,val,sub,col,sp]) => `<div class="kpi-card"><div class="k-label">${lbl}</div><div class="k-val num">${val}</div><div class="kpi-spark-row"><div class="k-sub" style="color:${col}">${sub}</div>${sp}</div></div>`).join('');
+
+  document.querySelectorAll('#dash-mode-seg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.mode === state.dashMode);
+    b.textContent = L==='bn' ? (b.dataset.mode==='bar'?'বার':'ট্রেন্ড') : (b.dataset.mode==='bar'?'Bar':'Trend');
+  });
+
   const days = L==='bn' ? ['শনি','রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র'] : ['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
-  const max = Math.max(...d.bars);
-  document.getElementById('dash-bars').innerHTML = d.bars.map((v, i) => `<div class="bar-col"><div class="bar-pair"><div class="bar-sale" style="height:${Math.round(v/max*100)}%"></div><div class="bar-pur" style="height:${Math.round(d.pbars[i]/max*100)}%"></div></div><span class="bar-lbl">${days[i]}</span></div>`).join('');
+  const sVals = d.bars.map(v => v * 1000), pVals = d.pbars.map(v => v * 1000);
+  const W = 580, H = 215, pl = 48, pr = 14, pt = 14, pb = 30, cw = W - pl - pr, ch = H - pt - pb;
+  const maxV = Math.max(...sVals, ...pVals) * 1.15;
+  const grid = [0,0.5,1].map(s => {
+    const y = (pt + ch - ch*s).toFixed(1);
+    return `<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#ECE8E0" stroke-dasharray="${s===0?'none':'4 4'}"/><text x="${pl-7}" y="${+y+4}" text-anchor="end" font-size="10.5" fill="#7A748E">${dashShort(maxV*s)}</text>`;
+  }).join('');
+  let chartBody = '';
+  if (state.dashMode === 'bar') {
+    const slot = cw / days.length, bw = 20;
+    chartBody = days.map((lbl,i) => {
+      const cx = pl + slot*i + slot/2, sh = sVals[i]/maxV*ch, ph = pVals[i]/maxV*ch;
+      const tip = `<strong>${lbl}</strong><div style='display:flex;justify-content:space-between;gap:12px'><span>${L==='bn'?'বিক্রি':'Sales'}</span><span>${fmtMoney(sVals[i])}</span></div><div style='display:flex;justify-content:space-between;gap:12px'><span>${L==='bn'?'ক্রয়':'Purchases'}</span><span>${fmtMoney(pVals[i])}</span></div>`.replace(/"/g,'&quot;');
+      return `<g style="cursor:pointer" onmousemove="dashShowTip(event,&quot;${tip}&quot;)" onmouseleave="dashHideTip()">
+        <rect x="${(cx-slot*0.42).toFixed(1)}" y="${pt}" width="${(slot*0.84).toFixed(1)}" height="${ch}" fill="transparent"/>
+        <rect x="${(cx-bw-2).toFixed(1)}" y="${(pt+ch-sh).toFixed(1)}" width="${bw}" height="${sh.toFixed(1)}" rx="5" fill="url(#dg-sale)"/>
+        <rect x="${(cx+2).toFixed(1)}" y="${(pt+ch-ph).toFixed(1)}" width="${bw}" height="${ph.toFixed(1)}" rx="5" fill="#D7D1C6"/>
+        <text x="${cx.toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" font-weight="600" fill="#5A5470">${lbl}</text></g>`;
+    }).join('');
+  } else {
+    const px = i => pl + (i/(days.length-1))*cw, py = v => pt + ch - (v/maxV)*ch;
+    const sPts = sVals.map((v,i)=>`${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ');
+    const pPts = pVals.map((v,i)=>`${px(i).toFixed(1)},${py(v).toFixed(1)}`).join(' ');
+    const area = `${px(0).toFixed(1)},${pt+ch} ${sPts} ${px(days.length-1).toFixed(1)},${pt+ch}`;
+    const dots = days.map((lbl,i) => {
+      const tip = `<strong>${lbl}</strong><div style='display:flex;justify-content:space-between;gap:12px'><span>${L==='bn'?'বিক্রি':'Sales'}</span><span>${fmtMoney(sVals[i])}</span></div><div style='display:flex;justify-content:space-between;gap:12px'><span>${L==='bn'?'ক্রয়':'Purchases'}</span><span>${fmtMoney(pVals[i])}</span></div>`.replace(/"/g,'&quot;');
+      return `<g style="cursor:pointer" onmousemove="dashShowTip(event,&quot;${tip}&quot;)" onmouseleave="dashHideTip()"><circle cx="${px(i).toFixed(1)}" cy="${py(sVals[i]).toFixed(1)}" r="15" fill="transparent"/><circle cx="${px(i).toFixed(1)}" cy="${py(sVals[i]).toFixed(1)}" r="4" fill="#fff" stroke="#0B7EB5" stroke-width="2.5"/><text x="${px(i).toFixed(1)}" y="${H-8}" text-anchor="middle" font-size="11" font-weight="600" fill="#5A5470">${lbl}</text></g>`;
+    }).join('');
+    chartBody = `<polygon points="${area}" fill="url(#dg-area)"/><polyline points="${pPts}" fill="none" stroke="#A8A196" stroke-width="2" stroke-dasharray="4 4"/><polyline points="${sPts}" fill="none" stroke="#29ABE2" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>${dots}`;
+  }
+  document.getElementById('dash-bars').innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block"><defs><linearGradient id="dg-sale" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#4CC3F0"/><stop offset="100%" stop-color="#29ABE2"/></linearGradient><linearGradient id="dg-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#29ABE2" stop-opacity="0.28"/><stop offset="100%" stop-color="#29ABE2" stop-opacity="0.02"/></linearGradient></defs>${grid}${chartBody}</svg>`;
+
   const sp = d.split, spMeta = [[L==='bn'?'ক্যাশ':'Cash','#0F172B'],['bKash','#E2136E'],['Nagad','#EA580C'],[L==='bn'?'কার্ড':'Card','#1E67AF'],[L==='bn'?'বাকি':'Baki','#B91C1C']];
-  document.getElementById('dash-split-bar').innerHTML = sp.map((p,i) => `<div style="width:${p}%;background:${spMeta[i][1]}"></div>`).join('');
-  document.getElementById('dash-split-leg').innerHTML = sp.map((p,i) => `<div class="legend-row"><span><span class="swatch" style="background:${spMeta[i][1]}"></span>${spMeta[i][0]}</span><strong class="num">${fmtNum(p)}%</strong></div>`).join('');
+  const r = 62, circ = 2*Math.PI*r; let off = 0;
+  const arcs = sp.map((p,i) => {
+    const len = (p/100)*circ, amt = Math.round(d.sale*p/100);
+    const tip = `<strong>${spMeta[i][0]}</strong><div>${fmtNum(p)}% · ${fmtMoney(amt)}</div>`.replace(/"/g,'&quot;');
+    const el = `<circle cx="84" cy="84" r="${r}" fill="none" stroke="${spMeta[i][1]}" stroke-width="19" stroke-dasharray="${Math.max(0,len-1.5).toFixed(2)} ${circ.toFixed(2)}" stroke-dashoffset="${(-off).toFixed(2)}" transform="rotate(-90 84 84)" style="cursor:pointer;transition:stroke-width .15s" onmouseenter="this.setAttribute('stroke-width','23')" onmousemove="dashShowTip(event,&quot;${tip}&quot;)" onmouseleave="this.setAttribute('stroke-width','19');dashHideTip()"/>`;
+    off += len; return el;
+  }).join('');
+  document.getElementById('dash-donut').innerHTML = `<div class="donut-demo-wrap">
+    <svg viewBox="0 0 168 168" style="width:168px;height:168px"><circle cx="84" cy="84" r="${r}" fill="none" stroke="#ECE8E0" stroke-width="19"/>${arcs}
+      <text x="84" y="80" text-anchor="middle" font-size="10.5" font-weight="600" fill="#5A5470">${L==='bn'?'আজকের বিক্রি':'Sales'}</text>
+      <text x="84" y="99" text-anchor="middle" font-size="16" font-weight="800" fill="#0F172B">${dashShort(d.sale)}</text></svg>
+    <div style="display:flex;flex-direction:column;gap:7px;width:100%">${sp.map((p,i)=>`<div class="legend-row"><span><span class="swatch" style="background:${spMeta[i][1]}"></span>${spMeta[i][0]}</span><strong class="num">${fmtNum(p)}%</strong></div>`).join('')}</div>
+  </div>`;
   const dbType = tp => tp==='sale' ? t('hm_sale') : tp==='due' ? (L==='bn'?'বাকি আদায়':'Baki Paid') : t('hm_exp');
   document.getElementById('dash-daybook').innerHTML = `<thead><tr><th>${t('hm_vch')}</th><th>${t('hm_type')}</th><th>${t('hm_desc')}</th><th style="text-align:right">${t('hm_amt')}</th></tr></thead>
     <tbody>${d.daybook.map(r => `<tr><td class="mono">${r.vch}</td><td>${dbType(r.type)}</td><td>${L==='bn'?r.desc_bn:r.desc_en}</td><td class="num" style="text-align:right${r.amt<0?';color:var(--danger-fg)':''}">${r.amt<0?'-':''}${fmtMoney(Math.abs(r.amt))}</td></tr>`).join('')}</tbody>`;
