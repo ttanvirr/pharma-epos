@@ -104,11 +104,74 @@
   }
   .paper-grain > * { position: relative; z-index: 1; }
 
-  /* Scroll progress hairline */
+  /* Scroll progress hairline (compositor-only scaleX; native scroll-driven where supported) */
   .scroll-progress {
-    position: fixed; top: 0; left: 0; height: 2.5px; width: 0%;
-    background: linear-gradient(90deg, var(--brand-700), var(--coral-600));
-    z-index: 220; pointer-events: none; transition: width .06s linear;
+    position: fixed; top: 0; left: 0; height: 2.5px; width: 100%;
+    transform-origin: 0 50%; transform: scaleX(0);
+    background: linear-gradient(90deg, var(--brand-600), var(--brand-700) 55%, var(--coral-600));
+    z-index: 220; pointer-events: none; will-change: transform;
+  }
+
+  /* Scroll-driven backdrop. Per-frame values are written ONLY to small fixed layers (never as custom
+     properties on #surface-marketing), so scrolling never triggers whole-page style recalc/repaint. */
+  #surface-marketing { position: relative; }
+  .theme-base { position: fixed; inset: 0; z-index: 0; pointer-events: none; background: #FAF9F7; }
+  .scroll-ambient {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: 1; will-change: opacity;
+    background:
+      radial-gradient(680px 460px at 78% 26%, rgba(41,171,226,.085), rgba(41,171,226,0) 72%),
+      radial-gradient(560px 400px at 16% 64%, rgba(201,74,56,.04), rgba(201,74,56,0) 70%);
+  }
+  #surface-marketing > section, #surface-marketing > footer { position: relative; z-index: 1; }
+  #surface-marketing > .site-nav { position: sticky; z-index: 120; }
+
+  /* ===== SCROLL-SCRUBBED THEME BACKDROP (fixed layers; only opacity/transform change per frame) ===== */
+  .theme-layer { position: fixed; pointer-events: none; z-index: 0; opacity: 0; will-change: opacity, transform; }
+  .theme-dark-bloom {
+    inset: -14%;
+    background: radial-gradient(ellipse 95% 72% at 50% 100%,
+      rgba(15,23,43,.98) 0%, rgba(15,23,43,.84) 26%, rgba(10,43,76,.46) 50%, rgba(10,43,76,.14) 68%, rgba(10,43,76,0) 82%);
+    transform: translate3d(0, 34%, 0) scale(.88);
+  }
+  .theme-dark-backdrop {
+    inset: 0;
+    background:
+      radial-gradient(720px 520px at var(--and-gx, 78%) var(--and-gy, 46%), rgba(41,171,226,.20), rgba(41,171,226,0) 68%),
+      radial-gradient(520px 420px at 18% 78%, rgba(242,201,76,.07), rgba(242,201,76,0) 70%),
+      var(--android-bg, #0F172B);
+  }
+  .theme-light-bloom {
+    inset: -14%;
+    background: radial-gradient(ellipse 95% 72% at 50% 100%,
+      rgb(243,240,234) 0%, rgba(243,240,234,.86) 26%, rgba(243,240,234,.46) 50%, rgba(243,240,234,.14) 68%, rgba(243,240,234,0) 82%);
+    transform: translate3d(0, 34%, 0) scale(.88);
+  }
+  /* Sections stay transparent so outgoing + incoming share the scrubbed backdrop */
+  #surface-marketing.scroll-theme .aubergine-band { background: transparent; }
+
+  /* Neighbouring text follows backdrop darkness via --tdk (0 → 1). Set only on #sec-features / #sec-branches,
+     quantised, and deliberately WITHOUT css transitions (transitions lag behind scroll and cause flicker). */
+  #sec-features, #sec-branches { --tdk: 0; }
+  #sec-features .section-title, #sec-features .pillar-lead h3, #sec-features .spec-row h5,
+  #sec-branches .section-title {
+    color: color-mix(in srgb, var(--ink-900), #FFFFFF calc(var(--tdk) * 100%));
+  }
+  #sec-features .pillar-lead p, #sec-features .spec-row p,
+  #sec-features .pillar-tab:not(.active):not(:hover),
+  #sec-branches .section-sub,
+  #sec-branches .mb-tab:not(.active):not(:hover) {
+    color: color-mix(in srgb, var(--ink-500), #CBD5E1 calc(var(--tdk) * 100%));
+  }
+  #sec-features .sec-index, #sec-branches .sec-index {
+    color: color-mix(in srgb, var(--brand-700), var(--gold-400) calc(var(--tdk) * 100%));
+  }
+  #sec-features .spec-list, #sec-features .spec-row, #sec-features .pillar-tabs-wrap,
+  #sec-branches .mb-tabs, #sec-branches .mb-tab {
+    border-color: color-mix(in srgb, var(--border), rgba(255,255,255,.16) calc(var(--tdk) * 100%));
+  }
+  #sec-features .pillar-tab, #sec-branches .mb-tab { transition: padding .18s var(--ease-out), background-color .18s; }
+  @media (prefers-reduced-motion: reduce) {
+    .theme-layer { display: none; }
   }
 
   /* ===== PREVIEW CHROME BAR (CLEAN, UNOBTRUSIVE) ===== */
@@ -203,26 +266,28 @@
   .surface.active { display: block; animation: surface-in .32s var(--ease-out); }
   @keyframes surface-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-  /* ===== LAYOUT & EDITORIAL HEADERS (NO AI PILL EYEBROWS!) ===== */
-  .container { max-width: 1180px; margin: 0 auto; padding: 0 28px; }
-  @media (max-width: 640px) { .container { padding: 0 18px; } }
-  .section { padding: 88px 0; position: relative; overflow-x: clip; }
-  .section-tight { padding: 68px 0; position: relative; overflow-x: clip; }
+  /* ===== LAYOUT & EDITORIAL HEADERS (SPACIOUS MODERN SCALE, NO AI PILL EYEBROWS) ===== */
+  .container { max-width: 1220px; margin: 0 auto; padding: 0 32px; }
+  @media (max-width: 640px) { .container { padding: 0 20px; } }
+  .section { padding: 122px 0; position: relative; overflow-x: clip; }
+  .section-tight { padding: 84px 0; position: relative; overflow-x: clip; }
+  @media (max-width: 768px) { .section { padding: 78px 0; } .section-tight { padding: 56px 0; } }
 
   .sec-index {
     display: inline-block;
-    font-size: 12.5px; font-weight: 600; color: var(--brand-700);
-    letter-spacing: .04em; text-transform: uppercase;
-    margin-bottom: 12px;
+    font-size: 13.5px; font-weight: 700; color: var(--brand-700);
+    letter-spacing: .06em; text-transform: uppercase;
+    margin-bottom: 16px;
   }
   .sec-index.light { color: var(--gold-400); }
 
   .section-title {
-    font-size: clamp(28px, 3.4vw, 42px); font-weight: 700; line-height: 1.28;
-    color: var(--ink-900); letter-spacing: -.018em; margin-bottom: 12px;
+    font-size: clamp(34px, 4.1vw, 52px); font-weight: 800; line-height: 1.24;
+    color: var(--ink-900); letter-spacing: -.022em; margin-bottom: 18px;
+    text-wrap: balance;
   }
-  body.lang-en .section-title { font-family: var(--font-serif-en); font-weight: 600; letter-spacing: -.022em; line-height: 1.14; }
-  .section-sub { font-size: 16px; color: var(--ink-500); max-width: 610px; line-height: 1.62; }
+  body.lang-en .section-title { font-family: var(--font-serif-en); font-weight: 600; font-size: clamp(36px, 4.3vw, 56px); letter-spacing: -.026em; line-height: 1.1; }
+  .section-sub { font-size: clamp(16.5px, 1.25vw, 18.5px); color: var(--ink-500); max-width: 650px; line-height: 1.68; }
   .text-center { text-align: center; }
   .mx-auto { margin-left: auto; margin-right: auto; }
 
@@ -267,78 +332,116 @@
   .hero-enter-3 { animation: hero-rise .72s .18s var(--ease-out) both; }
   .hero-enter-4 { animation: hero-rise .72s .26s var(--ease-out) both; }
 
-  /* ===== SITE NAV (STICKY — FLUSH BELOW PREVIEW BAR; top:0 IN PROD) ===== */
+  /* ===== SITE NAV (STICKY; colours blend continuously with --ndk, written only on this element) ===== */
   .site-nav {
+    --ndk: 0; --nav-bg: rgba(250,249,247,.88);
     position: sticky; top: var(--preview-bar-h, 50px); z-index: 120;
-    background: rgba(250,249,247,.94); backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
+    background: color-mix(in srgb, var(--nav-bg), rgb(15,23,43) calc(var(--ndk) * 100%));
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid color-mix(in srgb, var(--border), rgba(255,255,255,.12) calc(var(--ndk) * 100%));
+    transition: box-shadow .3s var(--ease-out);
   }
-  .site-nav-inner { height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
-  .nav-links { display: flex; align-items: center; gap: 26px; font-size: 14.5px; font-weight: 500; color: var(--ink-700); }
-  .nav-links a { text-decoration: none; color: inherit; position: relative; padding: 4px 0; transition: color .15s; }
-  .nav-links a::after { content: ""; position: absolute; left: 0; bottom: 0; width: 0; height: 1.5px; background: var(--brand-700); transition: width .22s var(--ease-out); }
-  .nav-links a:hover { color: var(--brand-950); }
+  .site-nav.nav-scrolled { --nav-bg: rgba(255,255,255,.94); box-shadow: 0 8px 28px -18px rgba(15,23,43,.22); }
+  .site-nav .logo { color: color-mix(in srgb, var(--brand-950), #FFFFFF calc(var(--ndk) * 100%)); }
+  .site-nav .logo-mark { background: color-mix(in srgb, var(--brand-950), var(--brand-700) calc(var(--ndk) * 100%)); }
+  .site-nav .btn-ghost { color: color-mix(in srgb, var(--brand-700), #F1F5F9 calc(var(--ndk) * 100%)); }
+  .site-nav .btn-ghost:hover { background: color-mix(in srgb, var(--brand-50), rgba(255,255,255,.1) calc(var(--ndk) * 100%)); }
+  .site-nav .lang-switch { background: color-mix(in srgb, var(--sunken), rgba(255,255,255,.1) calc(var(--ndk) * 100%)); border-color: color-mix(in srgb, var(--border-hi), rgba(255,255,255,.18) calc(var(--ndk) * 100%)); }
+  .site-nav .lang-btn { color: color-mix(in srgb, var(--ink-500), rgba(241,245,249,.76) calc(var(--ndk) * 100%)); transition: none; }
+  .site-nav .lang-btn.active { color: #FFFFFF; }
+  .site-nav-inner { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 18px; transition: height .28s var(--ease-out); }
+  .site-nav.nav-scrolled .site-nav-inner { height: 64px; }
+  .nav-links { display: flex; align-items: center; gap: 30px; font-size: 15px; font-weight: 500; color: color-mix(in srgb, var(--ink-700), rgba(241,245,249,.82) calc(var(--ndk) * 100%)); }
+  .nav-links a { text-decoration: none; color: inherit; position: relative; padding: 4px 0; }
+  .nav-links a::after { content: ""; position: absolute; left: 0; bottom: 0; width: 0; height: 1.5px; background: color-mix(in srgb, var(--brand-700), var(--gold-400) calc(var(--ndk) * 100%)); transition: width .22s var(--ease-out); }
+  .nav-links a:hover { color: color-mix(in srgb, var(--brand-950), #FFFFFF calc(var(--ndk) * 100%)); }
   .nav-links a:hover::after { width: 100%; }
   .nav-actions { display: flex; align-items: center; gap: 10px; }
   @media (max-width: 960px) { .nav-links { display: none; } }
 
   /* ===== HERO (ARCHITECTURAL PAPER + ASYMMETRIC LAYERED PARALLAX) ===== */
   .hero {
-    background: var(--canvas);
-    padding: 62px 0 78px;
-    border-bottom: 1px solid var(--border);
+    background: transparent;
+    padding: 86px 0 112px;
     overflow: hidden;
   }
+  @media (max-width: 768px) { .hero { padding: 54px 0 74px; } }
   .hero-grid-bg {
     position: absolute; inset: 0; pointer-events: none; z-index: 0;
     background-image:
-      linear-gradient(to right, rgba(11,126,181,.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(11,126,181,.05) 1px, transparent 1px);
+      linear-gradient(to right, rgba(11,126,181,.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(11,126,181,.055) 1px, transparent 1px);
     background-size: 64px 64px;
-    mask-image: radial-gradient(ellipse 75% 70% at 72% 40%, #000 10%, transparent 78%);
-    -webkit-mask-image: radial-gradient(ellipse 75% 70% at 72% 40%, #000 10%, transparent 78%);
+    mask-image: radial-gradient(ellipse 78% 72% at 72% 40%, #000 12%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 78% 72% at 72% 40%, #000 12%, transparent 78%);
     will-change: transform;
   }
-  .hero-grid { display: grid; grid-template-columns: 1.06fr 1fr; gap: 52px; align-items: center; position: relative; z-index: 1; }
-  @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 40px; } }
+  .hero-grid { display: grid; grid-template-columns: 1.08fr 1fr; gap: 64px; align-items: center; position: relative; z-index: 1; }
+  @media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 46px; } }
   .hero-kicker {
-    font-size: 13px; font-weight: 600; color: var(--brand-700);
-    display: inline-block; margin-bottom: 16px;
+    font-size: 13.5px; font-weight: 700; color: var(--brand-700);
+    letter-spacing: .04em; display: inline-block; margin-bottom: 18px;
   }
   .hero h1 {
-    font-size: clamp(34px, 4.4vw, 54px); font-weight: 700; line-height: 1.24;
-    color: var(--ink-900); letter-spacing: -.022em; margin-bottom: 18px;
+    font-size: clamp(40px, 5vw, 64px); font-weight: 800; line-height: 1.22;
+    color: var(--ink-900); letter-spacing: -.024em; margin-bottom: 22px;
+    text-wrap: balance;
   }
-  body.lang-en .hero h1 { font-family: var(--font-serif-en); font-weight: 600; font-size: clamp(38px, 4.8vw, 60px); line-height: 1.08; letter-spacing: -.028em; }
+  body.lang-en .hero h1 { font-family: var(--font-serif-en); font-weight: 600; font-size: clamp(44px, 5.4vw, 72px); line-height: 1.07; letter-spacing: -.03em; }
   .hero h1 em {
     font-style: normal; color: var(--brand-700); position: relative; display: inline-block; z-index: 1; isolation: isolate;
   }
   body.lang-en .hero h1 em { font-style: italic; }
   .hero h1 em::after {
-    content: ""; position: absolute; left: -2px; right: -2px; bottom: 2px; height: 9px; z-index: -1;
+    content: ""; position: absolute; left: -2px; right: -2px; bottom: 2px; height: 11px; z-index: -1;
     background: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2 8.5C44 3 118 2.5 178 7' stroke='%23C94A38' stroke-width='3.5' stroke-linecap='round' opacity='.42'/%3E%3C/svg%3E") no-repeat center/100% 100%;
   }
-  .hero p.lead { font-size: 17px; color: var(--ink-500); margin-bottom: 28px; max-width: 520px; line-height: 1.66; }
-  .hero-ctas { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .hero p.lead { font-size: clamp(17.5px, 1.3vw, 19.5px); color: var(--ink-500); margin-bottom: 34px; max-width: 550px; line-height: 1.68; }
+  .hero-ctas { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 26px; }
   .hero-text-link {
     display: inline-flex; align-items: center; gap: 8px; padding: 10px 6px;
-    font-size: 14px; font-weight: 600; color: var(--ink-700); text-decoration: none;
+    font-size: 15px; font-weight: 600; color: var(--ink-700); text-decoration: none;
     border-bottom: 1.5px solid var(--border-hi); transition: .18s;
   }
   .hero-text-link:hover { color: var(--brand-700); border-color: var(--brand-700); }
   .trust-row {
-    display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; font-weight: 500; color: var(--ink-500);
-    padding-top: 18px; border-top: 1px solid var(--border); max-width: 520px;
+    display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 13.5px; font-weight: 500; color: var(--ink-500);
+    padding-top: 22px; border-top: 1px solid var(--border); max-width: 550px;
   }
   .trust-row span { display: inline-flex; align-items: center; gap: 6px; }
   .trust-row svg { color: var(--brand-700); }
 
-  /* HERO PHYSICAL PAPER STACK (PARALLAX LAYERS) */
-  .hero-stage { position: relative; padding-bottom: 10px; }
-  .paper-card {
-    background: #FFFFFF; border: 1px solid var(--border); border-radius: 16px;
-    box-shadow: var(--shadow-paper); padding: 18px; will-change: transform;
+  /* HERO PHYSICAL PAPER STACK (3D PERSPECTIVE + LIVE FLOW + PARALLAX LAYERS) */
+  .hero-stage { position: relative; padding-bottom: 14px; perspective: 1100px; }
+  .hero-tilt-wrap { transform-style: preserve-3d; transition: transform .35s var(--ease-out); will-change: transform; }
+  .win-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 9px 14px; margin: -20px -20px 14px; border-bottom: 1px solid var(--border);
+    background: var(--brand-50); border-radius: 17px 17px 0 0; font-size: 11.5px; color: var(--ink-500);
   }
+  .win-dots { display: inline-flex; gap: 5px; }
+  .win-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-hi); display: block; }
+  .win-dots i:first-child { background: #E5988C; }
+  .win-dots i:nth-child(2) { background: #E9C77B; }
+  .win-dots i:nth-child(3) { background: #7EC3A4; }
+  .paper-card {
+    background: #FFFFFF; border: 1px solid var(--border); border-radius: 18px;
+    box-shadow: 0 2px 4px rgba(15,23,43,.04), 0 24px 52px -24px rgba(15,23,43,.18);
+    padding: 20px; will-change: transform;
+  }
+  .hero-flow-svg {
+    width: 100%; height: 34px; display: block; margin: -6px 0 -18px; position: relative; z-index: 1; pointer-events: none;
+  }
+  .flow-dash {
+    stroke-dasharray: 5 5;
+    animation: flow-march 1.6s linear infinite;
+  }
+  @keyframes flow-march { to { stroke-dashoffset: -20; } }
+  .db-table tr.hi td {
+    background: var(--brand-50); font-weight: 600; color: var(--ink-900);
+    animation: row-glow 3.4s ease-in-out infinite;
+  }
+  @keyframes row-glow { 0%,100% { background: var(--brand-50); } 50% { background: var(--brand-100); } }
   .db-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; flex-wrap: wrap; }
   .db-head h4 { font-size: 14px; font-weight: 700; color: var(--ink-900); }
   .db-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -373,19 +476,25 @@
   .baki-amt { color: var(--danger-fg); font-weight: 700; }
   .flow-caption { font-size: 12px; color: var(--ink-500); text-align: center; margin-top: 20px; }
 
-  /* ===== OFFLINE SIMULATOR (OPEN EDITORIAL SPLIT — NO DOUBLE BOX!) ===== */
-  .stone-band { background: var(--stone); border-bottom: 1px solid var(--border); }
-  .sim-split { display: grid; grid-template-columns: .95fr 1.05fr; gap: 48px; align-items: center; }
-  @media (max-width: 880px) { .sim-split { grid-template-columns: 1fr; gap: 32px; } }
-  .editorial-steps { margin-top: 24px; border-top: 1px solid var(--border-hi); }
+  /* ===== OFFLINE SIMULATOR (SEAMLESS SCROLL BAND) ===== */
+  .stone-band { background: transparent; }
+  .sim-split { display: grid; grid-template-columns: .95fr 1.05fr; gap: 58px; align-items: center; }
+  @media (max-width: 880px) { .sim-split { grid-template-columns: 1fr; gap: 36px; } }
+  .editorial-steps { margin-top: 28px; border-top: 1px solid var(--border-hi); }
   .ed-step {
-    display: flex; align-items: baseline; gap: 16px; padding: 14px 0;
-    border-bottom: 1px solid var(--border); font-size: 14.5px; color: var(--ink-700);
+    display: flex; align-items: baseline; gap: 18px; padding: 17px 0;
+    border-bottom: 1px solid var(--border); font-size: 15.5px; color: var(--ink-700);
   }
-  .ed-step .mono { font-size: 12px; color: var(--brand-700); font-weight: 600; flex-shrink: 0; }
+  .ed-step .mono { font-size: 12.5px; color: var(--brand-700); font-weight: 700; flex-shrink: 0; }
   .sim-console {
-    background: var(--brand-950); color: #F1F5F9; border-radius: 18px; padding: 24px;
-    box-shadow: var(--shadow-lift); position: relative;
+    background: var(--brand-950); color: #F1F5F9; border-radius: 22px; padding: 26px;
+    box-shadow: 0 32px 64px -26px rgba(15,23,43,.45); position: relative;
+    border: 1px solid rgba(255,255,255,.08);
+  }
+  .sim-win-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid rgba(255,255,255,.1);
+    font-size: 11.5px; color: rgba(241,245,249,.62);
   }
   .sim-console-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
   .sim-queue { background: #FFFFFF; color: var(--ink-900); border-radius: 12px; padding: 14px; min-height: 164px; }
@@ -397,76 +506,120 @@
   .sim-badge.syncing { background: var(--info-bg); color: var(--info-fg); }
   .sim-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 
-  /* ===== FEATURE PILLARS (SLIDING UNDERLINE TABS + HAIRLINE SPEC LIST) ===== */
-  .white-band { background: #FFFFFF; border-bottom: 1px solid var(--border); }
+  /* ===== FEATURE PILLARS (SLIDING UNDERLINE TABS + VISUAL MOCKUP + SPEC LIST) ===== */
+  .white-band { background: transparent; }
   .pillar-tabs-wrap {
-    position: relative; display: flex; gap: 28px;
+    position: relative; display: flex; gap: 32px;
     box-shadow: inset 0 -1px 0 var(--border);
-    margin: 30px 0 32px;
+    margin: 38px 0 40px;
     overflow-x: auto; overflow-y: hidden;
     scrollbar-width: none;
   }
   .pillar-tabs-wrap::-webkit-scrollbar { display: none; }
   .pillar-tab {
-    padding: 12px 0 14px; font-size: 14.5px; font-weight: 600; color: var(--ink-500);
+    padding: 14px 0 16px; font-size: 15.5px; font-weight: 600; color: var(--ink-500);
     white-space: nowrap; transition: color .18s; position: relative; flex-shrink: 0;
   }
   .pillar-tab:hover { color: var(--ink-900); }
   .pillar-tab.active { color: var(--brand-700); }
   .tab-ink { position: absolute; left: 0; bottom: 0; height: 2.5px; background: var(--brand-grad); transition: transform .28s var(--ease-out), width .28s var(--ease-out); border-radius: 2px; }
   .pillar-panel {
-    display: grid; grid-template-columns: .95fr 1.25fr; gap: 48px; align-items: start;
-    animation: hero-rise .34s var(--ease-out);
+    display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 56px; align-items: start;
+    animation: hero-rise .38s var(--ease-out);
   }
-  @media (max-width: 820px) { .pillar-panel { grid-template-columns: 1fr; gap: 28px; } }
-  .pillar-lead h3 { font-size: clamp(22px, 2.4vw, 28px); line-height: 1.3; color: var(--ink-900); margin-bottom: 10px; letter-spacing: -.015em; }
-  body.lang-en .pillar-lead h3 { font-family: var(--font-serif-en); font-weight: 600; }
-  .pillar-lead p { color: var(--ink-500); font-size: 15.5px; margin-bottom: 20px; }
+  @media (max-width: 860px) { .pillar-panel { grid-template-columns: 1fr; gap: 34px; } }
+  .pillar-lead h3 { font-size: clamp(26px, 2.7vw, 34px); line-height: 1.28; color: var(--ink-900); margin-bottom: 14px; letter-spacing: -.018em; text-wrap: balance; }
+  body.lang-en .pillar-lead h3 { font-family: var(--font-serif-en); font-weight: 600; line-height: 1.16; }
+  .pillar-lead p { color: var(--ink-500); font-size: 16.5px; line-height: 1.66; margin-bottom: 24px; }
+  .pillar-visual {
+    margin-top: 26px; background: #FFFFFF; border: 1px solid var(--border);
+    border-radius: 18px; padding: 18px 20px;
+    box-shadow: 0 2px 4px rgba(15,23,43,.04), 0 20px 44px -22px rgba(15,23,43,.16);
+    animation: hero-rise .42s var(--ease-out);
+  }
+  .pv-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-bottom: 11px; margin-bottom: 13px; border-bottom: 1px solid var(--sunken); font-size: 12px; font-weight: 700; color: var(--ink-500); }
+  .pv-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 10px; background: var(--canvas); font-size: 13px; margin-bottom: 7px; }
+  .pv-row:last-child { margin-bottom: 0; }
   .spec-list { border-top: 1px solid var(--border); }
   .spec-row {
-    display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: start;
-    padding: 16px 0; border-bottom: 1px solid var(--border);
+    display: grid; grid-template-columns: 30px 1fr; gap: 14px; align-items: start;
+    padding: 20px 0; border-bottom: 1px solid var(--border);
   }
   .spec-row svg { color: var(--brand-700); margin-top: 3px; }
-  .spec-row h5 { font-size: 15px; font-weight: 700; color: var(--ink-900); margin-bottom: 2px; }
-  .spec-row p { font-size: 13.5px; color: var(--ink-500); }
+  .spec-row h5 { font-size: 16.5px; font-weight: 700; color: var(--ink-900); margin-bottom: 4px; }
+  .spec-row p { font-size: 14.8px; color: var(--ink-500); line-height: 1.6; }
 
-  /* ===== ANDROID FULL-BLEED DARK AUBERGINE CHAPTER ===== */
+  /* ===== ANDROID CHAPTER — PINNED SCROLL STORY (section locks while phone screens change) ===== */
   .aubergine-band {
-    background: var(--brand-950); color: #F1F5F9;
-    padding: 88px 0; position: relative; overflow: hidden;
+    --android-bg: #0F172B;
+    --and-gx: 78%;
+    --and-gy: 46%;
+    background:
+      radial-gradient(720px 520px at var(--and-gx) var(--and-gy), rgba(41,171,226,.22), transparent 68%),
+      radial-gradient(520px 420px at 18% 78%, rgba(242,201,76,.08), transparent 70%),
+      var(--android-bg);
+    color: #F1F5F9;
+    position: relative;
   }
-  .aubergine-band::before {
-    content: ""; position: absolute; right: -120px; top: -120px; width: 460px; height: 460px;
+  /* Total scroll length = 100vh pinned view + ~82vh per phone screen (4 screens).
+     overflow-y stays VISIBLE: clipping it hard-cut the phone's big soft shadow into a visible rectangle (seam). */
+  .and-pin { height: 430vh; overflow-x: clip; overflow-y: visible; }
+  .and-sticky {
+    position: sticky; top: 0;
+    height: 100vh; min-height: 660px;
+    display: flex; align-items: center;
+    padding: calc(var(--preview-bar-h, 50px) + 76px) 0 26px;
+    overflow-x: clip; overflow-y: visible;
+  }
+  .and-sticky::before {
+    content: ""; position: absolute; right: -120px; top: 12%; width: 480px; height: 480px;
     border-radius: 50%; border: 1px solid rgba(242,201,76,.14); pointer-events: none;
   }
-  .aubergine-band::after {
-    content: ""; position: absolute; right: -60px; top: -60px; width: 340px; height: 340px;
+  .and-sticky::after {
+    content: ""; position: absolute; right: -60px; top: calc(12% + 60px); width: 350px; height: 350px;
     border-radius: 50%; border: 1px solid rgba(41,171,226,.25); pointer-events: none;
   }
-  .android-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 48px; align-items: center; position: relative; z-index: 1; }
-  @media (max-width: 860px) { .android-grid { grid-template-columns: 1fr; } }
-  .android-grid h2 { font-size: clamp(28px, 3.4vw, 42px); line-height: 1.24; color: #fff; margin-bottom: 14px; letter-spacing: -.018em; }
-  body.lang-en .android-grid h2 { font-family: var(--font-serif-en); font-weight: 600; }
-  .android-grid p { color: rgba(241,245,249,.78); font-size: 16px; margin-bottom: 24px; max-width: 520px; }
-  .android-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin-bottom: 28px; font-size: 14.5px; color: #F1F5F9; }
+  .android-grid { display: grid; grid-template-columns: 1.12fr .88fr; gap: 56px; align-items: center; position: relative; z-index: 2; }
+  @media (max-width: 860px) { .android-grid { grid-template-columns: 1fr; gap: 44px; } }
+  .android-grid h2 { font-size: clamp(34px, 4.1vw, 52px); font-weight: 800; line-height: 1.22; color: #fff; margin-bottom: 18px; letter-spacing: -.022em; text-wrap: balance; }
+  body.lang-en .android-grid h2 { font-family: var(--font-serif-en); font-weight: 600; font-size: clamp(36px, 4.3vw, 56px); line-height: 1.1; }
+  .android-grid p { color: rgba(241,245,249,.8); font-size: clamp(16.5px, 1.25vw, 18.5px); line-height: 1.68; margin-bottom: 28px; max-width: 540px; }
+  .android-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 26px; margin-bottom: 32px; font-size: 15px; color: #F1F5F9; }
   @media (max-width: 520px) { .android-checks { grid-template-columns: 1fr; } }
-  .android-checks div { display: flex; align-items: center; gap: 9px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+  .android-checks div { display: flex; align-items: center; gap: 9px; padding-bottom: 12px; border-bottom: 1px solid rgba(255,255,255,.12); }
   .android-checks svg { color: var(--gold-400); }
   .play-badge {
-    display: inline-flex; align-items: center; gap: 9px; padding: 8px 14px; border-radius: 9px;
+    display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border-radius: 9px;
     background: rgba(255,255,255,.08); color: #fff; border: 1px solid rgba(255,255,255,.22);
     font-size: 11px; line-height: 1.2; text-decoration: none;
   }
   .play-badge strong { display: block; font-size: 13.5px; }
+  .android-stage-mkt { position: relative; display: flex; justify-content: center; align-items: center; max-width: 470px; margin: 0 auto; width: 100%; perspective: 1300px; }
+  .phone-float-chip {
+    position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 9px;
+    padding: 10px 14px; border-radius: 12px;
+    background: rgba(255,255,255,.97); color: var(--ink-900);
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: 0 20px 42px -14px rgba(0,0,0,.48);
+    font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    animation: chip-bob 4.6s ease-in-out infinite;
+  }
+  .phone-float-chip svg { color: var(--brand-700); }
+  .phone-float-chip.fc-tl { right: calc(100% - 14px); top: 13%; }
+  .phone-float-chip.fc-br { left: calc(100% - 14px); bottom: 17%; animation-delay: -2.3s; }
+  .phone-float-chip .chip-txt { display: inline-block; }
+  .phone-float-chip.swap .chip-txt, .phone-float-chip.swap svg { animation: chip-swap .5s var(--ease-out); }
+  @keyframes chip-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+  @keyframes chip-swap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 520px) { .phone-float-chip { display: none; } }
   .mini-phone {
-    width: 266px; margin: 0 auto; background: #0B1220; border-radius: 38px; padding: 11px;
-    border: 2px solid rgba(255,255,255,.22); box-shadow: 0 32px 64px -12px rgba(0,0,0,.55);
+    width: 282px; margin: 0 auto; background: #0B1220; border-radius: 40px; padding: 11px;
+    border: 2px solid rgba(255,255,255,.24); box-shadow: 0 36px 72px -12px rgba(0,0,0,.62);
     will-change: transform;
   }
-  .mini-phone-screen { background: var(--canvas); color: var(--ink-900); border-radius: 27px; overflow: hidden; }
+  .mini-phone-screen { background: var(--canvas); color: var(--ink-900); border-radius: 29px; overflow: hidden; }
   .mp-top {
-    background: var(--brand-grad); color: #fff; padding: 18px 15px 20px;
+    background: var(--brand-grad); color: #fff; padding: 20px 16px 20px;
     position: relative; overflow: hidden;
   }
   .mp-top::after {
@@ -474,9 +627,120 @@
     border-radius: 50%; background: rgba(255,255,255,.1); pointer-events: none;
   }
   .mp-top > * { position: relative; z-index: 1; }
-  .mp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
-  .mp-kpi { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 9px; font-size: 11px; color: var(--ink-500); }
-  .mp-kpi strong { display: block; font-size: 15px; color: var(--ink-900); margin-top: 2px; }
+  .mp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 13px; }
+  .mp-kpi { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px; font-size: 11.5px; color: var(--ink-500); }
+  .mp-kpi strong { display: block; font-size: 15.5px; color: var(--ink-900); margin-top: 2px; }
+
+  /* Scroll-story step list */
+  .and-sub { margin-bottom: 22px !important; }
+  .and-steps { list-style: none; margin: 0 0 26px; max-width: 540px; border-top: 1px solid rgba(255,255,255,.12); }
+  .and-step {
+    position: relative; width: 100%; text-align: left;
+    display: grid; grid-template-columns: 36px 1fr; gap: 10px;
+    padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,.12);
+    color: rgba(241,245,249,.58); transition: color .35s var(--ease-out);
+  }
+  .and-step:hover { color: rgba(241,245,249,.86); }
+  .and-step-num { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; padding-top: 3px; color: rgba(241,245,249,.42); transition: color .35s; }
+  .and-step-title { display: block; font-size: 16.5px; font-weight: 700; color: inherit; line-height: 1.4; }
+  .and-step-desc { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .45s var(--ease-out), opacity .35s; opacity: 0; }
+  .and-step-desc > span { overflow: hidden; min-height: 0; font-size: 14.5px; line-height: 1.6; color: rgba(241,245,249,.74); }
+  .and-step.active { color: #FFFFFF; }
+  .and-step.active .and-step-num { color: var(--gold-400); }
+  .and-step.active .and-step-desc { grid-template-rows: 1fr; opacity: 1; }
+  .and-step.active .and-step-desc > span { padding-top: 4px; }
+  .and-step-bar { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--gold-400); transform-origin: 0 50%; transform: scaleX(0); }
+  .and-cta-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+
+  /* Real Android proportion phone (~9 : 19.5) */
+  .and-phone {
+    height: min(680px, calc(100vh - var(--preview-bar-h, 50px) - 140px));
+    min-height: 480px;
+    aspect-ratio: 9 / 19.5;
+    background: #0B1220; border-radius: 46px; padding: 10px;
+    border: 2px solid rgba(255,255,255,.22);
+    box-shadow: 0 0 0 6px rgba(255,255,255,.025), 0 38px 64px -26px rgba(0,0,0,.62);
+    position: relative; transform-style: preserve-3d; will-change: transform;
+  }
+  .and-phone::before { content: ""; position: absolute; right: -5px; top: 21%; width: 3px; height: 62px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .and-phone::after  { content: ""; position: absolute; right: -5px; top: calc(21% + 78px); width: 3px; height: 38px; border-radius: 3px; background: rgba(255,255,255,.2); }
+  .and-screen { position: relative; height: 100%; background: var(--canvas); color: var(--ink-900); border-radius: 36px; overflow: hidden; display: flex; flex-direction: column; }
+  .and-status { height: 32px; flex-shrink: 0; display: flex; justify-content: space-between; align-items: center; padding: 2px 20px 0; font-size: 11px; font-weight: 700; color: var(--ink-900); position: relative; z-index: 4; background: #fff; }
+  .and-status svg { width: 13px; height: 13px; }
+  .and-punch { position: absolute; left: 50%; top: 10px; width: 11px; height: 11px; border-radius: 50%; background: #0B1220; transform: translateX(-50%); }
+  .and-screens { position: relative; flex: 1; overflow: hidden; }
+  .and-scr {
+    position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column;
+    opacity: 0; transform: translate3d(0, 28px, 0) scale(.985); pointer-events: none;
+    transition: opacity .42s var(--ease-out), transform .55s var(--ease-out);
+  }
+  .and-scr.is-prev { transform: translate3d(0, -28px, 0) scale(.985); }
+  .and-scr.is-active { opacity: 1; transform: none; pointer-events: auto; }
+  .and-tabbar { position: relative; flex-shrink: 0; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid var(--border); padding: 7px 4px 3px; }
+  .and-tab { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 700; color: var(--ink-400); transition: color .3s; }
+  .and-tab svg { width: 17px; height: 17px; }
+  .and-tab.active { color: var(--brand-700); }
+  .and-tab-ink { position: absolute; top: -1px; left: 0; width: 25%; height: 2.5px; background: var(--brand-grad); border-radius: 2px; transition: transform .45s var(--ease-out); }
+  .and-home-ind { height: 16px; flex-shrink: 0; background: #fff; display: flex; justify-content: center; align-items: center; }
+  .and-home-ind::after { content: ""; width: 96px; height: 4px; border-radius: 4px; background: var(--ink-900); opacity: .78; }
+  .and-dots { position: absolute; right: -30px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 9px; }
+  .and-dot { width: 7px; height: 7px; border-radius: 999px; background: rgba(255,255,255,.26); transition: height .35s var(--ease-out), background .35s; }
+  .and-dot.active { height: 22px; background: var(--gold-400); }
+
+  /* Phone screen building blocks */
+  .as-head { background: var(--brand-grad); color: #fff; padding: 13px 15px 15px; position: relative; overflow: hidden; flex-shrink: 0; }
+  .as-head::after { content: ""; position: absolute; right: -28px; top: -30px; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.1); }
+  .as-head > * { position: relative; z-index: 1; }
+  .as-title-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 800; flex-shrink: 0; }
+  .as-body { padding: 11px 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; overflow: hidden; }
+  .as-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 9px 11px; font-size: 12px; }
+  .as-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .as-muted { font-size: 10.5px; color: var(--ink-500); line-height: 1.4; }
+  .as-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .as-kpi { background: #fff; border: 1px solid var(--border); border-radius: 11px; padding: 8px 10px; font-size: 10.5px; color: var(--ink-500); }
+  .as-kpi strong { display: block; font-size: 15px; color: var(--ink-900); margin-top: 1px; }
+  .as-label { font-size: 11px; font-weight: 700; color: var(--ink-500); display: flex; align-items: center; gap: 5px; }
+  .as-label svg { width: 13px; height: 13px; color: var(--brand-700); }
+  .as-pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 700; white-space: nowrap; transition: background .3s, color .3s; }
+  .as-pill .dot { width: 6px; height: 6px; }
+  .as-pill.ok { background: var(--ok-bg); color: var(--ok-fg); }
+  .as-pill.warn { background: var(--warn-bg); color: var(--warn-fg); }
+  .as-pill.glass { background: rgba(255,255,255,.18); color: #fff; }
+  .as-search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1.5px solid var(--brand-700); border-radius: 11px; padding: 6px 6px 6px 10px; font-size: 13px; box-shadow: 0 0 0 3px rgba(11,126,181,.12); }
+  .as-search > svg { width: 15px; height: 15px; color: var(--ink-500); }
+  .as-caret { display: inline-block; width: 1.5px; height: 15px; background: var(--brand-700); margin-left: 1px; vertical-align: -3px; animation: caret-blink 1s steps(1) infinite; }
+  @keyframes caret-blink { 50% { opacity: 0; } }
+  .as-scan-btn { margin-left: auto; width: 30px; height: 30px; border-radius: 8px; background: var(--brand-100); color: var(--brand-900); display: grid; place-items: center; flex-shrink: 0; }
+  .as-scan-btn svg { width: 15px; height: 15px; }
+  .as-add { padding: 5px 10px; border-radius: 7px; background: var(--brand-grad); color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .as-cta { margin-top: auto; border-radius: 12px; padding: 11px 12px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 700; color: #fff; background: var(--brand-950); flex-shrink: 0; }
+  .as-cta svg { width: 15px; height: 15px; }
+  .as-cta.grad { background: var(--brand-grad); justify-content: center; }
+  .as-split { display: flex; height: 8px; border-radius: 999px; overflow: hidden; gap: 2px; margin: 6px 0; }
+  .as-print { background: var(--brand-950); color: #fff; border-radius: 12px; padding: 10px 12px; font-size: 11.5px; flex-shrink: 0; }
+  .as-print svg { width: 15px; height: 15px; color: var(--gold-400); }
+  .as-print-track { height: 4px; border-radius: 999px; background: rgba(255,255,255,.16); overflow: hidden; margin-top: 8px; }
+  .as-print-fill { height: 100%; width: 0; background: var(--gold-400); border-radius: 999px; transition: width 1.5s var(--ease-out) .3s; }
+  .and-scr.is-active .as-print-fill { width: 100%; }
+  .as-slip { background: #FFFDF8; border: 1px dashed var(--border-hi); border-radius: 4px; padding: 8px 10px; font-size: 10.5px; text-align: center; opacity: 0; transform: translateY(-16px); transition: transform .65s var(--ease-out) 1.05s, opacity .45s 1.05s; flex-shrink: 0; }
+  .and-scr.is-active .as-slip { opacity: 1; transform: none; }
+
+  @media (max-width: 860px) {
+    .and-sticky { padding-top: calc(var(--preview-bar-h, 50px) + 70px); align-items: flex-start; }
+    .android-grid h2 { font-size: 26px; margin-bottom: 8px; }
+    body.lang-en .android-grid h2 { font-size: 30px; }
+    .and-sub, .and-cta-row, .and-dots { display: none !important; }
+    .and-steps { margin-bottom: 0; border-top: none; }
+    .and-step { padding: 4px 0 10px; border-bottom: none; }
+    .and-step:not(.active) { display: none; }
+    .and-phone { height: calc(100vh - var(--preview-bar-h, 50px) - 330px); min-height: 380px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .and-pin { height: auto; }
+    .and-sticky { position: relative; height: auto; min-height: 0; padding: 130px 0; }
+    .and-scr, .and-tab-ink, .as-print-fill, .as-slip { transition: none; }
+    .phone-float-chip, .as-caret { animation: none; }
+  }
 
   /* ===== MULTI-BRANCH HUB ===== */
   .mb-layout { display: grid; grid-template-columns: 290px 1fr; gap: 36px; align-items: start; margin-top: 32px; }
@@ -576,7 +840,7 @@
   .plan-help-left p { font-size: 13.5px; color: var(--ink-500); line-height: 1.5; }
   @media (max-width: 640px) { .plan-help-bar { flex-direction: column; align-items: stretch; } }
   .price-card {
-    background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 28px;
+    background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 34px 30px;
     display: flex; flex-direction: column; transition: transform .25s var(--ease-out), box-shadow .25s;
   }
   .price-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-paper); }
@@ -587,17 +851,17 @@
   .js-anim .price-card.featured.reveal.in-view { transform: translateY(-10px); }
   .price-card.featured:hover, .js-anim .price-card.featured.reveal.in-view:hover { transform: translateY(-14px); }
   @media (max-width: 920px) { .price-card.featured, .price-card.featured:hover, .js-anim .price-card.featured.reveal.in-view, .js-anim .price-card.featured.reveal.in-view:hover { transform: none; } }
-  .price-kicker { font-size: 12px; font-weight: 700; color: var(--brand-700); letter-spacing: .04em; text-transform: uppercase; margin-bottom: 10px; }
+  .price-kicker { font-size: 12.5px; font-weight: 700; color: var(--brand-700); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 12px; }
   .price-card.featured .price-kicker { color: var(--gold-400); }
-  .price-card h3 { font-size: 22px; margin-bottom: 4px; }
-  .price-card .p-desc { font-size: 13.5px; color: var(--ink-500); margin-bottom: 18px; }
-  .price-card.featured .p-desc { color: rgba(241,245,249,.74); }
-  .price-amt { font-size: 40px; font-weight: 800; line-height: 1.1; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-  .price-amt small { font-size: 14px; font-weight: 500; opacity: .74; }
-  .price-save { font-size: 12.5px; color: var(--gold-400); font-weight: 600; margin-top: 6px; min-height: 20px; }
+  .price-card h3 { font-size: 25px; margin-bottom: 6px; }
+  .price-card .p-desc { font-size: 14.5px; color: var(--ink-500); margin-bottom: 20px; }
+  .price-card.featured .p-desc { color: rgba(241,245,249,.76); }
+  .price-amt { font-size: 46px; font-weight: 800; line-height: 1.08; display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .price-amt small { font-size: 15px; font-weight: 500; opacity: .74; }
+  .price-save { font-size: 13px; color: var(--gold-400); font-weight: 600; margin-top: 8px; min-height: 22px; }
   .price-card:not(.featured) .price-save { color: var(--ok-fg); }
-  .price-strike { text-decoration: line-through; opacity: .52; font-size: 16px; font-weight: 500; }
-  .price-list { list-style: none; margin: 20px 0 24px; padding-top: 18px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 11px; font-size: 14px; flex: 1; }
+  .price-strike { text-decoration: line-through; opacity: .52; font-size: 17px; font-weight: 500; }
+  .price-list { list-style: none; margin: 22px 0 28px; padding-top: 20px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 13px; font-size: 15px; flex: 1; }
   .price-card.featured .price-list { border-top-color: rgba(255,255,255,.14); color: #F1F5F9; }
   .price-list li { display: flex; gap: 9px; align-items: flex-start; }
   .price-list svg { color: var(--brand-700); margin-top: 3px; }
@@ -670,20 +934,41 @@
   }
 
   /* ===== SMOOTH ACCORDION FAQ ===== */
-  .faq-list { max-width: 820px; margin: 28px auto 0; border-top: 1px solid var(--ink-900); }
+  .faq-list { max-width: 880px; margin: 38px auto 0; border-top: 1.5px solid var(--ink-900); }
   .faq-item { border-bottom: 1px solid var(--border); }
   .faq-q {
-    width: 100%; text-align: left; padding: 18px 4px; font-size: 15.5px; font-weight: 600;
-    display: flex; justify-content: space-between; align-items: center; gap: 16px; color: var(--ink-900);
+    width: 100%; text-align: left; padding: 22px 4px; font-size: 17.5px; font-weight: 600;
+    display: flex; justify-content: space-between; align-items: center; gap: 18px; color: var(--ink-900);
     transition: color .15s;
   }
   .faq-q:hover { color: var(--brand-700); }
   .faq-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .32s var(--ease-out); }
   .faq-item.open .faq-body { grid-template-rows: 1fr; }
   .faq-inner { overflow: hidden; }
-  .faq-a { padding: 0 4px 18px; font-size: 14.5px; color: var(--ink-500); line-height: 1.65; }
+  .faq-a { padding: 0 4px 22px; font-size: 15.5px; color: var(--ink-500); line-height: 1.7; }
   .faq-plus { transition: transform .28s var(--ease-out); color: var(--brand-700); flex-shrink: 0; }
   .faq-item.open .faq-plus { transform: rotate(45deg); }
+
+  /* ===== NATIVE CSS SCROLL-DRIVEN ENHANCEMENTS (MODERN WEB GUIDANCE) ===== */
+  /* Uses independent `scale` property so it composes cleanly with `transform` parallax & `.reveal` */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      @keyframes showcase-unfold {
+        from { scale: .945; }
+        to   { scale: 1; }
+      }
+      .scroll-showcase {
+        animation: showcase-unfold auto linear both;
+        animation-timeline: view(block);
+        animation-range: entry 6% cover 36%;
+      }
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flow-dash, .db-table tr.hi td { animation: none !important; }
+    .hero-tilt-wrap { transform: none !important; }
+    .scroll-showcase { animation: none !important; scale: 1 !important; }
+  }
 
   /* ===== FOOTER ===== */
   .site-footer { background: var(--brand-950); color: rgba(241,245,249,.78); padding: 56px 0 96px; font-size: 13.5px; }
@@ -868,6 +1153,24 @@
     *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
     .js-anim .reveal { opacity: 1 !important; transform: none !important; }
   }
+
+  /* =====================================================================
+     WIDE LAYOUT, NARROW GUTTERS (text sizes / weights intentionally left at their original values)
+     Scoped to #surface-marketing so POS / Dashboard / Android previews are untouched.
+     ===================================================================== */
+  #surface-marketing .container { max-width: 1480px; padding-left: clamp(18px, 3vw, 52px); padding-right: clamp(18px, 3vw, 52px); }
+
+  /* Keep the floating phone chips inside the viewport now that the gutter is narrower */
+  @media (max-width: 1400px) { #surface-marketing .phone-float-chip { padding: 8px 11px; gap: 7px; } }
+
+  /* Small phones: keep the navbar inside the viewport */
+  @media (max-width: 640px) {
+    #surface-marketing .site-nav-inner { gap: 8px; }
+    #surface-marketing .nav-actions { gap: 6px; }
+    #surface-marketing .nav-actions .btn-ghost { display: none; }
+    #surface-marketing .nav-actions .btn-sm { padding: 9px 13px; min-height: 38px; }
+    #surface-marketing .lang-btn { padding: 5px 9px; }
+  }
 </style>
 </head>
 <body>
@@ -926,7 +1229,12 @@
 <!-- SURFACE 1: MARKETING WEBSITE (EDITORIAL, HUMAN-CRAFTED)   -->
 <!-- ========================================================= -->
 <div class="surface active" id="surface-marketing">
-  <header class="site-nav">
+  <div class="theme-base" id="theme-base" aria-hidden="true"></div>
+  <div class="scroll-ambient" id="scroll-ambient" aria-hidden="true"></div>
+  <div class="theme-layer theme-dark-bloom" id="theme-dark-bloom" aria-hidden="true"></div>
+  <div class="theme-layer theme-dark-backdrop" id="theme-dark-backdrop" aria-hidden="true"></div>
+  <div class="theme-layer theme-light-bloom" id="theme-light-bloom" aria-hidden="true"></div>
+  <header class="site-nav" id="site-nav">
     <div class="container site-nav-inner">
       <a class="logo" href="#top" onclick="return false;">
         <span class="logo-mark"><svg class="ico"><use href="#i-plus-cross"/></svg></span>
@@ -975,58 +1283,71 @@
         </div>
       </div>
 
-      <!-- PHYSICAL PAPER STACK WITH DISTINCT PARALLAX DEPTHS -->
-      <div class="hero-stage hero-enter-3">
-        <div class="paper-card" data-parallax="0.045">
-          <div class="db-head">
-            <h4 data-t="hm_daybook">ডে বুক · মিরপুর শাখা</h4>
-            <span class="sync-pill online" data-sync-pill><span class="dot"></span><span class="sp-lbl">অনলাইন · সিঙ্কড</span></span>
-          </div>
-          <table class="db-table">
-            <thead>
-              <tr>
-                <th data-t="hm_vch">ভাউচার</th>
-                <th data-t="hm_type">ধরন</th>
-                <th data-t="hm_desc">বিবরণ</th>
-                <th style="text-align:right" data-t="hm_amt">টাকা</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="num">০০০১৬৫</td><td data-t="hm_sale">বিক্রি</td><td data-t="hm_c1">মো. শাহীন আলম</td><td class="num" style="text-align:right">৳২৭৯.০০</td></tr>
-              <tr><td class="num">০০০১৬৬</td><td data-t="hm_exp">খরচ</td><td data-t="hm_c2">দোকানের বিদ্যুৎ বিল</td><td class="num" style="text-align:right">৳৩৯৮.০০</td></tr>
-              <tr class="hi"><td><span class="voucher-tag num">০০০১৬৭</span></td><td data-t="hm_sale">বিক্রি</td><td data-t="hm_c3">নুসরাত জাহান (বাকি ৳৮৯)</td><td class="num" style="text-align:right">৳২০০.০০</td></tr>
-            </tbody>
-          </table>
-          <div class="db-foot">
-            <span class="num" data-t="hm_dr">ডেবিট: ৳২,৬১,৯০১</span>
-            <span class="num" data-t="hm_cr">ক্রেডিট: ৳২,৬১,৯০১</span>
-            <span style="color:var(--ok-fg)" data-t="hm_bal">মিলেছে</span>
-          </div>
-        </div>
-
-        <div class="hero-subcards">
-          <div class="receipt-mini" data-parallax="-0.065" data-base-rot="-1.8">
-            <div class="r-top">
-              <strong data-t="hm_shop">রহিম ফার্মেসি</strong><br/>
-              <span style="color:var(--ink-500);font-size:11px" data-t="hm_rv">ভাউচার: ০০০১৬৭ · ৫৮ মিমি</span>
+      <!-- PHYSICAL PAPER STACK WITH 3D TILT, FLOW CONNECTORS & PARALLAX DEPTHS -->
+      <div class="hero-stage hero-enter-3" id="hero-stage">
+        <div class="hero-tilt-wrap" id="hero-tilt-wrap">
+          <div class="paper-card" data-parallax="0.05">
+            <div class="win-bar">
+              <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="mono">app.oshudkhata.com/day-book</span>
+              <span style="width:32px"></span>
             </div>
-            <div class="r-row"><span data-t="hm_i1">Napa Extra · ২ পাতা</span><span class="num">৳৫০</span></div>
-            <div class="r-row"><span data-t="hm_i2">Seclo 20mg · ১ পাতা</span><span class="num">৳৭০</span></div>
-            <div class="r-row"><span data-t="hm_i3">Monas 10mg · ৫ পিস</span><span class="num">৳৮০</span></div>
-            <div class="r-row r-tot"><span data-t="hm_tot">মোট</span><span class="num">৳২০০.০০</span></div>
-            <div class="r-row" style="color:var(--bkash);font-weight:700"><span data-t="hm_bkash">বিকাশ</span><span class="num">৳১১১.০০</span></div>
-            <div class="r-row" style="color:var(--danger-fg);font-weight:700"><span data-t="hm_baki">বাকি</span><span class="num">৳৮৯.০০</span></div>
+            <div class="db-head">
+              <h4 data-t="hm_daybook">ডে বুক · মিরপুর শাখা</h4>
+              <span class="sync-pill online" data-sync-pill><span class="dot"></span><span class="sp-lbl">অনলাইন · সিঙ্কড</span></span>
+            </div>
+            <table class="db-table">
+              <thead>
+                <tr>
+                  <th data-t="hm_vch">ভাউচার</th>
+                  <th data-t="hm_type">ধরন</th>
+                  <th data-t="hm_desc">বিবরণ</th>
+                  <th style="text-align:right" data-t="hm_amt">টাকা</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="num">০০০১৬৫</td><td data-t="hm_sale">বিক্রি</td><td data-t="hm_c1">মো. শাহীন আলম</td><td class="num" style="text-align:right">৳২৭৯.০০</td></tr>
+                <tr><td class="num">০০০১৬৬</td><td data-t="hm_exp">খরচ</td><td data-t="hm_c2">দোকানের বিদ্যুৎ বিল</td><td class="num" style="text-align:right">৳৩৯৮.০০</td></tr>
+                <tr class="hi"><td><span class="voucher-tag num">০০০১৬৭</span></td><td data-t="hm_sale">বিক্রি</td><td data-t="hm_c3">নুসরাত জাহান (বাকি ৳৮৯)</td><td class="num" style="text-align:right">৳২০০.০০</td></tr>
+              </tbody>
+            </table>
+            <div class="db-foot">
+              <span class="num" data-t="hm_dr">ডেবিট: ৳২,৬১,৯০১</span>
+              <span class="num" data-t="hm_cr">ক্রেডিট: ৳২,৬১,৯০১</span>
+              <span style="color:var(--ok-fg)" data-t="hm_bal">মিলেছে</span>
+            </div>
           </div>
 
-          <div class="baki-mini" data-parallax="-0.03" data-base-rot="1.1">
-            <strong style="font-size:13px" data-t="hm_baki_title">কাস্টমারের বাকি খাতা</strong>
-            <div class="baki-item hi">
-              <div><strong data-t="hm_c3_s">নুসরাত জাহান</strong><div style="font-size:11px;color:var(--ink-500)" data-t="hm_today">আজ · ভাউচার ০০০১৬৭</div></div>
-              <span class="baki-amt num">৳৮৯</span>
+          <svg class="hero-flow-svg" viewBox="0 0 460 36" fill="none" aria-hidden="true">
+            <path class="flow-dash" d="M230 2 C 230 18, 128 12, 128 34" stroke="#0B7EB5" stroke-width="1.6" opacity=".6"/>
+            <path class="flow-dash" d="M230 2 C 230 18, 336 12, 336 34" stroke="#C94A38" stroke-width="1.6" opacity=".6"/>
+            <circle cx="230" cy="4" r="3.5" fill="#0B7EB5"/>
+          </svg>
+
+          <div class="hero-subcards">
+            <div class="receipt-mini" data-parallax="-0.08" data-scroll-level="-1.8">
+              <div class="r-top">
+                <strong data-t="hm_shop">রহিম ফার্মেসি</strong><br/>
+                <span style="color:var(--ink-500);font-size:11px" data-t="hm_rv">ভাউচার: ০০০১৬৭ · ৫৮ মিমি</span>
+              </div>
+              <div class="r-row"><span data-t="hm_i1">Napa Extra · ২ পাতা</span><span class="num">৳৫০</span></div>
+              <div class="r-row"><span data-t="hm_i2">Seclo 20mg · ১ পাতা</span><span class="num">৳৭০</span></div>
+              <div class="r-row"><span data-t="hm_i3">Monas 10mg · ৫ পিস</span><span class="num">৳৮০</span></div>
+              <div class="r-row r-tot"><span data-t="hm_tot">মোট</span><span class="num">৳২০০.০০</span></div>
+              <div class="r-row" style="color:var(--bkash);font-weight:700"><span data-t="hm_bkash">বিকাশ</span><span class="num">৳১১১.০০</span></div>
+              <div class="r-row" style="color:var(--danger-fg);font-weight:700"><span data-t="hm_baki">বাকি</span><span class="num">৳৮৯.০০</span></div>
             </div>
-            <div class="baki-item">
-              <div><strong data-t="hm_c1">মো. শাহীন আলম</strong><div style="font-size:11px;color:var(--ink-500)" data-t="hm_3d">৩ দিন আগে</div></div>
-              <span class="baki-amt num">৳১,২৪০</span>
+
+            <div class="baki-mini" data-parallax="-0.04" data-base-rot="1.1">
+              <strong style="font-size:13px" data-t="hm_baki_title">কাস্টমারের বাকি খাতা</strong>
+              <div class="baki-item hi">
+                <div><strong data-t="hm_c3_s">নুসরাত জাহান</strong><div style="font-size:11px;color:var(--ink-500)" data-t="hm_today">আজ · ভাউচার ০০০১৬৭</div></div>
+                <span class="baki-amt num">৳৮৯</span>
+              </div>
+              <div class="baki-item">
+                <div><strong data-t="hm_c1">মো. শাহীন আলম</strong><div style="font-size:11px;color:var(--ink-500)" data-t="hm_3d">৩ দিন আগে</div></div>
+                <span class="baki-amt num">৳১,২৪০</span>
+              </div>
             </div>
           </div>
         </div>
@@ -1050,7 +1371,12 @@
             <div class="ed-step"><span class="mono">03</span><span data-t="off_s3">নেট ফিরলে কোনো ডুপ্লিকেট ছাড়াই সব শাখা ও ফোনে সিঙ্ক হয়</span></div>
           </div>
         </div>
-        <div class="sim-console reveal d1" data-parallax="0.025">
+        <div class="sim-console scroll-showcase reveal d1" data-parallax="0.03">
+          <div class="sim-win-bar">
+            <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="mono">Dexie / IndexedDB · Local Outbox</span>
+            <span>UUIDv4</span>
+          </div>
           <div class="sim-console-top">
             <strong style="font-size:14.5px" data-t="off_demo_t">ইন্টারনেট কাট সিমুলেটর</strong>
             <span class="sync-pill online" data-sync-pill><span class="dot"></span><span class="sp-lbl">অনলাইন · সিঙ্কড</span></span>
@@ -1091,45 +1417,39 @@
     </div>
   </section>
 
-  <!-- SECTION 03: ANDROID FULL-BLEED DARK AUBERGINE CHAPTER -->
-  <section class="aubergine-band" id="sec-android">
-    <div class="container android-grid">
-      <div class="reveal">
-        <div class="sec-index light" data-t="and_eye">অ্যান্ড্রয়েড অ্যাপ</div>
-        <h2 data-t="and_title">পুরো দোকান এখন আপনার পকেটে</h2>
-        <p data-t="and_sub">একই অ্যাকাউন্ট দিয়ে কম্পিউটার ও যেকোনো অ্যান্ড্রয়েড ফোনে বিক্রি করুন। বাইরে থেকেও লাইভ বিক্রি, বাকি ও মেয়াদোত্তীর্ণ অ্যালার্ট দেখুন।</p>
-        <div class="android-checks">
-          <div><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="and_c1">দ্রুত সার্চ + ঐচ্ছিক ক্যামেরা স্ক্যান</span></div>
-          <div><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="and_c2">ব্লুটুথ ৫৮/৮০ মিমি বাংলা প্রিন্ট</span></div>
-          <div><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="and_c3">সম্পূর্ণ অফলাইন SQLite স্টোরেজ</span></div>
-          <div><svg class="ico ico-sm"><use href="#i-check"/></svg><span data-t="and_c4">কম র‍্যামের ফোনেও দ্রুত চলে</span></div>
+  <!-- SECTION 03: ANDROID — PINNED SCROLL STORY (section locks, phone screens change on scroll) -->
+  <section class="aubergine-band and-pin" id="sec-android">
+    <div class="and-sticky">
+      <div class="container android-grid">
+        <div class="and-copy">
+          <div class="sec-index light" data-t="and_eye">অ্যান্ড্রয়েড অ্যাপ</div>
+          <h2 data-t="and_title">পুরো দোকান এখন আপনার পকেটে</h2>
+          <p class="and-sub" data-t="and_sub">একই অ্যাকাউন্ট দিয়ে কম্পিউটার ও যেকোনো অ্যান্ড্রয়েড ফোনে বিক্রি করুন। বাইরে থেকেও লাইভ বিক্রি, বাকি ও মেয়াদোত্তীর্ণ অ্যালার্ট দেখুন।</p>
+          <ol class="and-steps" id="and-steps"></ol>
+          <div class="and-cta-row">
+            <button class="btn btn-gold" onclick="switchSurface('android')" data-t="and_cta">অ্যান্ড্রয়েড প্রিভিউ দেখুন</button>
+            <span class="play-badge">
+              <svg class="ico ico-lg" style="color:var(--gold-400)"><use href="#i-phone"/></svg>
+              <span><span data-t="gp_small">অ্যান্ড্রয়েড অ্যাপ</span><strong>Google Play</strong></span>
+            </span>
+          </div>
         </div>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
-          <button class="btn btn-gold" onclick="switchSurface('android')" data-t="and_cta">অ্যান্ড্রয়েড প্রিভিউ দেখুন</button>
-          <span class="play-badge">
-            <svg class="ico ico-lg" style="color:var(--gold-400)"><use href="#i-phone"/></svg>
-            <span><span data-t="gp_small">অ্যান্ড্রয়েড অ্যাপ</span><strong>Google Play</strong></span>
-          </span>
-        </div>
-      </div>
 
-      <div class="mini-phone" data-parallax="-0.06">
-        <div class="mini-phone-screen">
-          <div class="mp-top">
-            <div style="display:flex;justify-content:space-between;font-size:11px;opacity:.88;margin-bottom:6px">
-              <span data-t="mp_greet">শুভ সন্ধ্যা, রহিম ভাই</span><span>● সিঙ্কড</span>
+        <div class="android-stage-mkt">
+          <div class="and-phone" id="and-phone" aria-label="Android app screens preview">
+            <div class="phone-float-chip fc-tl" id="and-chip-1"></div>
+            <div class="phone-float-chip fc-br" id="and-chip-2"></div>
+            <div class="and-screen">
+              <div class="and-status">
+                <span class="num" id="and-clock">9:41</span>
+                <span class="and-punch" aria-hidden="true"></span>
+                <span style="display:inline-flex;gap:5px;align-items:center" aria-hidden="true"><svg class="ico"><use href="#i-wifi"/></svg><span class="num">4G · 88%</span></span>
+              </div>
+              <div class="and-screens" id="and-screens"></div>
+              <div class="and-tabbar" id="and-tabbar"></div>
+              <div class="and-home-ind" aria-hidden="true"></div>
             </div>
-            <div style="font-size:11px;opacity:.8" data-t="mp_today">আজকের বিক্রি</div>
-            <div class="num" style="font-size:26px;font-weight:800">৳১৮,৪৫০</div>
-          </div>
-          <div class="mp-grid">
-            <div class="mp-kpi"><span data-t="mp_baki">মোট বাকি</span><strong class="num" style="color:var(--danger-fg)">৳৪২,৩০০</strong></div>
-            <div class="mp-kpi"><span data-t="mp_mfs">বিকাশ + নগদ</span><strong class="num" style="color:var(--brand-700)">৳৬,৮৫০</strong></div>
-            <div class="mp-kpi"><span data-t="mp_low">কম স্টক</span><strong class="num" style="color:var(--warn-fg)">৫টি</strong></div>
-            <div class="mp-kpi"><span data-t="mp_exp">মেয়াদ ≤৬০ দিন</span><strong class="num" style="color:var(--danger-fg)">৩ ব্যাচ</strong></div>
-          </div>
-          <div style="padding:0 12px 14px">
-            <button class="btn btn-primary btn-block btn-sm" onclick="switchSurface('android')" data-t="mp_new">+ নতুন বিক্রি</button>
+            <div class="and-dots" id="and-dots" aria-hidden="true"></div>
           </div>
         </div>
       </div>
@@ -1146,7 +1466,7 @@
       </div>
       <div class="mb-layout reveal d1">
         <div class="mb-tabs" id="mb-tabs"></div>
-        <div class="mb-panel" id="mb-panel"></div>
+        <div class="mb-panel scroll-showcase" id="mb-panel"></div>
       </div>
       <div style="margin-top:26px;display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap">
         <button class="btn btn-primary" onclick="switchSurface('dashboard')">
@@ -1588,6 +1908,7 @@ const I18N = {
     and_sub:'একই অ্যাকাউন্ট দিয়ে কম্পিউটার ও যেকোনো অ্যান্ড্রয়েড ফোনে বিক্রি করুন। বাইরে থেকেও লাইভ বিক্রি, বাকি ও মেয়াদোত্তীর্ণ অ্যালার্ট দেখুন।',
     and_c1:'দ্রুত সার্চ + ঐচ্ছিক ক্যামেরা স্ক্যান', and_c2:'ব্লুটুথ ৫৮/৮০ মিমি বাংলা প্রিন্ট',
     and_c3:'সম্পূর্ণ অফলাইন SQLite স্টোরেজ', and_c4:'কম র‍্যামের ফোনেও দ্রুত চলে',
+    and_f1:'ব্লুটুথ ৫৮ মিমি প্রিন্ট', and_f2:'অফলাইন SQLite · সিঙ্কড',
     and_cta:'অ্যান্ড্রয়েড প্রিভিউ দেখুন', mp_greet:'শুভ সন্ধ্যা, রহিম ভাই', mp_today:'আজকের বিক্রি',
     mp_baki:'মোট বাকি', mp_mfs:'বিকাশ + নগদ', mp_low:'কম স্টক', mp_exp:'মেয়াদ ≤৬০ দিন', mp_new:'+ নতুন বিক্রি',
     mb_eye:'মাল্টি-ব্রাঞ্চ এন্টারপ্রাইজ', mb_title:'একই অ্যাকাউন্ট থেকে সব শাখা দেখুন',
@@ -1676,6 +1997,7 @@ const I18N = {
     and_sub:'Use the same login on counter PC and Android phone. Check live sales, baki dues & expiry alerts from anywhere.',
     and_c1:'Fast search + optional camera scan', and_c2:'Bluetooth 58/80mm Bangla print',
     and_c3:'True offline SQLite storage', and_c4:'Smooth on budget Android phones',
+    and_f1:'58mm Bluetooth Print', and_f2:'Offline SQLite · Synced',
     and_cta:'Preview Android App', mp_greet:'Good evening, Rahim', mp_today:"Today's sales",
     mp_baki:'Total baki', mp_mfs:'bKash + Nagad', mp_low:'Low stock', mp_exp:'Expiry ≤60d', mp_new:'+ New Sale',
     mb_eye:'Multi-Branch Enterprise', mb_title:'Every branch under one calm login',
@@ -1966,6 +2288,7 @@ function applyStaticText() {
   document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === state.lang));
   updateSyncPills();
   renderPillars();
+  renderAndroidShowcase();
   renderMB();
   renderPricingLists();
   renderFAQ();
@@ -2052,6 +2375,242 @@ function updateTabInk() {
   ink.style.transform = `translateX(${active.offsetLeft}px)`;
 }
 
+function pillarVisual(id, L) {
+  if (id === 'pos') {
+    return `<div class="pillar-visual">
+      <div class="pv-head"><span><svg class="ico ico-sm" style="vertical-align:-3px;margin-right:5px;color:var(--brand-700)"><use href="#i-search"/></svg>${L==='bn'?'স্মার্ট সার্চ ও বিকল্প জেনেরিক':'Smart Search & Generic Alternates'}</span><span class="mono">F2 · 89411010</span></div>
+      <div class="pv-row" style="background:var(--brand-50);border:1px solid var(--brand-100)">
+        <div><strong>Napa Extra</strong><div style="font-size:11.5px;color:var(--ink-500)">Paracetamol 500mg + Caffeine</div></div>
+        <strong class="num" style="color:var(--brand-900)">${fmtMoney(25)}/${L==='bn'?'পাতা':'strip'}</strong>
+      </div>
+      <div class="pv-row">
+        <span style="font-size:12px;color:var(--ink-500)"><svg class="ico ico-sm" style="vertical-align:-3px;margin-right:4px;color:var(--brand-700)"><use href="#i-swap"/></svg>${L==='bn'?'একই জেনেরিক বিকল্প:':'Same-generic alternates:'}</span>
+        <span style="display:flex;gap:5px;flex-wrap:wrap"><span class="status-chip info">Ace Plus</span><span class="status-chip info">Fast Plus</span></span>
+      </div>
+    </div>`;
+  }
+  if (id === 'batch') {
+    return `<div class="pillar-visual">
+      <div class="pv-head"><span>${L==='bn'?'FEFO ব্যাচ ও মেয়াদ গার্ড':'FEFO Batch & Expiry Guard'}</span><span class="status-chip ok">${L==='bn'?'অটো-সুরক্ষা':'Auto Guard'}</span></div>
+      <div class="pv-row"><div><strong>BX-8841</strong> · Napa Extra</div><span class="status-chip ok">${L==='bn'?'৪২০ দিন (বৈধ)':'420d Safe'}</span></div>
+      <div class="pv-row"><div><strong>BX-1922</strong> · Azithrocin</div><span class="status-chip warn">${L==='bn'?'৩৮ দিন (আগে বিক্রি)':'38d Sell First'}</span></div>
+      <div class="pv-row" style="background:var(--danger-bg);border:1px solid #FECACA"><div><strong>SM-0901</strong> · Orsaline-N</div><span class="status-chip danger"><svg class="ico ico-sm"><use href="#i-ban"/></svg>${L==='bn'?'মেয়াদোত্তীর্ণ · বন্ধ':'Expired · Blocked'}</span></div>
+    </div>`;
+  }
+  if (id === 'baki') {
+    return `<div class="pillar-visual">
+      <div class="pv-head"><span>${L==='bn'?'এক বিলে স্প্লিট পেমেন্ট + বাকি':'Single-Bill Split + Baki'}</span><span class="num">${fmtMoney(200)}</span></div>
+      <div style="display:flex;height:12px;border-radius:999px;overflow:hidden;gap:2px;margin-bottom:12px">
+        <div style="width:55.5%;background:var(--bkash)"></div>
+        <div style="width:44.5%;background:var(--danger-fg)"></div>
+      </div>
+      <div class="pv-row"><span style="color:var(--bkash);font-weight:700">bKash (BL74XK92)</span><strong class="num">${fmtMoney(111)}</strong></div>
+      <div class="pv-row"><span style="color:var(--danger-fg);font-weight:700">${L==='bn'?'বাকি · নুসরাত জাহান':'Baki · Nusrat Jahan'}</span><strong class="num">${fmtMoney(89)}</strong></div>
+    </div>`;
+  }
+  if (id === 'acct') {
+    return `<div class="pillar-visual">
+      <div class="pv-head"><span>${L==='bn'?'৭ দিনের বিক্রি ট্রেন্ড ও মার্জিন':'7-Day Sales Trend & Margin'}</span><span class="status-chip ok">${L==='bn'?'ডেবিট = ক্রেডিট':'Debit = Credit'}</span></div>
+      <svg viewBox="0 0 320 76" style="width:100%;height:76px;display:block;margin-bottom:8px" aria-hidden="true">
+        <defs><linearGradient id="pv-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#29ABE2" stop-opacity=".28"/><stop offset="100%" stop-color="#29ABE2" stop-opacity=".02"/></linearGradient></defs>
+        <polygon points="8,72 8,48 58,34 108,42 158,22 208,28 258,10 312,18 312,72" fill="url(#pv-g)"/>
+        <polyline points="8,48 58,34 108,42 158,22 208,28 258,10 312,18" fill="none" stroke="#29ABE2" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="258" cy="10" r="4" fill="#fff" stroke="#0B7EB5" stroke-width="2.5"/>
+      </svg>
+      <div class="pv-row"><span>${L==='bn'?'আনুমানিক নেট মার্জিন (WAC সহ)':'Est. Net Margin (incl. WAC)'}</span><strong class="num" style="color:var(--ok-fg)">${fmtNum(18.4)}%</strong></div>
+    </div>`;
+  }
+  return `<div class="pillar-visual">
+    <div class="pv-head"><span>${L==='bn'?'রোল নিরাপত্তা ও অডিট লগ':'Role Guardrails & Audit'}</span><span class="status-chip info">${L==='bn'?'সুরক্ষিত':'Protected'}</span></div>
+    <div class="pv-row"><div><strong>${L==='bn'?'ক্যাশিয়ার':'Cashier'}</strong> · ${L==='bn'?'বিল ডিলিট চেষ্টা':'Void attempt'}</div><span class="status-chip danger">${L==='bn'?'ব্লকড':'Blocked'}</span></div>
+    <div class="pv-row"><div><strong>${L==='bn'?'ম্যানেজার':'Manager'}</strong> · ${L==='bn'?'৫% ছাড় সীমা':'5% discount cap'}</div><span class="status-chip ok">${L==='bn'?'অনুমোদিত':'Allowed'}</span></div>
+  </div>`;
+}
+
+/* ===== ANDROID PINNED SCROLL STORY ===== */
+const AND_STEPS = 4;
+let andStep = -1, andSynced = null;
+const AND_STEP_TXT = [
+  { bn:['আজকের হিসাব এক নজরে', 'দোকানের বাইরে থেকেও লাইভ বিক্রি, বাকি, বিকাশ/নগদ ও মেয়াদ অ্যালার্ট দেখুন।'],
+    en:["Today's numbers at a glance", "Track live sales, baki, bKash/Nagad and expiry alerts even when you're away."] },
+  { bn:['দ্রুত সার্চ + ঐচ্ছিক ক্যামেরা স্ক্যান', 'বানান ভুল হলেও ওষুধ পাবেন, নিচে একই জেনেরিকের বিকল্প ব্র্যান্ড।'],
+    en:['Fast search + optional camera scan', 'Finds medicines even with typos and lists same-generic alternatives below.'] },
+  { bn:['বিল ও ব্লুটুথ বাংলা প্রিন্ট', 'স্প্লিট পেমেন্ট শেষে এক ট্যাপে ৫৮/৮০ মিমি থার্মাল রসিদ।'],
+    en:['Checkout & Bluetooth Bangla print', 'Split payments, then print a 58/80mm thermal receipt in one tap.'] },
+  { bn:['নেট ছাড়াই বাকি খাতা, পরে সিঙ্ক', 'সব বিল আগে ফোনে (SQLite) সেভ হয়, সংযোগ ফিরলেই অটো-সিঙ্ক।'],
+    en:['Offline baki ledger, synced later', 'Every bill saves on the phone (SQLite) first and auto-syncs once online.'] }
+];
+const AND_CHIPS = [
+  [{ ico:'i-chart', bn:'লাইভ সিঙ্কড · ৩ শাখা', en:'Live synced · 3 branches' }, { ico:'i-alert', bn:'মেয়াদ অ্যালার্ট: ৩ ব্যাচ', en:'Expiry alert: 3 batches' }],
+  [{ ico:'i-search', bn:'বানান ভুলেও খুঁজে পায়', en:'Typo-tolerant search' }, { ico:'i-scan', bn:'ঐচ্ছিক ক্যামেরা স্ক্যান', en:'Optional camera scan' }],
+  [{ ico:'i-printer', bn:'ব্লুটুথ ৫৮/৮০ মিমি প্রিন্ট', en:'Bluetooth 58/80mm print' }, { ico:'i-wallet', bn:'bKash + বাকি স্প্লিট', en:'bKash + Baki split' }],
+  [{ ico:'i-wifi-off', bn:'নেট ছাড়াই SQLite-এ সেভ', en:'Saved offline in SQLite' }, { ico:'i-wifi', bn:'নেট ফিরলেই অটো-সিঙ্ক', en:'Auto-syncs when online' }]
+];
+const AND_TABS = [
+  { ico:'i-home', bn:'হোম', en:'Home' }, { ico:'i-search', bn:'বিক্রি', en:'Sell' },
+  { ico:'i-printer', bn:'বিল', en:'Bill' }, { ico:'i-wallet', bn:'বাকি', en:'Baki' }
+];
+
+function andScreensHTML(L) {
+  const bn = L === 'bn';
+  const ico = id => `<svg class="ico"><use href="#${id}"/></svg>`;
+  const home = `
+    <div class="as-head">
+      <div class="as-row" style="font-size:11px"><span style="opacity:.9">${bn?'শুভ সন্ধ্যা, রহিম ভাই':'Good evening, Rahim'}</span><span class="as-pill glass"><span class="dot"></span>${bn?'সিঙ্কড':'Synced'}</span></div>
+      <div class="as-row" style="align-items:flex-end;margin-top:8px">
+        <div><div style="font-size:11px;opacity:.85">${bn?'আজকের বিক্রি':'Today’s sales'}</div><div class="num" style="font-size:26px;font-weight:800;line-height:1.15">${fmtMoney(18450)}</div></div>
+        <svg viewBox="0 0 84 30" style="width:84px;height:30px" aria-hidden="true"><polygon points="2,30 2,22 18,17 34,20 50,11 66,13 82,4 82,30" fill="#FFFFFF" opacity=".18"/><polyline points="2,22 18,17 34,20 50,11 66,13 82,4" fill="none" stroke="#F2C94C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="as-body">
+      <div class="as-kpis">
+        <div class="as-kpi">${bn?'মোট বাকি':'Total baki'}<strong class="num" style="color:var(--danger-fg)">${fmtMoney(42300)}</strong></div>
+        <div class="as-kpi">${bn?'বিকাশ + নগদ':'bKash + Nagad'}<strong class="num" style="color:var(--brand-700)">${fmtMoney(6850)}</strong></div>
+        <div class="as-kpi">${bn?'কম স্টক':'Low stock'}<strong class="num" style="color:var(--warn-fg)">${fmtNum(5)}${bn?'টি':' items'}</strong></div>
+        <div class="as-kpi">${bn?'মেয়াদ ≤৬০ দিন':'Expiry ≤60d'}<strong class="num" style="color:var(--danger-fg)">${fmtNum(3)} ${bn?'ব্যাচ':'batches'}</strong></div>
+      </div>
+      <div class="as-label">${ico('i-chart')}${bn?'সাম্প্রতিক বিক্রি':'Recent sales'}</div>
+      <div class="as-card as-row"><div><strong>${bn?'নুসরাত জাহান':'Nusrat Jahan'}</strong><div class="as-muted">bKash + ${bn?'বাকি':'Baki'} · ${fmtNum('12:18')}</div></div><strong class="num">${fmtMoney(200)}</strong></div>
+      <div class="as-card as-row"><div><strong>${bn?'ওয়াক-ইন':'Walk-in'}</strong><div class="as-muted">${bn?'ক্যাশ':'Cash'} · ${fmtNum('11:42')}</div></div><strong class="num">${fmtMoney(160)}</strong></div>
+      <div class="as-cta grad">+ ${bn?'নতুন বিক্রি':'New sale'}</div>
+    </div>`;
+
+  const search = `
+    <div class="as-title-bar"><span>${bn?'দ্রুত বিক্রি':'Quick sale'}</span><span class="as-pill ok"><span class="dot"></span>${bn?'অনলাইন':'Online'}</span></div>
+    <div class="as-body">
+      <div class="as-search">${ico('i-search')}<span>npaa<span class="as-caret"></span></span><span class="as-scan-btn" title="${bn?'ঐচ্ছিক ক্যামেরা স্ক্যান':'Optional camera scan'}">${ico('i-scan')}</span></div>
+      <div class="as-muted">${bn?'বানান ভুল হলেও পাওয়া গেছে: “Napa”':'Found despite the typo: “Napa”'}</div>
+      <div class="as-card" style="border-color:var(--brand-700);background:var(--brand-50)">
+        <div class="as-row"><div><strong>Napa Extra</strong><div class="as-muted">Paracetamol 500mg + Caffeine</div></div><span class="as-add">+ ${bn?'যোগ':'Add'}</span></div>
+        <div class="as-row" style="margin-top:7px"><span class="as-pill ok">${bn?'স্টক':'Stock'} ${fmtNum(340)}</span><strong class="num" style="color:var(--brand-900)">${fmtMoney(25)}/${bn?'পাতা':'strip'}</strong></div>
+      </div>
+      <div class="as-label">${ico('i-swap')}${bn?'একই জেনেরিকের বিকল্প':'Same-generic alternatives'}</div>
+      <div class="as-card as-row"><div><strong>Ace Plus</strong><div class="as-muted">Square · ${bn?'স্টক':'Stock'} ${fmtNum(280)}</div></div><strong class="num">${fmtMoney(25)}</strong></div>
+      <div class="as-card as-row"><div><strong>Fast Plus</strong><div class="as-muted">ACME · ${bn?'স্টক':'Stock'} ${fmtNum(150)}</div></div><strong class="num">${fmtMoney(25)}</strong></div>
+      <div class="as-cta"><span>${bn?`${fmtNum(2)}টি আইটেম`:'2 items'} · ${fmtMoney(50)}</span><span style="display:inline-flex;align-items:center;gap:4px">${bn?'চেকআউট':'Checkout'} ${ico('i-arrow-r')}</span></div>
+    </div>`;
+
+  const bill = `
+    <div class="as-title-bar"><span>${bn?'বিল ও পেমেন্ট':'Bill & payment'}</span><span class="mono" style="font-size:11px;color:var(--ink-500)">#${fmtNum('000167')}</span></div>
+    <div class="as-body">
+      <div class="as-card">
+        <div class="as-row" style="padding:2px 0"><span>Napa Extra · ${fmtNum(2)} ${bn?'পাতা':'strips'}</span><span class="num">${fmtMoney(50)}</span></div>
+        <div class="as-row" style="padding:2px 0"><span>Seclo 20mg · ${fmtNum(1)} ${bn?'পাতা':'strip'}</span><span class="num">${fmtMoney(70)}</span></div>
+        <div class="as-row" style="padding:2px 0"><span>Monas 10mg · ${fmtNum(5)} ${bn?'পিস':'pcs'}</span><span class="num">${fmtMoney(80)}</span></div>
+        <div class="as-row" style="border-top:1px dashed var(--border-hi);margin-top:6px;padding-top:6px;font-weight:800;font-size:13px"><span>${bn?'মোট':'Total'}</span><span class="num">${fmtMoney(200)}</span></div>
+      </div>
+      <div class="as-card">
+        <div class="as-label">${ico('i-wallet')}${bn?'স্প্লিট পেমেন্ট':'Split payment'}</div>
+        <div class="as-split"><div style="width:55.5%;background:var(--bkash)"></div><div style="width:44.5%;background:var(--danger-fg)"></div></div>
+        <div class="as-row"><span style="color:var(--bkash);font-weight:700">bKash</span><span class="num">${fmtMoney(111)}</span></div>
+        <div class="as-row"><span style="color:var(--danger-fg);font-weight:700">${bn?'বাকি':'Baki'}</span><span class="num">${fmtMoney(89)}</span></div>
+      </div>
+      <div class="as-print">
+        <div class="as-row" style="justify-content:flex-start">${ico('i-printer')}<span>${bn?'ব্লুটুথ প্রিন্টারে পাঠানো হচ্ছে (৫৮ মিমি)':'Sending to Bluetooth printer (58mm)'}</span></div>
+        <div class="as-print-track"><div class="as-print-fill"></div></div>
+      </div>
+      <div class="as-slip"><strong>${bn?'রহিম ফার্মেসি':'Rahim Pharmacy'}</strong><div class="num">#${fmtNum('000167')} · ${fmtMoney(200)} · ${bn?'ধন্যবাদ':'Thank you'}</div></div>
+    </div>`;
+
+  const baki = `
+    <div class="as-title-bar"><span>${bn?'বাকি খাতা':'Baki ledger'}</span><span class="as-pill warn" id="as-sync-pill"><span class="dot"></span><span class="as-sync-txt">${bn?`অফলাইন · ${fmtNum(2)}টি অপেক্ষায়`:'Offline · 2 queued'}</span></span></div>
+    <div class="as-body">
+      <div class="as-card as-row" style="background:var(--danger-bg);border-color:#FECACA"><strong>${bn?'মোট বাকি':'Total baki'}</strong><strong class="num" style="color:var(--danger-fg);font-size:15px">${fmtMoney(42300)}</strong></div>
+      <div class="as-card as-row"><div><strong>${bn?'কামাল হোসেন':'Kamal Hossain'}</strong><div class="as-muted num">${fmtNum('01915-445566')}</div></div><strong class="num" style="color:var(--danger-fg)">${fmtMoney(3450)}</strong></div>
+      <div class="as-card as-row"><div><strong>${bn?'মো. শাহীন আলম':'Md. Shahin Alam'}</strong><div class="as-muted num">${fmtNum('01812-998877')}</div></div><strong class="num" style="color:var(--danger-fg)">${fmtMoney(1240)}</strong></div>
+      <div class="as-card as-row"><div><strong>${bn?'নুসরাত জাহান':'Nusrat Jahan'}</strong><div class="as-muted num">${fmtNum('01711-223344')}</div></div><strong class="num" style="color:var(--danger-fg)">${fmtMoney(89)}</strong></div>
+      <div class="as-label">${ico('i-wifi')}${bn?'সিঙ্ক আউটবক্স':'Sync outbox'}</div>
+      <div class="as-card">
+        <div class="as-row" style="padding:2px 0"><span class="mono" style="font-size:10.5px">MR1-A2-001045</span><span class="as-pill warn as-q-st">${bn?'অপেক্ষায়':'Queued'}</span></div>
+        <div class="as-row" style="padding:2px 0"><span class="mono" style="font-size:10.5px">MR1-A2-001046</span><span class="as-pill warn as-q-st">${bn?'অপেক্ষায়':'Queued'}</span></div>
+      </div>
+    </div>`;
+  return [home, search, bill, baki];
+}
+
+function renderAndroidShowcase() {
+  const L = state.lang;
+  const stepsEl = document.getElementById('and-steps');
+  if (!stepsEl) return;
+  stepsEl.innerHTML = AND_STEP_TXT.map((s, i) => `<li><button class="and-step" type="button" onclick="goAndStep(${i})">
+    <span class="and-step-num">${fmtNum('0' + (i + 1))}</span>
+    <span><strong class="and-step-title">${s[L][0]}</strong><span class="and-step-desc"><span>${s[L][1]}</span></span></span>
+    <span class="and-step-bar" aria-hidden="true"></span>
+  </button></li>`).join('');
+  document.getElementById('and-screens').innerHTML = andScreensHTML(L).map((h, i) => `<div class="and-scr" data-i="${i}">${h}</div>`).join('');
+  document.getElementById('and-tabbar').innerHTML = AND_TABS.map(tb => `<span class="and-tab"><svg class="ico"><use href="#${tb.ico}"/></svg>${tb[L]}</span>`).join('') + '<span class="and-tab-ink" id="and-tab-ink"></span>';
+  document.getElementById('and-dots').innerHTML = AND_STEP_TXT.map(() => '<span class="and-dot"></span>').join('');
+  document.getElementById('and-clock').textContent = fmtNum('9:41');
+  const keep = Math.max(0, andStep);
+  andStep = -1; andSynced = null;
+  setAndStep(keep);
+  updateAndroidPin();
+}
+
+function setAndChip(el, chip, animate) {
+  if (!el) return;
+  el.innerHTML = `<svg class="ico ico-sm"><use href="#${chip.ico}"/></svg><span class="chip-txt">${chip[state.lang]}</span>`;
+  if (animate) { el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }
+}
+
+function setAndStep(i) {
+  if (i === andStep) return;
+  const animate = andStep !== -1;
+  andStep = i;
+  document.querySelectorAll('#and-steps .and-step').forEach((b, k) => { b.classList.toggle('active', k === i); b.setAttribute('aria-current', k === i ? 'step' : 'false'); });
+  document.querySelectorAll('#and-screens .and-scr').forEach((s, k) => { s.classList.toggle('is-active', k === i); s.classList.toggle('is-prev', k < i); });
+  document.querySelectorAll('#and-tabbar .and-tab').forEach((tb, k) => tb.classList.toggle('active', k === i));
+  const ink = document.getElementById('and-tab-ink');
+  if (ink) ink.style.transform = `translateX(${i * 100}%)`;
+  document.querySelectorAll('#and-dots .and-dot').forEach((d, k) => d.classList.toggle('active', k === i));
+  setAndChip(document.getElementById('and-chip-1'), AND_CHIPS[i][0], animate);
+  setAndChip(document.getElementById('and-chip-2'), AND_CHIPS[i][1], animate);
+}
+
+function setAndSynced(on) {
+  if (on === andSynced) return;
+  andSynced = on;
+  const bn = state.lang === 'bn';
+  const pill = document.getElementById('as-sync-pill');
+  if (pill) {
+    pill.className = 'as-pill ' + (on ? 'ok' : 'warn');
+    pill.querySelector('.as-sync-txt').textContent = on ? (bn ? 'অনলাইন · সিঙ্কড' : 'Online · Synced') : (bn ? `অফলাইন · ${fmtNum(2)}টি অপেক্ষায়` : 'Offline · 2 queued');
+  }
+  document.querySelectorAll('#and-screens .as-q-st').forEach(st => {
+    st.className = 'as-pill as-q-st ' + (on ? 'ok' : 'warn');
+    st.textContent = on ? (bn ? 'সিঙ্কড' : 'Synced') : (bn ? 'অপেক্ষায়' : 'Queued');
+  });
+}
+
+function updateAndroidPin(rect) {
+  if (state.surface !== 'marketing' || reduceMotion) return;
+  const sec = document.getElementById('sec-android');
+  if (!sec) return;
+  const vh = window.innerHeight;
+  const r = rect || sec.getBoundingClientRect();
+  const dist = Math.max(1, r.height - vh);
+  const p = Math.max(0, Math.min(1, -r.top / dist));
+  const raw = p * AND_STEPS;
+  const i = Math.min(AND_STEPS - 1, Math.floor(raw));
+  const intra = Math.min(1, raw - i);
+  setAndStep(i);
+  document.querySelectorAll('#and-steps .and-step-bar').forEach((bar, k) => {
+    bar.style.transform = `scaleX(${k < i ? 1 : k === i ? intra.toFixed(3) : 0})`;
+    bar.style.opacity = k === i ? '1' : '0';
+  });
+  setAndSynced(i === 3 && intra > 0.55);
+  const phone = document.getElementById('and-phone');
+  if (phone) phone.style.transform = `rotateY(${((0.5 - p) * 12).toFixed(2)}deg) rotateX(${(2.5 - p * 2).toFixed(2)}deg)`;
+}
+
+function goAndStep(n) {
+  if (reduceMotion) { setAndStep(n); setAndSynced(n === 3); return; }
+  const sec = document.getElementById('sec-android');
+  const dist = sec.offsetHeight - window.innerHeight;
+  const top = window.scrollY + sec.getBoundingClientRect().top;
+  window.scrollTo({ top: top + dist * ((n + 0.12) / AND_STEPS), behavior: 'smooth' });
+}
+
 function renderPillars() {
   const wrap = document.getElementById('pillar-tabs');
   wrap.innerHTML = PILLARS.map(p =>
@@ -2065,6 +2624,7 @@ function renderPillars() {
         <h3>${state.lang==='bn'?cur.ht_bn:cur.ht_en}</h3>
         <p>${state.lang==='bn'?cur.hd_bn:cur.hd_en}</p>
         <button class="btn btn-primary btn-sm" onclick="switchSurface('pos')">${state.lang==='bn'?'ওয়েব POS-এ দেখুন':'Open inside Web POS'} <svg class="ico ico-sm"><use href="#i-arrow-r"/></svg></button>
+        ${pillarVisual(cur.id, state.lang)}
       </div>
       <div class="spec-list">
         ${cur.items.map(it => {
@@ -2521,22 +3081,124 @@ function sendDemoChat() { document.getElementById('chat-input').value = ''; togg
 let toastTimer;
 function showToast(msg) { const el = document.getElementById('toast'); document.getElementById('toast-txt').textContent = msg; el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
 
-/* ===== NATURAL PARALLAX + SCROLL PROGRESS + SAFE REVEALS ===== */
+/* ===== NATURAL PARALLAX + SMOOTH SCROLL COLOR TRANSITIONS + SAFE REVEALS ===== */
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const parallaxNodes = () => [...document.querySelectorAll('#surface-marketing [data-parallax]')];
+const _pNodes = [...document.querySelectorAll('#surface-marketing [data-parallax]')];
+const parallaxNodes = () => _pNodes;
+const SCROLL_STOPS = [
+  { id:'top',          bg:[250,249,247] },  // Warm Alabaster
+  { id:'sec-offline',  bg:[241,237,229] },  // Soft Stone
+  { id:'sec-features', bg:[243,248,252] },  // Pale Employo Sky
+  { id:'sec-branches', bg:[243,240,234] },  // Warm Mist
+  { id:'sec-pricing',  bg:[252,251,249] },  // Crisp Paper
+  { id:'sec-faq',      bg:[242,239,233] }   // Warm Stone
+];
 let ticking = false;
+
+function lerp(a, b, k) { return a + (b - a) * k; }
+const clamp01 = v => Math.max(0, Math.min(1, v));
+const ss = w => w * w * (3 - 2 * w);
+const $id = (() => { const c = {}; return id => c[id] || (c[id] = document.getElementById(id)); })();
+
+/* Writes a custom property only when its quantised value changes: no per-frame style invalidation. */
+function setQ(el, prop, val, step) {
+  if (!el) return;
+  const q = Math.round(val / step) * step;
+  const bag = el._q || (el._q = {});
+  if (bag[prop] === q) return;
+  bag[prop] = q;
+  el.style.setProperty(prop, q.toFixed(3));
+}
+
+/* All geometry is READ first (one layout), then every write happens: no read/write thrashing. */
+function updateScrollAtmosphere(g) {
+  const nav = $id('site-nav');
+  if (!nav) return;
+  nav.classList.toggle('nav-scrolled', g.scrollY > 24);
+  const vh = g.vh, ar = g.and;
+
+  if (reduceMotion) {
+    setQ(nav, '--ndk', (ar.top <= g.navBottom && ar.bottom >= g.navBottom) ? 1 : 0, 1);
+    return;
+  }
+
+  // Scrubbed to scroll position (no time-based transitions anywhere):
+  //   entry = Android top edge travels 100vh -> 18vh ; exit = Android bottom edge travels 100vh -> 18vh
+  const span = vh * 1.0;
+  const pIn = clamp01((vh - ar.top) / span);
+  const pOut = clamp01((vh - ar.bottom) / span);
+  // Long, gentle S-curve (~0.9 viewport of scroll) so brightness changes <= ~0.3 levels per px, even on a fast wheel notch
+  const solid = p => ss(clamp01((p - 0.02) / 0.90));
+  const bloomOp = p => p < .3 ? p / .3 * .65 : p < .65 ? .65 + (p - .3) / .35 * .30 : .95 + (p - .65) / .35 * .05;
+  const bloomTf = p => 'translate3d(0,' + lerp(34, -8, p).toFixed(2) + '%,0) scale(' + lerp(.88, 1.16, p).toFixed(3) + ')';
+
+  const dark = solid(pIn) * (1 - solid(pOut));
+  const tdk = ss(clamp01((dark - 0.32) / 0.36));   // text/nav flip quickly around the muddy mid-point
+
+  const dBloom = $id('theme-dark-bloom'), dBack = $id('theme-dark-backdrop'), lBloom = $id('theme-light-bloom');
+  if (dBloom) { dBloom.style.opacity = (bloomOp(pIn) * (1 - ss(pOut))).toFixed(3); dBloom.style.transform = bloomTf(pIn); }
+  if (dBack) dBack.style.opacity = dark.toFixed(3);
+  if (lBloom) { lBloom.style.opacity = bloomOp(pOut).toFixed(3); lBloom.style.transform = bloomTf(pOut); }
+  const amb = $id('scroll-ambient');
+  if (amb) amb.style.opacity = (1 - dark).toFixed(3);
+
+  setQ($id('sec-features'), '--tdk', tdk, 0.02);
+  setQ($id('sec-branches'), '--tdk', tdk, 0.02);
+  setQ(nav, '--ndk', tdk, 0.02);
+
+  // Gentle tone drift inside the dark chapter (written to the backdrop layer only, quantised to 1%)
+  if (dBack) {
+    const p = Math.round(clamp01((vh - ar.top) / (vh + ar.height)) * 100) / 100;
+    if (dBack._p !== p) {
+      dBack._p = p;
+      const cA = [10, 43, 76], cB = [15, 23, 43], cC = [20, 38, 76];
+      const seg = p < 0.5 ? p * 2 : (p - 0.5) * 2, e = ss(seg);
+      const from = p < 0.5 ? cA : cB, to = p < 0.5 ? cB : cC;
+      dBack.style.setProperty('--android-bg', 'rgb(' + Math.round(lerp(from[0], to[0], e)) + ',' + Math.round(lerp(from[1], to[1], e)) + ',' + Math.round(lerp(from[2], to[2], e)) + ')');
+      dBack.style.setProperty('--and-gx', lerp(64, 86, p).toFixed(1) + '%');
+      dBack.style.setProperty('--and-gy', lerp(30, 64, p).toFixed(1) + '%');
+    }
+  }
+
+  // Base page colour: tiny cream-to-cream drift written to ONE fixed solid layer (never to the page subtree)
+  const pts = g.stops.map((r, i) => ({ bg: SCROLL_STOPS[i].bg, cy: r.top + Math.min(r.height * 0.45, vh * 0.65) }));
+  const anchorY = vh * 0.48;
+  let a = pts[0], b = pts[0], k = 0;
+  for (let i = 0; i < pts.length; i++) { if (pts[i].cy <= anchorY) { a = pts[i]; b = pts[Math.min(i + 1, pts.length - 1)]; } }
+  if (a !== b) k = ss(clamp01((anchorY - a.cy) / Math.max(1, b.cy - a.cy)));
+  const col = 'rgb(' + Math.round(lerp(a.bg[0], b.bg[0], k)) + ',' + Math.round(lerp(a.bg[1], b.bg[1], k)) + ',' + Math.round(lerp(a.bg[2], b.bg[2], k)) + ')';
+  const base = $id('theme-base');
+  if (base && base._c !== col) { base._c = col; base.style.backgroundColor = col; }
+}
 
 function tickParallax() {
   ticking = false;
-  const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-  const pct = Math.min(100, Math.max(0, (window.scrollY / maxScroll) * 100));
-  document.getElementById('scroll-progress').style.width = state.surface === 'marketing' ? pct + '%' : '0%';
-  if (reduceMotion || state.surface !== 'marketing') return;
-
   const vh = window.innerHeight;
-  parallaxNodes().forEach(el => {
+  const maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+  const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+  const bar = $id('scroll-progress');
+
+  if (state.surface !== 'marketing') { bar.style.transform = 'scaleX(0)'; return; }
+
+  // ---- READ PHASE (single layout) ----
+  const andRect = $id('sec-android').getBoundingClientRect();
+  const g = {
+    vh, scrollY: window.scrollY, and: andRect,
+    navBottom: reduceMotion ? ($id('site-nav').getBoundingClientRect().bottom || 110) : 0,
+    stops: reduceMotion ? [] : SCROLL_STOPS.map(s => $id(s.id).getBoundingClientRect())
+  };
+  const nodes = reduceMotion ? [] : parallaxNodes();
+  const rects = nodes.map(el => el.getBoundingClientRect());
+
+  // ---- WRITE PHASE ----
+  bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
+  updateScrollAtmosphere(g);
+  updateAndroidPin(andRect);
+  if (reduceMotion) return;
+
+  nodes.forEach((el, i) => {
+    const rect = rects[i];
     const speed = parseFloat(el.dataset.parallax || '0');
-    const rect = el.getBoundingClientRect();
     const centerDelta = (rect.top + rect.height / 2) - vh / 2;
     const offset = Math.max(-46, Math.min(46, centerDelta * speed));
     const baseRot = el.dataset.baseRot ? parseFloat(el.dataset.baseRot) : null;
@@ -2544,13 +3206,27 @@ function tickParallax() {
       const startDeg = parseFloat(el.getAttribute('data-scroll-level'));
       const progress = Math.max(0, Math.min(1, 1 - Math.abs(centerDelta) / (vh * 0.9)));
       const deg = startDeg * (1 - progress * 0.78);
-      el.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0) rotate(${deg.toFixed(2)}deg)`;
+      el.style.transform = 'translate3d(0, ' + offset.toFixed(2) + 'px, 0) rotate(' + deg.toFixed(2) + 'deg)';
     } else if (baseRot !== null) {
-      el.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0) rotate(${baseRot}deg)`;
+      el.style.transform = 'translate3d(0, ' + offset.toFixed(2) + 'px, 0) rotate(' + baseRot + 'deg)';
     } else {
-      el.style.transform = `translate3d(0, ${offset.toFixed(2)}px, 0)`;
+      el.style.transform = 'translate3d(0, ' + offset.toFixed(2) + 'px, 0)';
     }
   });
+}
+
+/* Subtle desktop pointer micro-tilt on Hero visual stage */
+const heroStage = document.getElementById('hero-stage');
+const heroTilt = document.getElementById('hero-tilt-wrap');
+if (heroStage && heroTilt && !reduceMotion) {
+  heroStage.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = heroStage.getBoundingClientRect();
+    const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+    const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    heroTilt.style.transform = `rotateX(${(-ny * 2.2).toFixed(2)}deg) rotateY(${(nx * 2.6).toFixed(2)}deg)`;
+  });
+  heroStage.addEventListener('pointerleave', () => { heroTilt.style.transform = 'rotateX(0deg) rotateY(0deg)'; });
 }
 
 function onScroll() {
@@ -2567,6 +3243,7 @@ function revealVisible() {
 }
 
 function initScrollEffects() {
+  if (!reduceMotion) document.getElementById('surface-marketing')?.classList.add('scroll-theme');
   if (!reduceMotion && 'IntersectionObserver' in window) {
     document.body.classList.add('js-anim');
     const io = new IntersectionObserver((entries) => {

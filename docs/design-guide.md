@@ -106,11 +106,11 @@ Designed to feel **crafted by a real product studio** — Employo-inspired **Sky
 
 | Token | Web Marketing | Web POS / Dashboard | Android App (`sp`) | Weight |
 | :--- | :--- | :--- | :--- | :--- |
-| `display` | `44–54px` (`clamp`) | — | — | 700 |
-| `h1` | `34–40px` | `22–24px` | `22sp` | 700 |
-| `h2` | `26–30px` | `18px` | `18sp` | 700 |
-| `h3` | `19–21px` | `15–16px` | `16sp` | 600 |
-| `body` | `15–16px` | `14px` | `14–15sp` | 400–500 |
+| `display` | `40–64px` (`bn`) / `44–72px` (`en`, `clamp`) | — | — | 800 (`bn`) / 600 (`en`) |
+| `h1` | `34–52px` (`bn`) / `36–56px` (`en`, `clamp`) | `22–24px` | `22sp` | 800 / 700 |
+| `h2` | `26–34px` | `18px` | `18sp` | 700 |
+| `h3` | `20–25px` | `15–16px` | `16sp` | 600–700 |
+| `body` | `16.5–19.5px` (lead) / `15.5–16px` | `14px` | `14–15sp` | 400–500 |
 | `small / meta` | `13px` | `12px` | `12–13sp` | 500 |
 | `micro` | `11–12px` | `11px` | `11sp` | 600 (badges only) |
 | `kpi-total` | `36–42px` | `26–32px` | `28sp` | 700 (`tabular-nums`) |
