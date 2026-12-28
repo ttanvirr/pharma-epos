@@ -260,12 +260,81 @@
   .modal-bg { position: fixed; inset: 0; background: rgba(15,23,43,.52); backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
   .modal-bg.open { display: flex; }
   .modal { background: #fff; border-radius: 16px; max-width: 500px; width: 100%; padding: 22px; box-shadow: var(--shadow-lg); max-height: 92vh; overflow-y: auto; }
+  .modal.modal-wide { max-width: 560px; }
   .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
   .thermal { background: #FFFDF8; border: 1px dashed var(--border-hi); border-radius: 5px; padding: 16px; max-width: 300px; margin: 0 auto 14px; font-size: 12.5px; color: #111; }
   .thermal hr { border: none; border-top: 1px dashed #999; margin: 8px 0; }
   .t-row { display: flex; justify-content: space-between; gap: 8px; }
   .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--brand-950); color: #fff; padding: 11px 20px; border-radius: 999px; font-size: 13.5px; font-weight: 600; z-index: 260; box-shadow: var(--shadow-lg); display: none; align-items: center; gap: 8px; }
   .toast.show { display: flex; }
+
+  /* ===== UNIFIED ADAPTIVE PRODUCT FORM ===== */
+  .visually-hidden { position: absolute !important; clip-path: inset(50%) !important; overflow: hidden !important; width: 1px !important; height: 1px !important; margin: -1px !important; padding: 0 !important; border: 0 !important; white-space: nowrap !important; }
+  .pf-section { border: 0; padding: 16px 0; margin: 0; border-top: 1px solid var(--border); }
+  .pf-section:first-of-type { border-top: 0; padding-top: 4px; }
+  .pf-legend { font-size: 12px; font-weight: 700; color: var(--ink-500); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; width: 100%; }
+  .type-radio-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 780px) { .type-radio-grid { grid-template-columns: 1fr; } }
+  .type-opt { position: relative; }
+  .type-card {
+    display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 11px;
+    border: 1.5px solid var(--border); background: #fff; cursor: pointer;
+    transition: border-color .15s, background .15s, box-shadow .15s; min-height: 64px;
+  }
+  .type-card:hover { border-color: var(--brand-700); background: var(--brand-50); }
+  .type-opt input:checked + .type-card { border-color: var(--brand-700); background: var(--brand-50); box-shadow: 0 0 0 3px rgba(11,126,181,.12); }
+  .type-opt input:focus-visible + .type-card { outline: 2px solid var(--brand-700); outline-offset: 2px; }
+  .type-ico { width: 34px; height: 34px; border-radius: 9px; background: var(--sunken); color: var(--ink-700); display: grid; place-items: center; flex-shrink: 0; }
+  .type-opt input:checked + .type-card .type-ico { background: var(--brand-grad); color: #fff; }
+  .type-title { font-size: 13.5px; font-weight: 700; color: var(--ink-900); line-height: 1.3; }
+  .type-sub { font-size: 11.5px; color: var(--ink-500); margin-top: 2px; line-height: 1.35; }
+  .f-hint { display: block; font-size: 11.5px; color: var(--ink-500); margin-top: 3px; }
+  .f-err { display: none; font-size: 11.5px; font-weight: 600; color: var(--danger-fg); margin-top: 4px; }
+  .field-in:is(:user-invalid, .user-invalid-fallback), .field-sel:is(:user-invalid, .user-invalid-fallback) { border-color: var(--danger-fg); background: #FFF8F8; }
+  .field-in:is(:user-invalid, .user-invalid-fallback) + .f-err, .field-sel:is(:user-invalid, .user-invalid-fallback) + .f-err { display: block; }
+  .preset-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+  .preset-btn { padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600; background: var(--stone); color: var(--ink-700); border: 1px solid var(--border); transition: .14s; }
+  .preset-btn:hover { border-color: var(--brand-700); color: var(--brand-900); background: var(--brand-50); }
+  .preset-btn.active { background: var(--brand-100); border-color: var(--brand-700); color: var(--brand-900); }
+  .formula-bar {
+    margin-top: 12px; padding: 11px 14px; border-radius: 10px;
+    background: var(--brand-50); border: 1px solid var(--brand-100);
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px;
+  }
+  .check-row { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink-700); cursor: pointer; min-height: 36px; user-select: none; }
+  .check-row input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--brand-700); cursor: pointer; }
+  .dup-banner { margin-top: 12px; border-radius: 12px; padding: 13px 15px; border: 1.5px solid #F2D28B; background: var(--warn-bg); }
+  .dup-banner.exact { border-color: #FCA5A5; background: #FFF5F5; }
+  .dup-banner.master { border-color: #BAE6FD; background: var(--brand-50); }
+  .dup-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .dup-head strong { font-size: 13.5px; display: inline-flex; align-items: center; gap: 6px; }
+  .dup-list { display: flex; flex-direction: column; gap: 8px; }
+  .dup-item {
+    background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .dup-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .open-stock-box { margin-top: 10px; padding: 14px; border-radius: 11px; background: var(--canvas); border: 1px dashed var(--border-hi); }
+  .stat-strip { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .stat-pill { padding: 6px 12px; border-radius: 9px; background: #fff; border: 1px solid var(--border); font-size: 12.5px; font-weight: 600; color: var(--ink-700); display: inline-flex; align-items: center; gap: 6px; }
+  .pf-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-top: 14px; border-top: 1px solid var(--border); margin-top: 6px; }
+  .attach-drop {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    padding: 11px 14px; border-radius: 10px; border: 1.5px dashed var(--border-hi);
+    background: var(--canvas); transition: border-color .15s, background .15s;
+  }
+  .attach-drop:hover, .attach-drop.drag { border-color: var(--brand-700); background: var(--brand-50); }
+  .attach-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; }
+  .attach-chip {
+    display: inline-flex; align-items: center; gap: 8px; padding: 5px 10px 5px 6px;
+    border-radius: 9px; background: #fff; border: 1px solid var(--border); font-size: 12px; color: var(--ink-700);
+  }
+  .attach-thumb { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; border: 1px solid var(--border); background: var(--stone); display: grid; place-items: center; flex-shrink: 0; color: var(--brand-900); }
+  .attach-rm { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: var(--ink-500); }
+  .attach-rm:hover { background: var(--danger-bg); color: var(--danger-fg); }
+  .form-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+  @media (max-width: 960px) { .form-grid.cols-4 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .form-grid.cols-4 { grid-template-columns: 1fr; } }
 
   @media (max-width: 960px) {
     .app-shell { grid-template-columns: 1fr; }
@@ -299,6 +368,14 @@
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
   <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
   <symbol id="i-barcode" viewBox="0 0 24 24"><path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></symbol>
+  <symbol id="i-kit" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M12 11v6M9 14h6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7l10-5ZM2 17l10 5 10-5M2 12l10 5 10-5"/></symbol>
+  <symbol id="i-paperclip" viewBox="0 0 24 24"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
 </svg>
 
 <div class="app-shell">
@@ -438,12 +515,20 @@
 
 <div class="modal-bg" id="outbox-modal">
   <div class="modal">
-    <div class="modal-head"><h3 id="ob-title">অফলাইন সিঙ্ক আউটবক্স</h3><button onclick="closeModal('outbox-modal')"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <div class="modal-head"><h3 id="ob-title">অফলাইন সিঙ্ক আউটবক্স</h3><button type="button" onclick="closeModal('outbox-modal')"><svg class="ico"><use href="#i-x"/></svg></button></div>
     <div id="ob-body" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px"></div>
-    <button class="btn btn-primary btn-block" onclick="closeModal('outbox-modal')">OK</button>
+    <button type="button" class="btn btn-primary btn-block" onclick="closeModal('outbox-modal')">OK</button>
   </div>
 </div>
 
+<div class="modal-bg" id="stock-in-modal" role="dialog" aria-modal="true" aria-labelledby="si-title">
+  <div class="modal modal-wide">
+    <div class="modal-head"><h3 id="si-title">দ্রুত স্টক যোগ করুন</h3><button type="button" onclick="closeModal('stock-in-modal')" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <div id="si-body"></div>
+  </div>
+</div>
+
+<div id="sr-announcer" class="visually-hidden" aria-live="polite"></div>
 <div class="toast" id="toast"><svg class="ico ico-sm" style="color:var(--gold-400)"><use href="#i-check"/></svg><span id="toast-txt"></span></div>
 
 <script>
@@ -453,23 +538,31 @@ const state = {
   offline: false, syncing: false, posCat: 'all', posQuery: '',
   activeHold: 0, holds: [[{id:'m1',unit:'strip',qty:2},{id:'m4',unit:'strip',qty:1}],[]],
   invTab: 'all', invSeq: 1045, expectedDrawer: 14250, shiftResult: null,
+  prodTypeFilter: 'all', prodStockFilter: 'all', prodSearch: '', prodFormOpen: true, editingProdId: null,
+  pfAttachments: [], siAttachment: null,
+  pf: { type:'medicine', form:'Tablet', baseUnit:'piece', packMode:'three_tier', cat:'fever', rxType:'otc', allowLoose:true, hasExpiry:true, openStock:false, spb:10, ups:10, allowSimilar:false },
   branches: [
     {id:'mirpur', bn:'মিরপুর-১০ শাখা', en:'Mirpur-10 Branch', status:'online', queued:0, code:'MR1'},
     {id:'dhanmondi', bn:'ধানমন্ডি শাখা', en:'Dhanmondi Branch', status:'online', queued:0, code:'DH2'},
     {id:'uttara', bn:'উত্তরা শাখা', en:'Uttara Branch', status:'offline', queued:4, code:'UT3'}
   ],
   meds: [
-    {id:'m1', name:'Napa Extra', alias:['npa','napa','npaa','নাপা'], gen:'Paracetamol 500mg + Caffeine', co:'Beximco', cat:'fever', form:'Tablet', strength:'500mg+65mg', ups:10, spb:10, barcode:'89411010', bsrc:'manufacturer', strip:25, piece:2.5, box:250, stock:340, expDays:420, batch:'BX-8841', shelf:'A-1'},
-    {id:'m12', name:'Ace Plus', alias:['ace plus','এস প্লাস'], gen:'Paracetamol 500mg + Caffeine', co:'Square', cat:'fever', form:'Tablet', strength:'500mg+65mg', ups:10, spb:10, barcode:'89411011', bsrc:'manufacturer', strip:25, piece:2.5, box:250, stock:280, expDays:390, batch:'SQ-3304', shelf:'A-1'},
-    {id:'m13', name:'Fast Plus', alias:['fast plus','ফাস্ট প্লাস'], gen:'Paracetamol 500mg + Caffeine', co:'ACME', cat:'fever', form:'Tablet', strength:'500mg+65mg', ups:10, spb:10, barcode:'', bsrc:'none', strip:25, piece:2.5, box:250, stock:150, expDays:315, batch:'AC-2091', shelf:'A-2'},
-    {id:'m2', name:'Napa Extend', alias:['napa extend','নাপা এক্সটেন্ড'], gen:'Paracetamol 665mg ER', co:'Beximco', cat:'fever', form:'Tablet', strength:'665mg', ups:10, spb:10, barcode:'', bsrc:'none', strip:20, piece:2, box:200, stock:0, expDays:310, batch:'—', shelf:'A-2'},
-    {id:'m3', name:'Ace XR', alias:['ace xr','এস এক্সআর'], gen:'Paracetamol 665mg ER', co:'Square', cat:'fever', form:'Tablet', strength:'665mg', ups:10, spb:10, barcode:'89411020', bsrc:'manufacturer', strip:20, piece:2, box:200, stock:180, expDays:260, batch:'SQ-4410', shelf:'A-2'},
-    {id:'m4', name:'Seclo 20mg', alias:['seclo','seklo','সেক্লো'], gen:'Omeprazole 20mg', co:'Square', cat:'gastric', form:'Capsule', strength:'20mg', ups:10, spb:10, barcode:'89411001', bsrc:'manufacturer', strip:70, piece:7, box:700, stock:220, expDays:380, batch:'SQ-9120', shelf:'B-1'},
-    {id:'m11', name:'Losectil 20mg', alias:['losectil','লোসেকটিল'], gen:'Omeprazole 20mg', co:'Eskayef', cat:'gastric', form:'Capsule', strength:'20mg', ups:10, spb:10, barcode:'89411002', bsrc:'manufacturer', strip:70, piece:7, box:700, stock:160, expDays:340, batch:'SK-5201', shelf:'B-1'},
-    {id:'m5', name:'Maxpro 20mg', alias:['maxpro','ম্যাক্সপ্রো'], gen:'Esomeprazole 20mg', co:'Renata', cat:'gastric', form:'Capsule', strength:'20mg', ups:10, spb:10, barcode:'', bsrc:'none', strip:80, piece:8, box:800, stock:140, expDays:290, batch:'RN-3102', shelf:'B-2'},
-    {id:'m15', name:'Sergel 20mg', alias:['sergel','সার্জেল'], gen:'Esomeprazole 20mg', co:'Healthcare', cat:'gastric', form:'Capsule', strength:'20mg', ups:10, spb:10, barcode:'', bsrc:'none', strip:80, piece:8, box:800, stock:190, expDays:360, batch:'HC-8820', shelf:'B-2'},
-    {id:'m9', name:'Azithrocin 500mg', alias:['azithro','এজিথ্রো'], gen:'Azithromycin 500mg', co:'Beximco', cat:'alert', form:'Tablet', strength:'500mg', ups:6, spb:2, barcode:'89411033', bsrc:'manufacturer', strip:210, piece:35, box:420, stock:24, expDays:38, batch:'BX-1922', shelf:'C-3'},
-    {id:'m10', name:'Orsaline-N (Old)', alias:['orsaline','স্যালাইন'], gen:'Oral Rehydration Salts', co:'SMC', cat:'alert', form:'Sachet', strength:'10.25g', ups:1, spb:20, barcode:'89411040', bsrc:'manufacturer', strip:6, piece:6, box:120, stock:30, expDays:-14, batch:'SM-0901', shelf:'D-1'}
+    {id:'m1', productType:'medicine', packMode:'three_tier', baseUnit:'piece', allowLoose:true, hasExpiry:true, rxType:'otc', name:'Napa Extra', alias:['npa','napa','npaa','নাপা'], gen:'Paracetamol 500mg + Caffeine', co:'Beximco', supplier:'Beximco Pharma Dist.', attachments:[], cat:'fever', form:'Tablet', strength:'500mg+65mg', ups:10, spb:10, barcode:'89411010', bsrc:'manufacturer', strip:25, piece:2.5, box:250, buyCost:2.1, reorder:50, stock:340, expDays:420, batch:'BX-8841', shelf:'A-1'},
+    {id:'m12', productType:'medicine', packMode:'three_tier', baseUnit:'piece', allowLoose:true, hasExpiry:true, rxType:'otc', name:'Ace Plus', alias:['ace plus','এস প্লাস'], gen:'Paracetamol 500mg + Caffeine', co:'Square', supplier:'Square Pharmaceuticals', attachments:[], cat:'fever', form:'Tablet', strength:'500mg+65mg', ups:10, spb:10, barcode:'89411011', bsrc:'manufacturer', strip:25, piece:2.5, box:250, buyCost:2.1, reorder:50, stock:280, expDays:390, batch:'SQ-3304', shelf:'A-1'},
+    {id:'m13', productType:'medicine', packMode:'three_tier', baseUnit:'piece', allowLoose:true, hasExpiry:true, rxType:'otc', name:'Fast Plus', alias:['fast plus','ফাস্ট প্লাস'], gen:'Paracetamol 500mg + Caffeine', co:'ACME', supplier:'Mitford Wholesale Depot', attachments:[], cat:'fever', form:'Tablet', strength:'500mg+65mg', ups:10, spb:10, barcode:'', bsrc:'none', strip:25, piece:2.5, box:250, buyCost:2.05, reorder:40, stock:150, expDays:315, batch:'AC-2091', shelf:'A-2'},
+    {id:'m2', productType:'medicine', packMode:'three_tier', baseUnit:'piece', allowLoose:true, hasExpiry:true, rxType:'otc', name:'Napa Extend', alias:['napa extend','নাপা এক্সটেন্ড'], gen:'Paracetamol 665mg ER', co:'Beximco', supplier:'Beximco Pharma Dist.', attachments:[], cat:'fever', form:'Tablet', strength:'665mg', ups:10, spb:10, barcode:'', bsrc:'none', strip:20, piece:2, box:200, buyCost:1.65, reorder:30, stock:0, expDays:310, batch:'—', shelf:'A-2'},
+    {id:'m3', productType:'medicine', packMode:'three_tier', baseUnit:'piece', allowLoose:true, hasExpiry:true, rxType:'otc', name:'Ace XR', alias:['ace xr','এস এক্সআর'], gen:'Paracetamol 665mg ER', co:'Square', supplier:'Square Pharmaceuticals', attachments:[], cat:'fever', form:'Tablet', strength:'665mg', ups:10, spb:10, barcode:'89411020', bsrc:'manufacturer', strip:20, piece:2, box:200, buyCost:1.65, reorder:30, stock:180, expDays:260, batch:'SQ-4410', shelf:'A-2'},
+    {id:'m16', productType:'medicine', packMode:'single_tier', baseUnit:'bottle', allowLoose:false, hasExpiry:true, rxType:'otc', name:'Napa Syrup', alias:['napa syrup','নাপা সিরাপ'], gen:'Paracetamol 120mg/5ml', co:'Beximco', supplier:'Beximco Pharma Dist.', attachments:[], cat:'fever', form:'Syrup', strength:'60 ml', ups:1, spb:12, barcode:'89411055', bsrc:'manufacturer', strip:35, piece:35, box:420, buyCost:29, reorder:6, stock:18, expDays:340, batch:'BX-6012', shelf:'S-1'},
+    {id:'m17', productType:'medicine', packMode:'single_tier', baseUnit:'tube', allowLoose:false, hasExpiry:true, rxType:'rx', name:'Pevisone Cream', alias:['pevisone','পেভিসন'], gen:'Econazole + Triamcinolone', co:'Synovia Pharma', supplier:'Mitford Wholesale Depot', attachments:[], cat:'other', form:'Cream', strength:'10 gm', ups:1, spb:10, barcode:'', bsrc:'none', strip:70, piece:70, box:700, buyCost:58, reorder:5, stock:14, expDays:295, batch:'SY-4419', shelf:'C-1'},
+    {id:'m4', productType:'medicine', packMode:'three_tier', baseUnit:'piece', allowLoose:true, hasExpiry:true, rxType:'rx', name:'Seclo 20mg', alias:['seclo','seklo','সেক্লো'], gen:'Omeprazole 20mg', co:'Square', supplier:'Square Pharmaceuticals', attachments:[], cat:'gastric', form:'Capsule', strength:'20mg', ups:10, spb:10, barcode:'89411001', bsrc:'manufacturer', strip:70, piece:7, box:700, buyCost:5.8, reorder:50, stock:220, expDays:380, batch:'SQ-9120', shelf:'B-1'},
+    {id:'m11', productType:'medicine', packMode:'three_tier', baseUnit:'piece', allowLoose:true, hasExpiry:true, rxType:'rx', name:'Losectil 20mg', alias:['losectil','লোসেকটিল'], gen:'Omeprazole 20mg', co:'Eskayef', supplier:'Mitford Wholesale Depot', attachments:[], cat:'gastric', form:'Capsule', strength:'20mg', ups:10, spb:10, barcode:'89411002', bsrc:'manufacturer', strip:70, piece:7, box:700, buyCost:5.8, reorder:40, stock:160, expDays:340, batch:'SK-5201', shelf:'B-1'},
+    {id:'m5', productType:'medicine', packMode:'three_tier', baseUnit:'piece', allowLoose:true, hasExpiry:true, rxType:'rx', name:'Maxpro 20mg', alias:['maxpro','ম্যাক্সপ্রো'], gen:'Esomeprazole 20mg', co:'Renata', supplier:'Renata PLC', attachments:[], cat:'gastric', form:'Capsule', strength:'20mg', ups:10, spb:10, barcode:'', bsrc:'none', strip:80, piece:8, box:800, buyCost:6.6, reorder:40, stock:140, expDays:290, batch:'RN-3102', shelf:'B-2'},
+    {id:'m15', productType:'medicine', packMode:'three_tier', baseUnit:'piece', allowLoose:true, hasExpiry:true, rxType:'rx', name:'Sergel 20mg', alias:['sergel','সার্জেল'], gen:'Esomeprazole 20mg', co:'Healthcare', supplier:'Mitford Wholesale Depot', attachments:[], cat:'gastric', form:'Capsule', strength:'20mg', ups:10, spb:10, barcode:'', bsrc:'none', strip:80, piece:8, box:800, buyCost:6.5, reorder:40, stock:190, expDays:360, batch:'HC-8820', shelf:'B-2'},
+    {id:'m9', productType:'medicine', packMode:'three_tier', baseUnit:'piece', allowLoose:true, hasExpiry:true, rxType:'rx', name:'Azithrocin 500mg', alias:['azithro','এজিথ্রো'], gen:'Azithromycin 500mg', co:'Beximco', supplier:'Beximco Pharma Dist.', attachments:[], cat:'alert', form:'Tablet', strength:'500mg', ups:6, spb:2, barcode:'89411033', bsrc:'manufacturer', strip:210, piece:35, box:420, buyCost:28.5, reorder:12, stock:24, expDays:38, batch:'BX-1922', shelf:'C-3'},
+    {id:'m10', productType:'medicine', packMode:'single_tier', baseUnit:'sachet', allowLoose:false, hasExpiry:true, rxType:'otc', name:'Orsaline-N (Old)', alias:['orsaline','স্যালাইন'], gen:'Oral Rehydration Salts', co:'SMC', supplier:'Mitford Wholesale Depot', attachments:[], cat:'alert', form:'Sachet', strength:'10.25g', ups:1, spb:20, barcode:'89411040', bsrc:'manufacturer', strip:6, piece:6, box:120, buyCost:4.8, reorder:20, stock:30, expDays:-14, batch:'SM-0901', shelf:'D-1'},
+    {id:'m18', productType:'cosmetics', packMode:'single_tier', baseUnit:'bottle', allowLoose:false, hasExpiry:true, rxType:null, name:'Savlon Antiseptic Liquid', alias:['savlon','স্যাভলন'], gen:'', co:'ACI Consumer', supplier:'ACI Consumer Dist.', attachments:[], cat:'cosmetics', form:'Bottle', strength:'112 ml', ups:1, spb:12, barcode:'89411099', bsrc:'manufacturer', strip:68, piece:68, box:816, buyCost:56, reorder:6, stock:22, expDays:510, batch:'AC-902', shelf:'K-1'},
+    {id:'m19', productType:'cosmetics', packMode:'single_tier', baseUnit:'tube', allowLoose:false, hasExpiry:true, rxType:null, name:"Pond's Pure Bright Facewash", alias:['ponds','পন্ডস','facewash'], gen:'', co:'Unilever BD', supplier:'ACI Consumer Dist.', attachments:[], cat:'cosmetics', form:'Tube', strength:'50 gm', ups:1, spb:12, barcode:'8941100511234', bsrc:'manufacturer', strip:185, piece:185, box:2220, buyCost:152, reorder:4, stock:9, expDays:460, batch:'UL-318', shelf:'K-2'},
+    {id:'m20', productType:'surgical', packMode:'single_tier', baseUnit:'piece', allowLoose:false, hasExpiry:false, rxType:null, name:'Digital Thermometer', alias:['thermometer','থার্মোমিটার'], gen:'', co:'Getwell Medical', supplier:'Mitford Wholesale Depot', attachments:[], cat:'surgical', form:'Piece', strength:'LCD Waterproof', ups:1, spb:10, barcode:'89422001', bsrc:'manufacturer', strip:140, piece:140, box:1400, buyCost:105, reorder:3, stock:11, expDays:9999, batch:'—', shelf:'M-1'}
   ],
   sales: [
     {inv:'MR1-A2-001044', time:'12:18 PM', cust:'নুসরাত জাহান', items:'Napa Extra, Seclo 20mg', total:200, method:'bKash + বাকি', due:89, status:'synced'},
@@ -484,7 +577,9 @@ const state = {
   suppliers: [
     {id:'s1', name:'Beximco Pharma Dist.', phone:'01711-000111', due:14500},
     {id:'s2', name:'Square Pharmaceuticals', phone:'01711-000222', due:8200},
-    {id:'s3', name:'Renata PLC', phone:'01711-000333', due:0}
+    {id:'s3', name:'Renata PLC', phone:'01711-000333', due:0},
+    {id:'s4', name:'Mitford Wholesale Depot', phone:'01711-000444', due:6300},
+    {id:'s5', name:'ACI Consumer Dist.', phone:'01711-000555', due:2100}
   ],
   purchases: [
     {po:'GRN-2026-088', sup:'Square Pharmaceuticals', med:'Seclo 20mg', qty:'10 + 1 bonus box', wac:'৳5.45/pc', total:6000, date:'Today'}
@@ -519,10 +614,130 @@ const state = {
 
 const L = () => state.lang;
 function nFmt(v) { const s = String(v); return (state.lang==='bn' && state.numerals==='bn') ? s.replace(/\d/g, d => bnDigits[d]) : s; }
-function mFmt(n) { const fx = Number(n).toFixed(n % 1 === 0 ? 0 : 2).split('.'); fx[0] = fx[0].replace(/\B(?=(\d{3})+(?!\d))/g,','); return '৳' + nFmt(fx.join('.')); }
-function toast(msg) { const el = document.getElementById('toast'); document.getElementById('toast-txt').textContent = msg; el.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(()=>el.classList.remove('show'), 2500); }
+function mFmt(n) { const r = Math.round(Number(n||0) * 100) / 100; const fx = r.toFixed(r % 1 === 0 ? 0 : 2).split('.'); fx[0] = fx[0].replace(/\B(?=(\d{3})+(?!\d))/g,','); return '৳' + nFmt(fx.join('.')); }
+function pRound(v) { return Math.round(Number(v||0) * 100) / 100; }
+function toast(msg) { const el = document.getElementById('toast'); document.getElementById('toast-txt').textContent = msg; el.classList.add('show'); clearTimeout(window._tt); window._tt = setTimeout(()=>el.classList.remove('show'), 2600); }
+function announceSR(msg) { const a = document.getElementById('sr-announcer'); if (!a) return; a.textContent = ''; clearTimeout(window._srT); window._srT = setTimeout(() => { a.textContent = msg; }, 120); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 function pendingOutbox() { return state.outbox.filter(x => x.status !== 'synced').length; }
+
+/* ===== UNIT METADATA, O(1) CATALOG INDEX & 30k+ BD MASTER SAMPLE ===== */
+const UNIT_LABELS = {
+  piece:   { bn:'পিস', en:'pc' },
+  strip:   { bn:'পাতা', en:'strip' },
+  box:     { bn:'বক্স', en:'box' },
+  bottle:  { bn:'বোতল', en:'bottle' },
+  tube:    { bn:'টিউব', en:'tube' },
+  vial:    { bn:'ভায়াল', en:'vial' },
+  inhaler: { bn:'ইনহেলার', en:'inhaler' },
+  sachet:  { bn:'স্যাশে', en:'sachet' },
+  drop:    { bn:'ড্রপ', en:'drop' },
+  pack:    { bn:'প্যাক', en:'pack' },
+  jar:     { bn:'জার', en:'jar' }
+};
+const MED_FORMS = [
+  { id:'Tablet',    bn:'ট্যাবলেট (পাতা/বক্স)', en:'Tablet (Strip/Box)', mode:'three_tier', baseUnit:'piece', ups:10, spb:10 },
+  { id:'Capsule',   bn:'ক্যাপসুল (পাতা/বক্স)', en:'Capsule (Strip/Box)', mode:'three_tier', baseUnit:'piece', ups:10, spb:10 },
+  { id:'Syrup',     bn:'সিরাপ / সাসপেনশন (বোতল)', en:'Syrup / Suspension (Bottle)', mode:'single_tier', baseUnit:'bottle', ups:1, spb:12 },
+  { id:'Cream',     bn:'ক্রিম / অয়েন্টমেন্ট (টিউব)', en:'Cream / Ointment (Tube)', mode:'single_tier', baseUnit:'tube', ups:1, spb:10 },
+  { id:'Injection', bn:'ইনজেকশন (ভায়াল)', en:'Injection (Vial)', mode:'single_tier', baseUnit:'vial', ups:1, spb:10 },
+  { id:'Drops',     bn:'ড্রপ (বোতল/ড্রপ)', en:'Drops (Bottle)', mode:'single_tier', baseUnit:'drop', ups:1, spb:12 },
+  { id:'Inhaler',   bn:'ইনহেলার', en:'Inhaler (MDI)', mode:'single_tier', baseUnit:'inhaler', ups:1, spb:1 },
+  { id:'Sachet',    bn:'স্যাশে / পাউডার', en:'Sachet / Powder', mode:'single_tier', baseUnit:'sachet', ups:1, spb:20 }
+];
+const NON_MED_UNITS = ['piece','bottle','tube','pack','jar'];
+const TYPE_CATS = {
+  medicine: [
+    { id:'fever', bn:'জ্বর ও ব্যথা', en:'Fever & Pain' },
+    { id:'gastric', bn:'গ্যাস্ট্রিক ও হজম', en:'Gastric & GI' },
+    { id:'allergy', bn:'অ্যালার্জি ও শ্বাসকষ্ট', en:'Allergy & Resp.' },
+    { id:'antibiotic', bn:'অ্যান্টিবায়োটিক', en:'Antibiotic' },
+    { id:'vitamin', bn:'ভিটামিন ও সাপ্লিমেন্ট', en:'Vitamin & Supp.' },
+    { id:'other', bn:'অন্যান্য ওষুধ', en:'Other Medicine' }
+  ],
+  cosmetics: [
+    { id:'cosmetics', bn:'কসমেটিক্স ও স্কিনকেয়ার', en:'Cosmetics & Skincare' },
+    { id:'baby', bn:'বেবি কেয়ার ও ডায়াপার', en:'Baby Care & Diapers' },
+    { id:'personal', bn:'পার্সোনাল কেয়ার ও হাইজিন', en:'Personal Care & Hygiene' },
+    { id:'drinks', bn:'হেলথ ড্রিংকস ও OTC', en:'Health Drinks & OTC' }
+  ],
+  surgical: [
+    { id:'surgical', bn:'সার্জিক্যাল ও ব্যান্ডেজ', en:'Surgical & Bandage' },
+    { id:'syringe', bn:'সিরিঞ্জ ও ক্যানুলা', en:'Syringe & Cannula' },
+    { id:'device', bn:'মেডিকেল ডিভাইস ও স্ট্রিপ', en:'Medical Device & Strips' }
+  ]
+};
+const GLOBAL_BD_CATALOG = [
+  { productType:'medicine', packMode:'three_tier', baseUnit:'piece', form:'Tablet', name:'Monas 10mg', strength:'10mg', gen:'Montelukast Sodium 10mg', co:'ACME', cat:'allergy', rxType:'rx', ups:10, spb:3, strip:175, box:525, piece:17.5, barcode:'', hasExpiry:true },
+  { productType:'medicine', packMode:'three_tier', baseUnit:'piece', form:'Tablet', name:'Fexo 120mg', strength:'120mg', gen:'Fexofenadine HCl 120mg', co:'Square', cat:'allergy', rxType:'otc', ups:10, spb:5, strip:90, box:450, piece:9, barcode:'89411071', hasExpiry:true },
+  { productType:'medicine', packMode:'single_tier', baseUnit:'bottle', form:'Syrup', name:'Napa Syrup', strength:'100 ml', gen:'Paracetamol 120mg/5ml', co:'Beximco', cat:'fever', rxType:'otc', ups:1, spb:12, strip:50, box:600, piece:50, barcode:'89411056', hasExpiry:true },
+  { productType:'medicine', packMode:'single_tier', baseUnit:'inhaler', form:'Inhaler', name:'Azmasol Inhaler', strength:'100mcg (200 doses)', gen:'Salbutamol 100mcg', co:'Beximco', cat:'allergy', rxType:'rx', ups:1, spb:1, strip:250, box:250, piece:250, barcode:'89411080', hasExpiry:true },
+  { productType:'medicine', packMode:'single_tier', baseUnit:'vial', form:'Injection', name:'Ceftron IV', strength:'1 gm/vial', gen:'Ceftriaxone Sodium 1gm', co:'Square', cat:'antibiotic', rxType:'rx', ups:1, spb:10, strip:305, box:3050, piece:305, barcode:'89411085', hasExpiry:true },
+  { productType:'cosmetics', packMode:'single_tier', baseUnit:'pack', form:'Pack', name:'Pampers Active Baby', strength:'Medium (24 pcs)', gen:'', co:'P&G', cat:'baby', rxType:null, ups:1, spb:6, strip:820, box:4920, piece:820, barcode:'4902430881234', hasExpiry:true },
+  { productType:'cosmetics', packMode:'single_tier', baseUnit:'bottle', form:'Bottle', name:'Dettol Antiseptic Liquid', strength:'125 ml', gen:'', co:'Reckitt BD', cat:'cosmetics', rxType:null, ups:1, spb:12, strip:95, box:1140, piece:95, barcode:'8941100991122', hasExpiry:true },
+  { productType:'surgical', packMode:'single_tier', baseUnit:'piece', form:'Piece', name:'JMI Disposable Syringe', strength:'5 ml', gen:'', co:'JMI Syringes', cat:'syringe', rxType:null, ups:1, spb:100, strip:10, box:1000, piece:10, barcode:'89422090', hasExpiry:true }
+];
+
+function uLbl(u) { const m = UNIT_LABELS[u] || UNIT_LABELS.piece; return L()==='bn' ? m.bn : m.en; }
+function uLblCap(u) { const s = uLbl(u); return L()==='en' ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+function displayUnitFor(m, u) { return u === 'piece' ? uLbl(m.baseUnit || 'piece') : uLbl(u); }
+function primarySellUnit(m) { return m.packMode === 'three_tier' ? 'strip' : 'piece'; }
+function sellUnitsFor(m) {
+  if (m.packMode === 'three_tier') {
+    const out = [];
+    if (m.allowLoose !== false) out.push('piece');
+    out.push('strip');
+    if ((m.spb || 1) > 1) out.push('box');
+    return out;
+  }
+  return (m.spb || 1) > 1 ? ['piece', 'box'] : ['piece'];
+}
+function baseMultiplier(m, u) {
+  if (m.packMode === 'three_tier') return u === 'box' ? (m.ups||10)*(m.spb||10) : u === 'strip' ? (m.ups||10) : 1;
+  return u === 'box' ? (m.spb||1) : 1;
+}
+function unitPrice(m, u) {
+  if (m.packMode === 'three_tier') return u === 'box' ? m.box : u === 'strip' ? m.strip : m.piece;
+  return u === 'box' ? m.box : m.piece;
+}
+function formatStockHuman(m) {
+  const s = Math.max(0, Math.round(m.stock || 0));
+  const bLbl = uLbl(m.baseUnit || 'piece');
+  if (s === 0) return L()==='bn' ? `০ ${bLbl}` : `0 ${bLbl}`;
+  if (m.packMode === 'three_tier') {
+    const perBox = (m.ups||10) * (m.spb||10), ups = m.ups||10;
+    const boxes = Math.floor(s / perBox), rem1 = s % perBox;
+    const strips = Math.floor(rem1 / ups), pcs = rem1 % ups;
+    const parts = [];
+    if (boxes) parts.push(`${nFmt(boxes)} ${uLbl('box')}`);
+    if (strips) parts.push(`${nFmt(strips)} ${uLbl('strip')}`);
+    if (pcs || !parts.length) parts.push(`${nFmt(pcs)} ${bLbl}`);
+    return parts.join(' · ');
+  }
+  if ((m.spb||1) > 1 && s >= m.spb) {
+    const boxes = Math.floor(s / m.spb), rem = s % m.spb;
+    return rem ? `${nFmt(boxes)} ${uLbl('box')} · ${nFmt(rem)} ${bLbl}` : `${nFmt(boxes)} ${uLbl('box')}`;
+  }
+  return `${nFmt(s)} ${bLbl}`;
+}
+
+/* O(1) Barcode Map + Normalized Token Index (mirrors Dexie / SQLite local lookup) */
+let PROD_INDEX = { byBarcode: new Map(), rows: [] };
+function normStr(s) { return String(s||'').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g, ' ').trim(); }
+function rebuildProductIndex() {
+  const byBarcode = new Map();
+  const rows = state.meds.map(m => {
+    if (m.barcode) byBarcode.set(m.barcode.trim().toLowerCase(), m);
+    const nName = normStr(m.name), nStr = normStr(m.strength), nForm = normStr(m.form);
+    return {
+      m, nName, nStr, nForm,
+      exactKey: `${nName}|${nStr}|${nForm}`,
+      haystack: [nName, normStr(m.gen), normStr(m.co), nStr, ...(m.alias||[]).map(normStr)].join(' ')
+    };
+  });
+  PROD_INDEX = { byBarcode, rows };
+}
+rebuildProductIndex();
 
 const NAV = [
   {grp_bn:'বিক্রি ও কাউন্টার', grp_en:'Counter & Sales', items:[
@@ -625,64 +840,91 @@ function renderCurrent() {
 
 /* ===== 1. POS ===== */
 function medCard(m) {
-  const exp = m.expDays < 0, near = m.expDays >= 0 && m.expDays <= 60, oos = m.stock === 0;
+  const exp = m.hasExpiry !== false && m.expDays < 0;
+  const near = m.hasExpiry !== false && m.expDays >= 0 && m.expDays <= 60;
+  const oos = m.stock === 0;
   const chip = exp ? `<span class="chip danger"><svg class="ico ico-sm"><use href="#i-ban"/></svg>${L()==='bn'?'মেয়াদোত্তীর্ণ — বন্ধ':'Expired — Blocked'}</span>`
     : near ? `<span class="chip warn"><svg class="ico ico-sm"><use href="#i-alert"/></svg>${L()==='bn'?`${nFmt(m.expDays)} দিন`:`${m.expDays}d`}</span>`
     : oos ? `<span class="chip danger">${L()==='bn'?'স্টক শেষ':'Out of Stock'}</span>`
-    : `<span class="chip ok">${L()==='bn'?`${nFmt(m.stock)} পিস`:`${m.stock} pcs`}</span>`;
+    : `<span class="chip ok">${formatStockHuman(m)}</span>`;
   const btn = exp || oos
     ? `<button class="btn btn-secondary btn-sm" disabled style="opacity:.5;cursor:not-allowed">${exp?(L()==='bn'?'বন্ধ':'Blocked'):(L()==='bn'?'নিচে বিকল্প':'See below')}</button>`
     : `<button class="btn btn-primary btn-sm" onclick="addCart('${m.id}')">+ ${L()==='bn'?'যোগ':'Add'}</button>`;
+  const pUnit = primarySellUnit(m);
+  const subMeta = m.productType === 'medicine'
+    ? `${m.gen}${m.strength ? ' · ' + m.strength : ''} · ${m.co}`
+    : `${m.strength ? m.strength + ' · ' : ''}${m.co}`;
   return `<div class="med-card ${exp?'expired':''} ${oos?'oos':''}">
-    <div><strong style="font-size:14px">${m.name}</strong><div style="font-size:11.5px;color:var(--ink-500)">${m.gen} · ${m.co}</div></div>
+    <div><div style="display:flex;align-items:center;justify-content:space-between;gap:6px"><strong style="font-size:14px">${m.name}</strong><span class="chip muted" style="font-size:10px">${m.form}</span></div><div style="font-size:11.5px;color:var(--ink-500)">${subMeta}</div></div>
     <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">${chip}<span class="mono" style="font-size:10.5px;color:var(--ink-500)">${m.barcode||m.batch}</span></div>
-    <div class="med-foot"><strong class="num" style="color:var(--brand-950)">${mFmt(m.strip)}<small style="font-weight:500;color:var(--ink-500);font-size:11px">/${L()==='bn'?'পাতা':'strip'}</small></strong>${btn}</div>
+    <div class="med-foot"><strong class="num" style="color:var(--brand-950)">${mFmt(unitPrice(m, pUnit))}<small style="font-weight:500;color:var(--ink-500);font-size:11px">/${displayUnitFor(m, pUnit)}</small></strong>${btn}</div>
   </div>`;
 }
 function renderPOS() {
   document.getElementById('h-pos').textContent = L()==='bn'?'কাউন্টার বিক্রি (POS)':'POS Counter';
   document.getElementById('p-pos').textContent = L()==='bn'?'বানান ভুল হলেও সেকেন্ডে খুঁজুন — বারকোডযুক্ত প্যাকে স্ক্যানার দিয়ে Enter চাপুন':'Search fast even with typos — press Enter with a USB scanner for barcoded packs';
-  document.getElementById('pos-search').placeholder = L()==='bn'?'ওষুধ, জেনেরিক বা বারকোড (npa, seclo, 89411001)...':'Search brand, generic, or barcode (npa, seclo, 89411001)...';
+  document.getElementById('pos-search').placeholder = L()==='bn'?'ওষুধ, কসমেটিক্স, জেনেরিক বা বারকোড (npa, savlon, 89411001)...':'Search medicine, cosmetics, generic, or barcode (npa, savlon, 89411001)...';
   document.getElementById('btn-clear').textContent = L()==='bn'?'খালি করুন':'Clear';
   document.getElementById('lbl-sub').textContent = L()==='bn'?'সাবটোটাল':'Subtotal';
   document.getElementById('lbl-disc').textContent = L()==='bn'?'ছাড় (৳)':'Discount (৳)';
   document.getElementById('lbl-net').textContent = L()==='bn'?'মোট প্রদেয়':'Net Payable';
   document.getElementById('btn-pay').textContent = L()==='bn'?'বিল সম্পন্ন করুন · F9':'Complete Sale · F9';
-  const cats = [{id:'all',bn:'সব',en:'All'},{id:'fever',bn:'জ্বর/ব্যথা',en:'Fever/Pain'},{id:'gastric',bn:'গ্যাস্ট্রিক',en:'Gastric'},{id:'alert',bn:'অ্যালার্ট',en:'Alerts'}];
+  const cats = [
+    {id:'all',bn:'সব',en:'All'},
+    {id:'fever',bn:'জ্বর/ব্যথা',en:'Fever/Pain'},
+    {id:'gastric',bn:'গ্যাস্ট্রিক',en:'Gastric'},
+    {id:'cosmetics',bn:'কসমেটিক্স ও সাধারণ',en:'Cosmetics & General'},
+    {id:'surgical',bn:'সার্জিক্যাল',en:'Surgical'},
+    {id:'alert',bn:'অ্যালার্ট',en:'Alerts'}
+  ];
   document.getElementById('pos-cats').innerHTML = cats.map(c => `<button class="cat-chip ${state.posCat===c.id?'active':''}" onclick="state.posCat='${c.id}';renderPOS()">${L()==='bn'?c.bn:c.en}</button>`).join('');
   const q = state.posQuery.trim().toLowerCase();
-  const list = state.meds.filter(m => (state.posCat==='all'||m.cat===state.posCat) && (!q || m.name.toLowerCase().includes(q) || m.gen.toLowerCase().includes(q) || (m.barcode && m.barcode.includes(q)) || m.alias.some(a=>a.includes(q))));
-  document.getElementById('med-grid').innerHTML = list.map(medCard).join('') || `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--ink-400)">${L()==='bn'?'কোনো ওষুধ পাওয়া যায়নি':'No match found'}</div>`;
+  const list = state.meds.filter(m => {
+    const catOk = state.posCat==='all' || m.cat===state.posCat || (state.posCat==='cosmetics' && m.productType==='cosmetics') || (state.posCat==='surgical' && m.productType==='surgical');
+    return catOk && (!q || m.name.toLowerCase().includes(q) || (m.gen && m.gen.toLowerCase().includes(q)) || (m.co && m.co.toLowerCase().includes(q)) || (m.barcode && m.barcode.includes(q)) || (m.alias||[]).some(a=>a.includes(q)));
+  });
+  document.getElementById('med-grid').innerHTML = list.map(medCard).join('') || `<div style="grid-column:1/-1;text-align:center;padding:30px;color:var(--ink-400)">${L()==='bn'?'কোনো পণ্য পাওয়া যায়নি':'No match found'}</div>`;
   const altSec = document.getElementById('alt-section');
   if (q && list.length) {
-    const gens = [...new Set(list.map(m => m.gen))];
+    const gens = [...new Set(list.map(m => m.gen).filter(Boolean))];
     const ids = new Set(list.map(m => m.id));
-    const alts = state.meds.filter(m => gens.includes(m.gen) && !ids.has(m.id)).sort((a,b)=>(b.stock>0?1:0)-(a.stock>0?1:0));
+    const alts = gens.length ? state.meds.filter(m => m.gen && gens.includes(m.gen) && !ids.has(m.id)).sort((a,b)=>(b.stock>0?1:0)-(a.stock>0?1:0)) : [];
     altSec.innerHTML = alts.length ? `<div class="alt-box"><div class="alt-head"><strong style="font-size:14px;display:inline-flex;gap:6px;align-items:center"><svg class="ico ico-sm" style="color:var(--brand-700)"><use href="#i-swap"/></svg>${L()==='bn'?'একই জেনেরিকের বিকল্প ব্র্যান্ড':'Alternative Brands (Same Generic)'}</strong><span class="chip info">${gens.join(' · ')}</span></div><div class="med-grid">${alts.map(medCard).join('')}</div></div>` : '';
   } else altSec.innerHTML = '';
   const csel = document.getElementById('cart-customer'); const prev = csel.value || 'c1';
   csel.innerHTML = state.customers.map(c => `<option value="${c.id}" ${c.id===prev?'selected':''}>${L()==='bn'?c.name:c.name_en}${c.due>0?` (${L()==='bn'?'বাকি':'Due'} ${mFmt(c.due)})`:''}</option>`).join('');
   renderCart();
 }
-function addCart(id) { const cart = state.holds[state.activeHold]; const ex = cart.find(i=>i.id===id); if (ex) ex.qty++; else cart.push({id,unit:'strip',qty:1}); renderCart(); }
+function addCart(id) {
+  const m = state.meds.find(x=>x.id===id); if (!m) return;
+  const cart = state.holds[state.activeHold];
+  const ex = cart.find(i=>i.id===id);
+  if (ex) ex.qty++;
+  else cart.push({id, unit: primarySellUnit(m), qty: 1});
+  renderCart();
+}
 function clearCart() { state.holds[state.activeHold] = []; renderCart(); }
 function cartNet() {
-  const sub = state.holds[state.activeHold].reduce((s,it)=>{ const m = state.meds.find(x=>x.id===it.id); return s + (m?m[it.unit]*it.qty:0); },0);
+  const subPaisa = state.holds[state.activeHold].reduce((s,it)=>{ const m = state.meds.find(x=>x.id===it.id); return s + (m ? Math.round(unitPrice(m, it.unit)*100) * it.qty : 0); },0);
+  const sub = subPaisa / 100;
   const disc = Math.max(0, Number(document.getElementById('cart-disc')?.value||0));
-  return {sub, disc, net: Math.max(0, sub - disc)};
+  return {sub, disc, net: pRound(Math.max(0, sub - disc))};
 }
 function renderCart() {
   document.getElementById('hold-tabs').innerHTML = state.holds.map((h,i)=>`<button class="chip ${state.activeHold===i?'info':'muted'}" onclick="state.activeHold=${i};renderCart()">${L()==='bn'?`বিল #${nFmt(i+1)}`:`Bill #${i+1}`} (${nFmt(h.length)})</button>`).join('');
   const cart = state.holds[state.activeHold];
   document.getElementById('cart-list').innerHTML = cart.length ? cart.map((it,idx)=>{
     const m = state.meds.find(x=>x.id===it.id); if(!m) return '';
-    return `<div class="cart-row"><div class="t-row" style="margin-bottom:6px"><strong style="font-size:13px">${m.name}</strong><button onclick="state.holds[state.activeHold].splice(${idx},1);renderCart()" style="color:var(--danger-fg)"><svg class="ico ico-sm"><use href="#i-x"/></svg></button></div>
+    const units = sellUnitsFor(m);
+    if (!units.includes(it.unit)) it.unit = units[0];
+    const lineTot = pRound(unitPrice(m, it.unit) * it.qty);
+    return `<div class="cart-row"><div class="t-row" style="margin-bottom:6px"><strong style="font-size:13px">${m.name}${m.strength && m.packMode==='single_tier' ? ' · ' + m.strength : ''}</strong><button onclick="state.holds[state.activeHold].splice(${idx},1);renderCart()" style="color:var(--danger-fg)"><svg class="ico ico-sm"><use href="#i-x"/></svg></button></div>
       <div class="t-row" style="align-items:center;flex-wrap:wrap">
-        <div class="unit-seg">${['piece','strip','box'].map(u=>`<button class="unit-btn ${it.unit===u?'active':''}" onclick="state.holds[state.activeHold][${idx}].unit='${u}';renderCart()">${L()==='bn'?(u==='piece'?'পিস':u==='strip'?'পাতা':'বক্স'):u}</button>`).join('')}</div>
+        <div class="unit-seg">${units.map(u=>`<button class="unit-btn ${it.unit===u?'active':''}" onclick="state.holds[state.activeHold][${idx}].unit='${u}';renderCart()">${displayUnitFor(m, u)}</button>`).join('')}</div>
         <div class="qty-ctrl"><button onclick="if(state.holds[state.activeHold][${idx}].qty>1){state.holds[state.activeHold][${idx}].qty--}else{state.holds[state.activeHold].splice(${idx},1)};renderCart()">−</button><strong class="num">${nFmt(it.qty)}</strong><button onclick="state.holds[state.activeHold][${idx}].qty++;renderCart()">+</button></div>
-        <strong class="num">${mFmt(m[it.unit]*it.qty)}</strong>
+        <strong class="num">${mFmt(lineTot)}</strong>
       </div></div>`;
-  }).join('') : `<div style="text-align:center;padding:34px;color:var(--ink-400);font-size:13px">${L()==='bn'?'কার্ট খালি — ওষুধ যোগ করুন':'Cart is empty'}</div>`;
+  }).join('') : `<div style="text-align:center;padding:34px;color:var(--ink-400);font-size:13px">${L()==='bn'?'কার্ট খালি — পণ্য যোগ করুন':'Cart is empty'}</div>`;
   const {sub,net} = cartNet();
   document.getElementById('cart-sub').textContent = mFmt(sub);
   document.getElementById('cart-net').textContent = mFmt(net);
@@ -705,20 +947,25 @@ function calcPay() {
 function confirmSale() {
   const {sub,disc,net} = cartNet();
   const cash=+document.getElementById('pm-cash').value||0, bkash=+document.getElementById('pm-bkash').value||0, nagad=+document.getElementById('pm-nagad').value||0, card=+document.getElementById('pm-card').value||0;
-  const due = Math.max(0, net-(cash+bkash+nagad+card));
+  const due = pRound(Math.max(0, net-(cash+bkash+nagad+card)));
   const cust = state.customers.find(c=>c.id===document.getElementById('cart-customer').value) || state.customers[0];
-  if (due>0 && cust.id!=='c0') cust.due += due;
+  if (due>0 && cust.id!=='c0') cust.due = pRound(cust.due + due);
   const br = state.branches.find(b=>b.id===state.branch);
   const inv = `${br.code}-A2-00${state.invSeq++}`;
   const cart = state.holds[state.activeHold];
+  cart.forEach(i => {
+    const m = state.meds.find(x=>x.id===i.id); if (!m) return;
+    const baseDelta = i.qty * baseMultiplier(m, i.unit);
+    m.stock = Math.max(0, m.stock - baseDelta);
+    state.movements.unshift({ts:'Now', med:m.name, batch:m.batch||'—', type:'SALE_OUT', qty:-baseDelta, note:inv});
+  });
   state.sales.unshift({inv, time:'Now', cust:cust.name, items:cart.map(i=>state.meds.find(m=>m.id===i.id)?.name).join(', '), total:net, method: due>0?'Split + বাকি':bkash>0?'bKash':'Cash', due, status: state.offline?'queued':'synced'});
   state.outbox.unshift({inv, amt:net, status:state.offline?'queued':'synced'});
   state.audits.unshift({ts:'Now', actor:'তানভীর আহমেদ', act:'SALE_CREATED', src:'Web POS', detail:`${inv} · ${mFmt(net)}`});
-  const unitLbl = u => L()==='bn' ? (u==='piece'?'পিস':u==='strip'?'পাতা':'বক্স') : u;
-  document.getElementById('rc-body').innerHTML = `<div style="text-align:center"><strong>${L()==='bn'?'রহিম ফার্মেসি':'Rahim Pharmacy'}</strong><div class="mono" style="font-size:11px">${inv} · ${state.offline?'OFFLINE':'SYNCED'}</div></div><hr/>${cart.map(i=>{const m=state.meds.find(x=>x.id===i.id); return `<div class="t-row"><span>${m.name} × ${nFmt(i.qty)} ${unitLbl(i.unit)}</span><span class="num">${mFmt(m[i.unit]*i.qty)}</span></div>`;}).join('')}<hr/><div class="t-row"><span>${L()==='bn'?'মোট':'Total'}</span><strong class="num">${mFmt(net)}</strong></div>${due>0?`<div class="t-row" style="color:#B91C1C"><span>${L()==='bn'?'বাকি':'Baki'}</span><strong class="num">${mFmt(due)}</strong></div>`:''}`;
+  document.getElementById('rc-body').innerHTML = `<div style="text-align:center"><strong>${L()==='bn'?'রহিম ফার্মেসি':'Rahim Pharmacy'}</strong><div class="mono" style="font-size:11px">${inv} · ${state.offline?'OFFLINE':'SYNCED'}</div></div><hr/>${cart.map(i=>{const m=state.meds.find(x=>x.id===i.id); return `<div class="t-row"><span>${m.name} × ${nFmt(i.qty)} ${displayUnitFor(m, i.unit)}</span><span class="num">${mFmt(unitPrice(m, i.unit)*i.qty)}</span></div>`;}).join('')}<hr/><div class="t-row"><span>${L()==='bn'?'মোট':'Total'}</span><strong class="num">${mFmt(net)}</strong></div>${due>0?`<div class="t-row" style="color:#B91C1C"><span>${L()==='bn'?'বাকি':'Baki'}</span><strong class="num">${mFmt(due)}</strong></div>`:''}`;
   closeModal('pay-modal'); document.getElementById('receipt-modal').classList.add('open');
   state.holds[state.activeHold] = []; document.getElementById('cart-disc').value = 0;
-  updateSyncUI(); renderChrome(); renderCart();
+  updateSyncUI(); renderChrome(); renderPOS();
   toast(state.offline ? (L()==='bn'?'অফলাইনে সেভ হয়েছে':'Saved offline') : (L()==='bn'?'বিক্রি সম্পন্ন ও সিঙ্কড':'Sale saved & synced'));
 }
 
@@ -733,41 +980,944 @@ function renderSales() {
     </table></div></div>`;
 }
 
-/* ===== 3. PRODUCTS (WITH AUTO-GENERATE BARCODE FORM) ===== */
-function genInternalBarcode() {
-  const code = '200' + Math.floor(100000000 + Math.random()*899999999);
-  document.getElementById('np-barcode').value = code;
-  toast(L()==='bn'?'অভ্যন্তরীণ বারকোড তৈরি হয়েছে (Phase 2 স্টিকার রেডি)':'Internal barcode generated (Phase 2 sticker ready)');
+/* ===== 3. PRODUCTS (UNIFIED ADAPTIVE MEDICINE + COSMETICS/SURGICAL FORM, DUPLICATE CHECK & QUICK STOCK-IN) ===== */
+let _dupTimer = null;
+function pfVal(id, fallback = '') { const el = document.getElementById(id); return el ? el.value : fallback; }
+function capturePfDraft() {
+  if (!document.getElementById('prod-form')) return;
+  state.pfDraft = {
+    name: pfVal('np-name'), barcode: pfVal('np-barcode'), strength: pfVal('np-strength'),
+    gen: pfVal('np-gen'), co: pfVal('np-co'), supplier: pfVal('np-supplier'), shelf: pfVal('np-shelf'),
+    ups: pfVal('np-ups', String(state.pf.ups)), spb: pfVal('np-spb', String(state.pf.spb)),
+    pricePrimary: pfVal('np-price-primary'), priceBox: pfVal('np-price-box'), pricePiece: pfVal('np-price-piece'),
+    buyCost: pfVal('np-cost'), reorder: pfVal('np-reorder'),
+    osBox: pfVal('np-os-box'), osStrip: pfVal('np-os-strip'), osBase: pfVal('np-os-base'),
+    osBatch: pfVal('np-os-batch'), osExp: pfVal('np-os-exp'), osType: pfVal('np-os-type', 'OPENING')
+  };
 }
-function saveProduct(e) {
-  e.preventDefault();
-  const name = document.getElementById('np-name').value.trim(); if(!name) return;
-  const gen = document.getElementById('np-gen').value.trim() || 'Generic';
-  const co = document.getElementById('np-co').value.trim() || 'Local';
-  const strip = +document.getElementById('np-price').value || 10;
-  const ups = +document.getElementById('np-ups').value || 10;
-  const bc = document.getElementById('np-barcode').value.trim();
-  state.meds.unshift({id:'m'+Date.now(), name, alias:[name.toLowerCase()], gen, co, cat:'fever', form:'Tablet', strength:'', ups, spb:10, barcode:bc, bsrc:bc?(bc.startsWith('200')?'auto_generated':'manufacturer'):'none', strip, piece:+(strip/ups).toFixed(2), box:strip*10, stock:0, expDays:365, batch:'NEW-01', shelf:'A-1'});
-  toast(L()==='bn'?`${name} ক্যাটালগে যোগ হয়েছে`:`${name} added to catalog`);
+function ensureSupplierExists(supName) {
+  const s = (supName || '').trim();
+  if (!s) return '';
+  if (!state.suppliers.some(x => x.name.toLowerCase() === s.toLowerCase())) {
+    state.suppliers.push({ id: 's' + Date.now(), name: s, phone: '—', due: 0 });
+  }
+  return s;
+}
+function formatBytes(b) {
+  if (!b) return '0 KB';
+  return b >= 1048576 ? `${(b/1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b/1024))} KB`;
+}
+const ALLOWED_MIME = new Set(['image/jpeg','image/png','image/webp','application/pdf']);
+function handlePfFiles(files) {
+  const list = [...(files || [])];
+  for (const f of list) {
+    if (state.pfAttachments.length >= 3) {
+      toast(L()==='bn'?'সর্বোচ্চ ৩টি ফাইল সংযুক্ত করা যাবে':'Maximum 3 files allowed');
+      break;
+    }
+    if (!ALLOWED_MIME.has(f.type)) {
+      toast(L()==='bn'?'শুধু JPG, PNG, WebP বা PDF ফাইল সমর্থিত':'Only JPG, PNG, WebP or PDF files are supported');
+      continue;
+    }
+    if (f.size > 5 * 1024 * 1024) {
+      toast(L()==='bn'?'ফাইলের সাইজ ৫ MB-এর কম হতে হবে':'File must be smaller than 5 MB');
+      continue;
+    }
+    const isImg = f.type.startsWith('image/');
+    state.pfAttachments.push({
+      id: 'att-' + Date.now() + '-' + Math.random().toString(36).slice(2,6),
+      name: f.name, type: f.type, size: f.size, isImg,
+      url: isImg ? URL.createObjectURL(f) : '',
+      syncStatus: state.offline ? 'pending_upload' : 'ready'
+    });
+  }
+  renderPfAttachments();
+}
+function removePfAttachment(id) {
+  state.pfAttachments = state.pfAttachments.filter(a => a.id !== id);
+  renderPfAttachments();
+}
+function renderPfAttachments() {
+  const el = document.getElementById('np-attach-list');
+  if (!el) return;
+  el.innerHTML = state.pfAttachments.map(a => `
+    <span class="attach-chip">
+      ${a.isImg ? `<img class="attach-thumb" src="${a.url}" alt="${a.name.replace(/"/g,'&quot;')}" />` : `<span class="attach-thumb"><svg class="ico ico-sm"><use href="#i-file"/></svg></span>`}
+      <span><strong style="display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.name}</strong><span style="font-size:10.5px;color:var(--ink-500)">${formatBytes(a.size)}${a.syncStatus==='pending_upload'?(L()==='bn'?' · অফলাইন কিউ':' · offline queue'):''}</span></span>
+      <button type="button" class="attach-rm" onclick="removePfAttachment('${a.id}')" aria-label="Remove"><svg class="ico ico-sm"><use href="#i-x"/></svg></button>
+    </span>`).join('');
+}
+function handleSiFile(files) {
+  const f = files && files[0];
+  if (!f) return;
+  if (!ALLOWED_MIME.has(f.type)) { toast(L()==='bn'?'শুধু JPG, PNG, WebP বা PDF সমর্থিত':'Only JPG, PNG, WebP or PDF supported'); return; }
+  if (f.size > 5 * 1024 * 1024) { toast(L()==='bn'?'ফাইল ৫ MB-এর কম হতে হবে':'File must be under 5 MB'); return; }
+  state.siAttachment = { name: f.name, type: f.type, size: f.size, isImg: f.type.startsWith('image/'), url: f.type.startsWith('image/') ? URL.createObjectURL(f) : '' };
+  const el = document.getElementById('si-attach-out');
+  if (el) el.innerHTML = `<span class="attach-chip">${state.siAttachment.isImg?`<img class="attach-thumb" src="${state.siAttachment.url}" alt="" />`:`<span class="attach-thumb"><svg class="ico ico-sm"><use href="#i-file"/></svg></span>`}<span><strong>${f.name}</strong> · ${formatBytes(f.size)}</span><button type="button" class="attach-rm" onclick="state.siAttachment=null;document.getElementById('si-attach-out').innerHTML=''"><svg class="ico ico-sm"><use href="#i-x"/></svg></button></span>`;
+}
+function resetProductForm(keepType = false) {
+  const prevType = keepType ? state.pf.type : 'medicine';
+  state.editingProdId = null;
+  state.pfDraft = null;
+  state.pfAttachments = [];
+  const isMed = prevType === 'medicine';
+  state.pf = {
+    type: prevType,
+    form: isMed ? 'Tablet' : (prevType === 'cosmetics' ? 'Bottle' : 'Piece'),
+    baseUnit: isMed ? 'piece' : (prevType === 'cosmetics' ? 'bottle' : 'piece'),
+    packMode: isMed ? 'three_tier' : 'single_tier',
+    cat: isMed ? 'fever' : (prevType === 'cosmetics' ? 'cosmetics' : 'surgical'),
+    rxType: isMed ? 'otc' : null,
+    allowLoose: isMed,
+    hasExpiry: prevType !== 'surgical',
+    openStock: false,
+    ups: isMed ? 10 : 1,
+    spb: isMed ? 10 : (prevType === 'cosmetics' ? 12 : 1),
+    allowSimilar: false
+  };
+  renderProducts();
+  setTimeout(() => document.getElementById('np-name')?.focus(), 20);
+}
+function setProductType(type) {
+  capturePfDraft();
+  const isMed = type === 'medicine';
+  state.pf.type = type;
+  state.pf.form = isMed ? 'Tablet' : (type === 'cosmetics' ? 'Bottle' : 'Piece');
+  state.pf.baseUnit = isMed ? 'piece' : (type === 'cosmetics' ? 'bottle' : 'piece');
+  state.pf.packMode = isMed ? 'three_tier' : 'single_tier';
+  state.pf.cat = TYPE_CATS[type][0].id;
+  state.pf.rxType = isMed ? 'otc' : null;
+  state.pf.allowLoose = isMed;
+  state.pf.hasExpiry = type !== 'surgical';
+  state.pf.ups = isMed ? 10 : 1;
+  state.pf.spb = isMed ? 10 : (type === 'cosmetics' ? 12 : 1);
+  if (state.pfDraft) { state.pfDraft.ups = String(state.pf.ups); state.pfDraft.spb = String(state.pf.spb); }
   renderProducts();
 }
+function onDosageFormChange(formId) {
+  capturePfDraft();
+  const meta = MED_FORMS.find(f => f.id === formId) || MED_FORMS[0];
+  state.pf.form = meta.id;
+  state.pf.packMode = meta.mode;
+  state.pf.baseUnit = meta.baseUnit;
+  state.pf.allowLoose = meta.mode === 'three_tier';
+  state.pf.ups = meta.ups;
+  state.pf.spb = meta.spb;
+  if (state.pfDraft) { state.pfDraft.ups = String(meta.ups); state.pfDraft.spb = String(meta.spb); }
+  renderProducts();
+}
+function onNonMedUnitChange(u) {
+  capturePfDraft();
+  state.pf.baseUnit = u;
+  state.pf.form = u.charAt(0).toUpperCase() + u.slice(1);
+  renderProducts();
+}
+function applyPackPreset(ups, spb) {
+  state.pf.ups = ups; state.pf.spb = spb;
+  const uEl = document.getElementById('np-ups'), sEl = document.getElementById('np-spb');
+  if (uEl) uEl.value = ups;
+  if (sEl) sEl.value = spb;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', +b.dataset.ups===ups && +b.dataset.spb===spb));
+  syncPfPricing('primary');
+}
+function genInternalBarcode() {
+  const code = '200' + Math.floor(100000000 + Math.random()*899999999);
+  const el = document.getElementById('np-barcode');
+  if (el) { el.value = code; scheduleDupCheck(); }
+  toast(L()==='bn'?'অভ্যন্তরীণ বারকোড তৈরি হয়েছে (Phase 2 স্টিকার রেডি)':'Internal barcode generated (Phase 2 sticker ready)');
+}
+function syncPfPricing(source = 'primary') {
+  const is3 = state.pf.packMode === 'three_tier';
+  const ups = is3 ? Math.max(1, parseInt(pfVal('np-ups', state.pf.ups), 10) || 1) : 1;
+  const spb = Math.max(1, parseInt(pfVal('np-spb', state.pf.spb), 10) || 1);
+  state.pf.ups = ups; state.pf.spb = spb;
+
+  const pPrim = document.getElementById('np-price-primary');
+  const pBox = document.getElementById('np-price-box');
+  const pPiece = document.getElementById('np-price-piece');
+  const pCost = document.getElementById('np-cost');
+  if (!pPrim) return;
+
+  let primary = Number(pPrim.value || 0);
+  let box = pBox ? Number(pBox.value || 0) : pRound(primary * spb);
+  let piece = pPiece ? Number(pPiece.value || 0) : (is3 ? pRound(primary / ups) : primary);
+
+  if (source === 'primary') {
+    box = pRound(primary * spb);
+    piece = is3 ? pRound(primary / ups) : primary;
+    if (pBox) pBox.value = box || '';
+    if (pPiece) pPiece.value = piece || '';
+  } else if (source === 'box') {
+    primary = pRound(box / spb);
+    piece = is3 ? pRound(primary / ups) : primary;
+    pPrim.value = primary || '';
+    if (pPiece) pPiece.value = piece || '';
+  } else if (source === 'piece' && is3) {
+    primary = pRound(piece * ups);
+    box = pRound(primary * spb);
+    pPrim.value = primary || '';
+    if (pBox) pBox.value = box || '';
+  }
+
+  const cost = Number(pCost?.value || 0);
+  const margin = (primary > 0 && cost > 0) ? Math.round(((primary - cost) / primary) * 1000) / 10 : null;
+  const fEl = document.getElementById('pf-formula');
+  if (fEl) {
+    const bLbl = uLbl(state.pf.baseUnit);
+    const convTxt = is3
+      ? (L()==='bn' ? `১ ${uLbl('box')} = ${nFmt(spb)} ${uLbl('strip')} = ${nFmt(ups*spb)} ${bLbl}` : `1 box = ${spb} strips = ${ups*spb} pcs`)
+      : (spb > 1
+          ? (L()==='bn' ? `১ ${uLbl('box')}/কার্টন = ${nFmt(spb)} ${bLbl}` : `1 box/carton = ${spb} ${bLbl}s`)
+          : (L()==='bn' ? `একক প্যাক · প্রতি ${bLbl} বিক্রি হবে` : `Single pack · sold per ${bLbl}`));
+    const priceTxt = is3
+      ? `${mFmt(piece)}/${bLbl} · ${mFmt(primary)}/${uLbl('strip')} · ${mFmt(box)}/${uLbl('box')}`
+      : (spb > 1 ? `${mFmt(primary)}/${bLbl} · ${mFmt(box)}/${uLbl('box')}` : `${mFmt(primary)}/${bLbl}`);
+    const marginChip = margin !== null
+      ? `<span class="chip ${margin>=12?'ok':margin>=0?'warn':'danger'}">${L()==='bn'?'মার্জিন':'Margin'}: ${nFmt(margin)}%</span>`
+      : '';
+    fEl.innerHTML = `<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="chip info">${convTxt}</span><span class="num" style="font-weight:700;color:var(--brand-950)">${priceTxt}</span></div>${marginChip}`;
+  }
+  updateOpeningStockTotal();
+}
+function updateOpeningStockTotal() {
+  const el = document.getElementById('np-os-total');
+  if (!el) return;
+  const is3 = state.pf.packMode === 'three_tier';
+  const bx = Math.max(0, parseInt(pfVal('np-os-box', '0'), 10) || 0);
+  const st = is3 ? Math.max(0, parseInt(pfVal('np-os-strip', '0'), 10) || 0) : 0;
+  const bs = Math.max(0, parseInt(pfVal('np-os-base', '0'), 10) || 0);
+  const total = is3 ? (bx * state.pf.ups * state.pf.spb + st * state.pf.ups + bs) : (bx * state.pf.spb + bs);
+  el.textContent = L()==='bn'
+    ? `মোট যোগ হবে: +${nFmt(total)} ${uLbl(state.pf.baseUnit)}`
+    : `Total added: +${total} ${uLbl(state.pf.baseUnit)}${total===1?'':'s'}`;
+}
+
+/* Fast O(1) Barcode + Normalized Token Duplicate Checker (Debounced 120ms) */
+function findDuplicateState() {
+  const name = normStr(pfVal('np-name'));
+  const strength = normStr(pfVal('np-strength'));
+  const barcode = pfVal('np-barcode').trim().toLowerCase();
+  const form = normStr(state.pf.form);
+  const exactKey = `${name}|${strength}|${form}`;
+  let exactBarcode = null;
+  let exactMatch = null;
+  const nearShop = [];
+
+  if (barcode && PROD_INDEX.byBarcode.has(barcode)) {
+    const hit = PROD_INDEX.byBarcode.get(barcode);
+    if (hit.id !== state.editingProdId) exactBarcode = hit;
+  }
+  if (name.length >= 2) {
+    for (const r of PROD_INDEX.rows) {
+      if (r.m.id === state.editingProdId) continue;
+      if (exactBarcode && r.m.id === exactBarcode.id) continue;
+      if (r.exactKey === exactKey || (r.nName === name && (!strength || r.nStr === strength))) {
+        exactMatch = r.m;
+      } else if (r.nName.includes(name) || name.includes(r.nName) || r.haystack.includes(name)) {
+        nearShop.push(r.m);
+      }
+    }
+  }
+  const shopNames = new Set(PROD_INDEX.rows.map(r => `${r.nName}|${r.nStr}`));
+  const masterMatches = (name.length >= 2 || barcode.length >= 5)
+    ? GLOBAL_BD_CATALOG.filter(g => {
+        if (shopNames.has(`${normStr(g.name)}|${normStr(g.strength)}`)) return false;
+        if (barcode && g.barcode && g.barcode.toLowerCase() === barcode) return true;
+        return name.length >= 2 && (normStr(g.name).includes(name) || normStr(g.gen).includes(name) || normStr(g.co).includes(name));
+      }).slice(0, 4)
+    : [];
+  return { exactBarcode, exactMatch, nearShop: nearShop.slice(0, 3), masterMatches };
+}
+function scheduleDupCheck() {
+  clearTimeout(_dupTimer);
+  _dupTimer = setTimeout(renderDupZone, 120);
+}
+function renderDupZone() {
+  const zone = document.getElementById('dup-zone');
+  if (!zone) return;
+  const { exactBarcode, exactMatch, nearShop, masterMatches } = findDuplicateState();
+  const existing = [];
+  if (exactBarcode) existing.push({ m: exactBarcode, reason: L()==='bn'?'একই বারকোড মিলেছে':'Exact barcode match', hard: true });
+  if (exactMatch) existing.push({ m: exactMatch, reason: L()==='bn'?'একই নাম ও প্যাক ইতিমধ্যেই আছে':'Same product & pack already exists', hard: true });
+  nearShop.forEach(m => existing.push({ m, reason: L()==='bn'?'অনুরূপ পণ্য আপনার স্টকে আছে':'Similar item in your catalog', hard: false }));
+
+  let html = '';
+  if (existing.length) {
+    const isHard = existing.some(x => x.hard);
+    html += `<div class="dup-banner ${isHard?'exact':''}">
+      <div class="dup-head">
+        <strong style="color:${isHard?'var(--danger-fg)':'var(--warn-fg)'}"><svg class="ico ico-sm"><use href="#i-alert"/></svg>${isHard
+          ? (L()==='bn'?'এই পণ্যটি ইতিমধ্যেই আপনার ক্যাটালগে আছে! নতুন করে না বানিয়ে স্টক বাড়ান।':'This product is already in your catalog! Increment stock instead of duplicating.')
+          : (L()==='bn'?'আপনার ক্যাটালগে মিল থাকা পণ্য পাওয়া গেছে — স্টক বাড়াতে চান?':'Matching item(s) found in your catalog — want to add stock instead?')}</strong>
+        ${!isHard ? `<span style="font-size:11.5px;color:var(--ink-500)">${L()==='bn'?'ভিন্ন সাইজ/ভ্যারিয়েন্ট হলে নিচে চালিয়ে যেতে পারেন':'Distinct pack size? Continue below'}</span>` : ''}
+      </div>
+      <div class="dup-list">${existing.map(({m, reason}) => `
+        <div class="dup-item">
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+              <strong>${m.name}${m.strength ? ' · ' + m.strength : ''}</strong>
+              <span class="chip muted">${m.form}</span>
+              <span class="chip ${m.stock>0?'ok':'danger'}">${L()==='bn'?'স্টক':'Stock'}: ${formatStockHuman(m)}</span>
+            </div>
+            <div style="font-size:11.5px;color:var(--ink-500);margin-top:2px">${reason} · ${m.co} · MRP ${mFmt(unitPrice(m, primarySellUnit(m)))}/${displayUnitFor(m, primarySellUnit(m))}${m.barcode?' · <span class="mono">'+m.barcode+'</span>':''}</div>
+          </div>
+          <div class="dup-actions">
+            <button type="button" class="btn btn-primary btn-sm" onclick="openQuickStockIn('${m.id}')"><svg class="ico ico-sm"><use href="#i-plus"/></svg>${L()==='bn'?'স্টক বাড়ান':'Add Stock'}</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="editProduct('${m.id}')"><svg class="ico ico-sm"><use href="#i-edit"/></svg>${L()==='bn'?'এডিট':'Edit'}</button>
+          </div>
+        </div>`).join('')}
+      </div>
+    </div>`;
+    announceSR(isHard ? (L()==='bn'?'সতর্কতা: এই পণ্যটি ইতিমধ্যেই আপনার স্টকে আছে':'Warning: This product already exists in your catalog') : '');
+  }
+  if (masterMatches.length) {
+    html += `<div class="dup-banner master">
+      <div class="dup-head">
+        <strong style="color:var(--brand-900)"><svg class="ico ico-sm"><use href="#i-zap"/></svg>${L()==='bn'?'৩০,০০০+ প্রি-লোডেড BD ক্যাটালগ থেকে অটো-ফিল':'Auto-fill from 30,000+ preloaded BD catalog'}</strong>
+        <span style="font-size:11.5px;color:var(--ink-500)">${L()==='bn'?'এক ক্লিকে জেনেরিক, প্যাক ও MRP পূরণ করুন':'Fill generic, pack & MRP in 1 click'}</span>
+      </div>
+      <div class="dup-list">${masterMatches.map((g, idx) => `
+        <div class="dup-item">
+          <div>
+            <strong>${g.name} · ${g.strength}</strong> <span class="chip info">${g.form}</span>
+            <div style="font-size:11.5px;color:var(--ink-500)">${g.gen ? g.gen + ' · ' : ''}${g.co} · ${mFmt(unitPrice(g, primarySellUnit(g)))}/${displayUnitFor(g, primarySellUnit(g))}</div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="fillFromMaster(${GLOBAL_BD_CATALOG.indexOf(g)})"><svg class="ico ico-sm"><use href="#i-zap"/></svg>${L()==='bn'?'অটো-ফিল':'Auto-Fill'}</button>
+        </div>`).join('')}
+      </div>
+    </div>`;
+  }
+  zone.innerHTML = html;
+}
+function fillFromMaster(idx) {
+  const g = GLOBAL_BD_CATALOG[idx]; if (!g) return;
+  state.editingProdId = null;
+  state.pf = {
+    type: g.productType, form: g.form, baseUnit: g.baseUnit, packMode: g.packMode,
+    cat: g.cat, rxType: g.rxType, allowLoose: g.packMode === 'three_tier',
+    hasExpiry: g.hasExpiry !== false, openStock: true, ups: g.ups, spb: g.spb, allowSimilar: false
+  };
+  state.pfDraft = {
+    name: g.name, barcode: g.barcode || '', strength: g.strength || '',
+    gen: g.gen || '', co: g.co || '', shelf: '',
+    ups: String(g.ups), spb: String(g.spb),
+    pricePrimary: String(unitPrice(g, primarySellUnit(g))),
+    priceBox: String(g.box), pricePiece: String(g.piece),
+    buyCost: '', reorder: g.packMode==='three_tier' ? '30' : '5',
+    osBox: '0', osStrip: '0', osBase: '0', osBatch: '', osExp: '2028-06', osType: 'OPENING'
+  };
+  renderProducts();
+  toast(L()==='bn'?`${g.name} অটো-ফিল হয়েছে — চাইলে প্রাথমিক স্টক যোগ করুন`:`${g.name} auto-filled — optionally enter opening stock`);
+}
+function editProduct(id) {
+  const m = state.meds.find(x => x.id === id); if (!m) return;
+  state.editingProdId = m.id;
+  state.prodFormOpen = true;
+  state.pf = {
+    type: m.productType || 'medicine', form: m.form || 'Tablet', baseUnit: m.baseUnit || 'piece',
+    packMode: m.packMode || 'three_tier', cat: m.cat || 'fever', rxType: m.rxType || null,
+    allowLoose: m.allowLoose !== false, hasExpiry: m.hasExpiry !== false, openStock: false,
+    ups: m.ups || 10, spb: m.spb || 10, allowSimilar: false
+  };
+  state.pfDraft = {
+    name: m.name, barcode: m.barcode || '', strength: m.strength || '',
+    gen: m.gen || '', co: m.co || '', supplier: m.supplier || '', shelf: m.shelf || '',
+    ups: String(m.ups||10), spb: String(m.spb||10),
+    pricePrimary: String(unitPrice(m, primarySellUnit(m))),
+    priceBox: String(m.box), pricePiece: String(m.piece),
+    buyCost: m.buyCost ? String(m.packMode==='three_tier' ? pRound(m.buyCost * m.ups) : m.buyCost) : '',
+    reorder: String(m.reorder || 10),
+    osBox: '0', osStrip: '0', osBase: '0', osBatch: '', osExp: '', osType: 'OPENING'
+  };
+  state.pfAttachments = (m.attachments || []).slice();
+  renderProducts();
+  document.getElementById('prod-form-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function saveProduct(e, addAnother = false) {
+  e.preventDefault();
+  const form = document.getElementById('prod-form');
+  if (form && !form.checkValidity()) {
+    form.querySelectorAll('input, select').forEach(el => {
+      if (!el.validity.valid) el.classList.add('user-invalid-fallback');
+      syncFieldAria(el);
+    });
+    const firstBad = form.querySelector(':invalid');
+    if (firstBad) {
+      firstBad.focus();
+      announceSR(L()==='bn' ? 'প্রয়োজনীয় ঘরগুলো সঠিকভাবে পূরণ করুন' : 'Please fill in the required fields');
+    }
+    return;
+  }
+  const { exactBarcode, exactMatch } = findDuplicateState();
+  if (exactBarcode || exactMatch) {
+    renderDupZone();
+    const hit = exactBarcode || exactMatch;
+    toast(L()==='bn'?`"${hit.name}" ইতিমধ্যেই আছে — ডুপ্লিকেট না বানিয়ে "+ স্টক বাড়ান" ব্যবহার করুন`:`"${hit.name}" already exists — use "+ Add Stock" instead of duplicating`);
+    document.querySelector('#dup-zone .btn-primary')?.focus();
+    return;
+  }
+  const is3 = state.pf.packMode === 'three_tier';
+  const name = pfVal('np-name').trim();
+  const strength = pfVal('np-strength').trim();
+  const gen = state.pf.type === 'medicine' ? pfVal('np-gen').trim() : '';
+  const co = pfVal('np-co').trim() || (L()==='bn'?'স্থানীয়':'Local');
+  const supplier = ensureSupplierExists(pfVal('np-supplier'));
+  const attachments = state.pfAttachments.slice();
+  const shelf = pfVal('np-shelf').trim() || 'A-1';
+  const bc = pfVal('np-barcode').trim();
+  const ups = is3 ? Math.max(1, parseInt(pfVal('np-ups', '10'), 10) || 10) : 1;
+  const spb = Math.max(1, parseInt(pfVal('np-spb', '1'), 10) || 1);
+  const pPrimary = pRound(Number(pfVal('np-price-primary')) || 0);
+  const pBox = pRound(Number(pfVal('np-price-box')) || pPrimary * spb);
+  const pPiece = is3 ? pRound(Number(pfVal('np-price-piece')) || pPrimary / ups) : pPrimary;
+  const rawCost = Number(pfVal('np-cost') || 0);
+  const buyCost = rawCost > 0 ? (is3 ? pRound(rawCost / ups) : pRound(rawCost)) : 0;
+  const reorder = Math.max(0, parseInt(pfVal('np-reorder', '10'), 10) || 0);
+  const cat = pfVal('np-cat', state.pf.cat);
+  const rxType = state.pf.type === 'medicine' ? pfVal('np-rx', 'otc') : null;
+  const allowLoose = is3 ? !!document.getElementById('np-loose')?.checked : false;
+  const hasExpiry = !!document.getElementById('np-exp-track')?.checked;
+
+  if (state.editingProdId) {
+    const m = state.meds.find(x => x.id === state.editingProdId);
+    if (m) {
+      Object.assign(m, {
+        productType: state.pf.type, packMode: state.pf.packMode, baseUnit: state.pf.baseUnit,
+        allowLoose, hasExpiry, rxType, name, strength, gen, co, supplier, attachments, cat, form: state.pf.form,
+        ups, spb, barcode: bc, bsrc: bc ? (bc.startsWith('200') ? 'auto_generated' : 'manufacturer') : 'none',
+        strip: pPrimary, piece: pPiece, box: pBox, buyCost, reorder, shelf,
+        alias: [...new Set([...(m.alias||[]), name.toLowerCase()])]
+      });
+      state.audits.unshift({ts:'Now', actor:'রহিম উদ্দিন', act:'PRODUCT_UPDATED', src:'Web POS', detail:`${name}${strength?' '+strength:''} · ${mFmt(pPrimary)}`});
+      rebuildProductIndex();
+      toast(L()==='bn'?`${name} আপডেট হয়েছে`:`${name} updated`);
+    }
+    resetProductForm(true);
+    return;
+  }
+
+  let openQty = 0, batchNo = '—', expDays = hasExpiry ? 365 : 9999;
+  if (state.pf.openStock) {
+    const bx = Math.max(0, parseInt(pfVal('np-os-box', '0'), 10) || 0);
+    const st = is3 ? Math.max(0, parseInt(pfVal('np-os-strip', '0'), 10) || 0) : 0;
+    const bs = Math.max(0, parseInt(pfVal('np-os-base', '0'), 10) || 0);
+    openQty = is3 ? (bx * ups * spb + st * ups + bs) : (bx * spb + bs);
+    batchNo = pfVal('np-os-batch').trim() || ('B-' + String(Date.now()).slice(-4));
+    const expStr = pfVal('np-os-exp');
+    if (hasExpiry && expStr) {
+      const [yy, mm] = expStr.split('-').map(Number);
+      if (yy && mm) {
+        const diff = Math.round((new Date(yy, mm, 0) - new Date()) / 86400000);
+        expDays = diff;
+      }
+    }
+  }
+  const newItem = {
+    id: 'm' + Date.now(), productType: state.pf.type, packMode: state.pf.packMode, baseUnit: state.pf.baseUnit,
+    allowLoose, hasExpiry, rxType, name, alias: [name.toLowerCase()], gen, co, supplier, attachments, cat, form: state.pf.form,
+    strength, ups, spb, barcode: bc, bsrc: bc ? (bc.startsWith('200') ? 'auto_generated' : 'manufacturer') : 'none',
+    strip: pPrimary, piece: pPiece, box: pBox, buyCost, reorder, stock: openQty, expDays, batch: batchNo, shelf
+  };
+  state.meds.unshift(newItem);
+  if (openQty > 0) {
+    const mvType = pfVal('np-os-type', 'OPENING');
+    state.movements.unshift({ts:'Now', med:name, batch:batchNo, type:mvType, qty:+openQty, note: (supplier ? supplier + ' · ' : '') + (L()==='bn'?'নতুন পণ্যের সাথে যোগ':'Added with new product')});
+  }
+  state.audits.unshift({ts:'Now', actor:'রহিম উদ্দিন', act:'PRODUCT_CREATED', src:'Web POS', detail:`${name}${openQty>0?` (+${openQty} ${uLbl(state.pf.baseUnit)})`:''}`});
+  rebuildProductIndex();
+  toast(L()==='bn'
+    ? `${name} যোগ হয়েছে${openQty>0?` · স্টক +${nFmt(openQty)} ${uLbl(state.pf.baseUnit)}`:''}`
+    : `${name} added${openQty>0?` · stock +${openQty} ${uLbl(state.pf.baseUnit)}`:''}`);
+  resetProductForm(addAnother);
+}
+
+/* Quick Stock Increment Modal (triggered from Duplicate Warning OR Catalog Row) */
+function openQuickStockIn(id) {
+  const m = state.meds.find(x => x.id === id); if (!m) return;
+  state.stockInId = id;
+  state.siAttachment = null;
+  const is3 = m.packMode === 'three_tier';
+  const bLbl = uLbl(m.baseUnit || 'piece');
+  document.getElementById('si-title').textContent = L()==='bn' ? 'দ্রুত স্টক বাড়ান (Stock-In)' : 'Quick Stock Increment';
+  document.getElementById('si-body').innerHTML = `
+    <div class="notice-box" style="margin-bottom:14px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap">
+        <div>
+          <strong style="font-size:15px;color:var(--ink-900)">${m.name}${m.strength?' · '+m.strength:''}</strong>
+          <div style="font-size:12px;color:var(--ink-500);margin-top:2px">${m.gen ? m.gen + ' · ' : ''}${m.co}${m.supplier ? ' · ' + m.supplier : ''} · ${m.form}</div>
+        </div>
+        <span class="chip ${m.stock>0?'ok':'danger'}">${L()==='bn'?'বর্তমান স্টক':'Current'}: ${formatStockHuman(m)}</span>
+      </div>
+    </div>
+    <form id="si-form" onsubmit="confirmQuickStockIn(event)">
+      <div class="form-grid ${is3?'cols-3':''}" style="margin-bottom:10px">
+        ${(is3 || m.spb > 1) ? `<div class="f-group"><label for="si-box">${L()==='bn'?`বক্স / কার্টন (×${nFmt(is3?m.ups*m.spb:m.spb)} ${bLbl})`:`Boxes (×${is3?m.ups*m.spb:m.spb} ${bLbl})`}</label><input id="si-box" name="box" type="number" min="0" value="1" class="field-in num" oninput="calcQuickStockPreview()" /></div>` : ''}
+        ${is3 ? `<div class="f-group"><label for="si-strip">${L()==='bn'?`পাতা (×${nFmt(m.ups)} ${bLbl})`:`Strips (×${m.ups} ${bLbl})`}</label><input id="si-strip" name="strip" type="number" min="0" value="0" class="field-in num" oninput="calcQuickStockPreview()" /></div>` : ''}
+        <div class="f-group"><label for="si-base">${L()==='bn'?`খুচরা ${bLbl}`:`Loose ${bLbl}`}</label><input id="si-base" name="base" type="number" min="0" value="${(is3||m.spb>1)?0:5}" class="field-in num" oninput="calcQuickStockPreview()" /></div>
+      </div>
+      <div class="formula-bar" id="si-preview" style="margin-top:0;margin-bottom:12px"></div>
+      <div class="form-grid" style="margin-bottom:12px">
+        <div class="f-group"><label for="si-type">${L()==='bn'?'স্টক ধরন (লেজার)':'Movement Type'}</label>
+          <select id="si-type" name="type" class="field-sel">
+            <option value="PURCHASE_IN">${L()==='bn'?'ক্রয় / স্টক-ইন (PURCHASE_IN)':'Purchase Stock-In (PURCHASE_IN)'}</option>
+            <option value="OPENING">${L()==='bn'?'প্রাথমিক / শেলফ স্টক (OPENING)':'Opening / Shelf Stock (OPENING)'}</option>
+            <option value="ADJUSTMENT">${L()==='bn'?'স্টক সমন্বয় (ADJUSTMENT)':'Count Correction (ADJUSTMENT)'}</option>
+          </select>
+        </div>
+        <div class="f-group"><label for="si-sup">${L()==='bn'?'সাপ্লায়ার / ডিস্ট্রিবিউটর (ঐচ্ছিক)':'Supplier / Distributor (opt.)'}</label>
+          <input id="si-sup" name="supplier" list="dl-si-suppliers" class="field-in" value="${(m.supplier||'').replace(/"/g,'&quot;')}" placeholder="${L()==='bn'?'সাপ্লায়ার বাছাই বা নতুন লিখুন':'Pick or type supplier'}" />
+          <datalist id="dl-si-suppliers">${state.suppliers.map(s=>`<option value="${s.name.replace(/"/g,'&quot;')}">`).join('')}</datalist>
+        </div>
+        <div class="f-group"><label for="si-batch">${L()==='bn'?'ব্যাচ নম্বর':'Batch No.'}</label><input id="si-batch" name="batch" class="field-in mono" autocapitalize="none" spellcheck="false" value="${m.batch && m.batch!=='—' ? m.batch : 'B-'+String(Date.now()).slice(-4)}" /></div>
+        ${m.hasExpiry !== false ? `<div class="f-group"><label for="si-exp">${L()==='bn'?'মেয়াদ শেষ (মাস/বছর)':'Expiry Month'}</label><input id="si-exp" name="exp" type="month" class="field-in mono" value="2028-06" /></div>` : ''}
+        <div class="f-group"><label for="si-cost">${L()==='bn'?`ক্রয়মূল্য / ${displayUnitFor(m, primarySellUnit(m))} (৳, ঐচ্ছিক)`:`Cost / ${displayUnitFor(m, primarySellUnit(m))} (৳, opt.)`}</label><input id="si-cost" name="cost" type="number" step="0.01" min="0" class="field-in num" value="${m.buyCost ? (is3?pRound(m.buyCost*m.ups):m.buyCost) : ''}" placeholder="0.00" /></div>
+        <div class="f-group"><label for="si-file">${L()==='bn'?'চালান / ইনভয়েস সংযুক্তি (ঐচ্ছিক)':'Challan / Invoice File (opt.)'}</label>
+          <input id="si-file" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" class="visually-hidden" onchange="handleSiFile(this.files)" />
+          <label for="si-file" class="btn btn-secondary btn-sm btn-block" style="cursor:pointer"><svg class="ico ico-sm"><use href="#i-paperclip"/></svg>${L()==='bn'?'ছবি বা PDF যোগ করুন':'Attach Photo or PDF'}</label>
+        </div>
+      </div>
+      <div id="si-attach-out" style="margin-bottom:12px"></div>
+      <div style="display:flex;gap:10px">
+        <button type="submit" class="btn btn-primary" style="flex:1"><svg class="ico ico-sm"><use href="#i-check"/></svg>${L()==='bn'?'স্টক যোগ সংরক্ষণ করুন':'Confirm Stock-In'}</button>
+        <button type="button" class="btn btn-secondary" onclick="closeModal('stock-in-modal')">${L()==='bn'?'বাতিল':'Cancel'}</button>
+      </div>
+    </form>`;
+  calcQuickStockPreview();
+  document.getElementById('stock-in-modal').classList.add('open');
+  setTimeout(() => (document.getElementById('si-box') || document.getElementById('si-base'))?.focus(), 40);
+}
+function calcQuickStockPreview() {
+  const m = state.meds.find(x => x.id === state.stockInId); if (!m) return;
+  const is3 = m.packMode === 'three_tier';
+  const bx = Math.max(0, parseInt(pfVal('si-box', '0'), 10) || 0);
+  const st = is3 ? Math.max(0, parseInt(pfVal('si-strip', '0'), 10) || 0) : 0;
+  const bs = Math.max(0, parseInt(pfVal('si-base', '0'), 10) || 0);
+  const delta = is3 ? (bx * m.ups * m.spb + st * m.ups + bs) : (bx * m.spb + bs);
+  const next = m.stock + delta;
+  const bLbl = uLbl(m.baseUnit || 'piece');
+  const nextMock = { ...m, stock: next };
+  const el = document.getElementById('si-preview');
+  if (el) el.innerHTML = `<span>${L()==='bn'?'যোগ হবে':'Adding'}: <strong class="num" style="color:var(--ok-fg)">+${nFmt(delta)} ${bLbl}</strong></span><span>${L()==='bn'?'নতুন মোট':'New total'}: <strong class="num" style="color:var(--brand-950)">${formatStockHuman(nextMock)} (${nFmt(next)} ${bLbl})</strong></span>`;
+}
+function confirmQuickStockIn(e) {
+  e.preventDefault();
+  const m = state.meds.find(x => x.id === state.stockInId); if (!m) return;
+  const is3 = m.packMode === 'three_tier';
+  const bx = Math.max(0, parseInt(pfVal('si-box', '0'), 10) || 0);
+  const st = is3 ? Math.max(0, parseInt(pfVal('si-strip', '0'), 10) || 0) : 0;
+  const bs = Math.max(0, parseInt(pfVal('si-base', '0'), 10) || 0);
+  const delta = is3 ? (bx * m.ups * m.spb + st * m.ups + bs) : (bx * m.spb + bs);
+  if (delta <= 0) { toast(L()==='bn'?'কমপক্ষে ১টি পরিমাণ লিখুন':'Enter at least 1 unit to add'); return; }
+  const batch = pfVal('si-batch').trim() || m.batch || 'B-NEW';
+  const mvType = pfVal('si-type', 'PURCHASE_IN');
+  const supName = ensureSupplierExists(pfVal('si-sup'));
+  const costIn = Number(pfVal('si-cost') || 0);
+  m.stock += delta;
+  m.batch = batch;
+  if (supName && !m.supplier) m.supplier = supName;
+  if (costIn > 0) m.buyCost = is3 ? pRound(costIn / m.ups) : pRound(costIn);
+  if (m.hasExpiry !== false) {
+    const expStr = pfVal('si-exp');
+    if (expStr) {
+      const [yy, mm] = expStr.split('-').map(Number);
+      if (yy && mm) {
+        const d = Math.round((new Date(yy, mm, 0) - new Date()) / 86400000);
+        if (m.expDays < 0 || d > 0) m.expDays = d;
+      }
+    }
+  }
+  const attNote = state.siAttachment ? ` · ${L()==='bn'?'ফাইল':'File'}: ${state.siAttachment.name}` : '';
+  state.movements.unshift({ts:'Now', med:m.name, batch, type:mvType, qty:+delta, note: (supName ? supName + ' · ' : '') + (L()==='bn'?'কুইক স্টক-ইন':'Quick stock-in') + attNote});
+  state.audits.unshift({ts:'Now', actor:'রহিম উদ্দিন', act:mvType, src:'Web POS', detail:`${m.name} +${delta} ${uLbl(m.baseUnit)} (${batch})${supName?' · '+supName:''}`});
+  state.siAttachment = null;
+  closeModal('stock-in-modal');
+  toast(L()==='bn'?`${m.name} স্টকে +${nFmt(delta)} ${uLbl(m.baseUnit)} যোগ হয়েছে`:`Added +${delta} ${uLbl(m.baseUnit)} to ${m.name}`);
+  if (document.getElementById('prod-form')) {
+    const nEl = document.getElementById('np-name'); if (nEl) nEl.value = '';
+    const bEl = document.getElementById('np-barcode'); if (bEl) bEl.value = '';
+    state.pfDraft = null;
+  }
+  renderProducts();
+}
+
+function syncFieldAria(el) {
+  if (!el || !el.matches?.('input, select, textarea')) return;
+  const inv = el.matches(':user-invalid') || (!el.validity.valid && el.classList.contains('user-invalid-fallback'));
+  if (!CSS.supports('selector(:user-invalid)') && !el.validity.valid) el.classList.add('user-invalid-fallback');
+  else if (el.validity.valid) el.classList.remove('user-invalid-fallback');
+  el.setAttribute('aria-invalid', inv ? 'true' : 'false');
+}
+
+function renderCatalogTableOnly() {
+  const tbody = document.getElementById('cat-tbody');
+  const countEl = document.getElementById('cat-count');
+  if (!tbody) return;
+  const q = normStr(state.prodSearch);
+  const filtered = state.meds.filter(m => {
+    const tOk = state.prodTypeFilter === 'all' || (m.productType || 'medicine') === state.prodTypeFilter;
+    const sOk = state.prodStockFilter === 'all' || m.stock <= (m.reorder || 10);
+    const qOk = !q || normStr(m.name).includes(q) || normStr(m.gen).includes(q) || normStr(m.co).includes(q) || (m.barcode && m.barcode.toLowerCase().includes(q));
+    return tOk && sOk && qOk;
+  });
+  if (countEl) countEl.textContent = L()==='bn' ? `${nFmt(filtered.length)}টি পণ্য` : `${filtered.length} items`;
+  const typeTag = t => t==='cosmetics' ? (L()==='bn'?'কসমেটিক্স':'Cosmetics') : t==='surgical' ? (L()==='bn'?'সার্জিক্যাল':'Surgical') : (L()==='bn'?'ওষুধ':'Medicine');
+  tbody.innerHTML = filtered.length ? filtered.map(m => {
+    const pU = primarySellUnit(m);
+    const low = m.stock <= (m.reorder || 10);
+    const packDesc = m.packMode === 'three_tier'
+      ? (L()==='bn' ? `${nFmt(m.ups)} পিস/পাতা · ${nFmt(m.spb)} পাতা/বক্স` : `${m.ups}/strip · ${m.spb}/box`)
+      : (m.spb > 1 ? (L()==='bn' ? `${nFmt(m.spb)} ${uLbl(m.baseUnit)}/বক্স` : `${m.spb} ${uLbl(m.baseUnit)}/box`) : (L()==='bn' ? `একক (${uLbl(m.baseUnit)})` : `Single (${uLbl(m.baseUnit)})`));
+    return `<tr>
+      <td>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+          <strong>${m.name}</strong>${m.strength?`<span style="font-size:11.5px;color:var(--ink-500)">${m.strength}</span>`:''}
+        </div>
+        <div style="display:flex;gap:5px;margin-top:3px;flex-wrap:wrap">
+          <span class="chip ${m.productType==='cosmetics'?'info':m.productType==='surgical'?'warn':'muted'}" style="font-size:10px">${typeTag(m.productType)}</span>
+          <span class="chip muted" style="font-size:10px">${m.form}</span>
+          ${m.shelf?`<span class="mono" style="font-size:10.5px;color:var(--ink-400)">${m.shelf}</span>`:''}
+          ${(m.attachments&&m.attachments.length)?`<span class="chip info" style="font-size:10px"><svg class="ico ico-sm" style="width:11px;height:11px"><use href="#i-paperclip"/></svg>${nFmt(m.attachments.length)}</span>`:''}
+        </div>
+      </td>
+      <td><div>${m.gen || '—'}</div><div style="font-size:11.5px;color:var(--ink-500)">${m.co}${m.supplier ? ' · ' + m.supplier : ''}</div></td>
+      <td style="font-size:12px">${packDesc}</td>
+      <td>${m.barcode?`<span class="mono" style="font-size:11.5px">${m.barcode}</span> <span class="chip ${m.bsrc==='auto_generated'?'info':'muted'}">${m.bsrc==='auto_generated'?'Auto':'Mfg'}</span>`:'<span style="color:var(--ink-400)">—</span>'}</td>
+      <td>
+        <div class="num" style="font-weight:700;color:${m.stock===0?'var(--danger-fg)':low?'var(--warn-fg)':'var(--ink-900)'}">${formatStockHuman(m)}</div>
+        ${m.packMode==='three_tier'?`<div class="num" style="font-size:11px;color:var(--ink-500)">(${nFmt(m.stock)} ${uLbl(m.baseUnit)})</div>`:''}
+      </td>
+      <td class="num" style="text-align:right;font-weight:700">${mFmt(unitPrice(m, pU))}<div style="font-size:11px;font-weight:500;color:var(--ink-500)">/${displayUnitFor(m, pU)}</div></td>
+      <td><div style="display:flex;gap:6px;justify-content:flex-end">
+        <button type="button" class="btn btn-primary btn-sm" onclick="openQuickStockIn('${m.id}')">+ ${L()==='bn'?'স্টক':'Stock'}</button>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="editProduct('${m.id}')">${L()==='bn'?'এডিট':'Edit'}</button>
+      </div></td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--ink-400)">${L()==='bn'?'কোনো পণ্য পাওয়া যায়নি':'No matching products'}</td></tr>`;
+}
+
 function renderProducts() {
+  const d = state.pfDraft || {};
+  const pf = state.pf;
+  const isMed = pf.type === 'medicine';
+  const is3 = pf.packMode === 'three_tier';
+  const bLbl = uLbl(pf.baseUnit);
+  const bLblCap = uLblCap(pf.baseUnit);
+  const pSellLbl = is3 ? uLbl('strip') : bLbl;
+  const pSellCap = is3 ? uLblCap('strip') : bLblCap;
+  const medCnt = state.meds.filter(m => (m.productType||'medicine')==='medicine').length;
+  const cosCnt = state.meds.filter(m => m.productType==='cosmetics').length;
+  const surCnt = state.meds.filter(m => m.productType==='surgical').length;
+  const generics = [...new Set([...state.meds.map(m=>m.gen), ...GLOBAL_BD_CATALOG.map(g=>g.gen)].filter(Boolean))];
+  const companies = [...new Set([...state.meds.map(m=>m.co), ...GLOBAL_BD_CATALOG.map(g=>g.co)].filter(Boolean))];
+  const presets = is3
+    ? [[10,10, L()==='bn'?'১০×১০ (১০০ পিস)':'10×10 (100 pcs)'], [12,11, L()==='bn'?'১২×১১ (১৩২ পিস)':'12×11 (132 pcs)'], [10,5, L()==='bn'?'১০×৫ (৫০ পিস)':'10×5 (50 pcs)'], [6,2, L()==='bn'?'৬×২ (১২ পিস)':'6×2 (12 pcs)']]
+    : [[1,1, L()==='bn'?`একক (১ ${bLbl})`:`Single (1 ${bLbl})`], [1,6, L()==='bn'?`৬ ${bLbl}/বক্স`:`6 ${bLbl}/box`], [1,12, L()==='bn'?`১২ ${bLbl}/কার্টন`:`12 ${bLbl}/carton`], [1,20, L()==='bn'?`২০ ${bLbl}/বক্স`:`20 ${bLbl}/box`]];
+
   document.getElementById('view-products').innerHTML = `
-    <div class="page-head"><div><h1>${L()==='bn'?'ওষুধ ও পণ্য ক্যাটালগ':'Products & Catalog'}</h1><p>${L()==='bn'?'৩০,০০০+ প্রি-লোডেড তালিকা + নিজের পণ্য ও ঐচ্ছিক বারকোড':'30,000+ preloaded BD catalog plus custom items & optional barcodes'}</p></div></div>
-    <div class="card" style="margin-bottom:16px"><h3>${L()==='bn'?'নতুন ওষুধ / পণ্য যোগ করুন':'Add New Medicine / Product'}</h3>
-      <form class="form-grid cols-3" onsubmit="saveProduct(event)">
-        <div class="f-group"><label>${L()==='bn'?'ব্র্যান্ড নাম *':'Brand Name *'}</label><input required id="np-name" class="field-in" placeholder="e.g. Napa 500mg" /></div>
-        <div class="f-group"><label>${L()==='bn'?'জেনেরিক নাম':'Generic Name'}</label><input id="np-gen" class="field-in" placeholder="Paracetamol 500mg" /></div>
-        <div class="f-group"><label>${L()==='bn'?'কোম্পানি':'Manufacturer'}</label><input id="np-co" class="field-in" placeholder="Beximco" /></div>
-        <div class="f-group"><label>${L()==='bn'?'পাতার MRP (৳)':'Strip MRP (৳)'}</label><input id="np-price" type="number" class="field-in num" value="20" /></div>
-        <div class="f-group"><label>${L()==='bn'?'পিস/পাতা':'Units / Strip'}</label><input id="np-ups" type="number" class="field-in num" value="10" /></div>
-        <div class="f-group"><label>${L()==='bn'?'বারকোড (ঐচ্ছিক)':'Barcode (Optional)'}</label><div style="display:flex;gap:6px"><input id="np-barcode" class="field-in mono" placeholder="Optional" /><button type="button" class="btn btn-secondary btn-sm" onclick="genInternalBarcode()"><svg class="ico ico-sm"><use href="#i-barcode"/></svg>${L()==='bn'?'অটো':'Auto'}</button></div></div>
-        <div class="f-group span-2" style="display:flex;align-items:end;gap:10px"><button class="btn btn-primary" type="submit">${L()==='bn'?'পণ্য সংরক্ষণ করুন':'Save Product'}</button><span style="font-size:12px;color:var(--ink-500)">${L()==='bn'?'কাস্টম স্টিকার প্রিন্ট Phase 2-তে যুক্ত হবে।':'Custom sticker printing rolls out in Phase 2.'}</span></div>
-      </form></div>
-    <div class="card"><div class="table-wrap"><table class="tbl">
-      <thead><tr><th>${L()==='bn'?'ব্র্যান্ড':'Brand'}</th><th>${L()==='bn'?'জেনেরিক':'Generic'}</th><th>${L()==='bn'?'কোম্পানি':'Company'}</th><th>${L()==='bn'?'বারকোড':'Barcode'}</th><th>${L()==='bn'?'স্টক':'Stock'}</th><th style="text-align:right">MRP/${L()==='bn'?'পাতা':'Strip'}</th></tr></thead>
-      <tbody>${state.meds.map(m=>`<tr><td><strong>${m.name}</strong></td><td>${m.gen}</td><td>${m.co}</td><td>${m.barcode?`<span class="mono">${m.barcode}</span> <span class="chip ${m.bsrc==='auto_generated'?'info':'muted'}">${m.bsrc==='auto_generated'?'Auto':'Mfg'}</span>`:'<span style="color:var(--ink-400)">—</span>'}</td><td class="num">${nFmt(m.stock)}</td><td class="num" style="text-align:right;font-weight:700">${mFmt(m.strip)}</td></tr>`).join('')}</tbody>
-    </table></div></div>`;
+    <div class="page-head">
+      <div>
+        <h1>${L()==='bn'?'ওষুধ ও পণ্য ক্যাটালগ':'Products & Catalog'}</h1>
+        <p>${L()==='bn'?'ওষুধ, কসমেটিক্স ও সার্জিক্যাল — এক ক্যাটালগে, ডুপ্লিকেট চেক ও ইউনিট কনভার্শনসহ':'Medicines, cosmetics & surgicals in one unified catalog with live duplicate check & unit conversion'}</p>
+      </div>
+      <div class="stat-strip">
+        <span class="stat-pill">${L()==='bn'?'ওষুধ':'Medicines'} <strong class="num">${nFmt(medCnt)}</strong></span>
+        <span class="stat-pill">${L()==='bn'?'কসমেটিক্স ও সাধারণ':'Cosmetics & OTC'} <strong class="num">${nFmt(cosCnt)}</strong></span>
+        <span class="stat-pill">${L()==='bn'?'সার্জিক্যাল':'Surgical'} <strong class="num">${nFmt(surCnt)}</strong></span>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="state.prodFormOpen=!state.prodFormOpen;renderProducts()">${state.prodFormOpen ? (L()==='bn'?'ফর্ম লুকান':'Hide Form') : ('+ ' + (L()==='bn'?'নতুন পণ্য':'Add Product'))}</button>
+      </div>
+    </div>
+
+    ${state.prodFormOpen ? `
+    <div class="card" id="prod-form-card" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <h3 id="pf-heading" style="margin-bottom:0">${state.editingProdId
+          ? (L()==='bn'?'পণ্যের তথ্য এডিট করুন':'Edit Product Details')
+          : (L()==='bn'?'নতুন ওষুধ বা পণ্য যোগ করুন':'Add New Medicine or Product')}</h3>
+        ${state.editingProdId ? `<button type="button" class="btn btn-ghost btn-sm" onclick="resetProductForm(false)">${L()==='bn'?'নতুন এন্ট্রিতে ফিরুন':'Back to New Entry'}</button>` : `<span style="font-size:12px;color:var(--ink-500)">${L()==='bn'?'নাম বা বারকোড লিখলেই অটো ডুপ্লিকেট ও ৩০,০০০+ ক্যাটালগ চেক হবে':'Auto-checks duplicates & 30,000+ BD catalog as you type'}</span>`}
+      </div>
+
+      <form id="prod-form" aria-labelledby="pf-heading" onsubmit="saveProduct(event, false)" novalidate>
+        <!-- 1. PRODUCT TYPE SWITCH -->
+        <fieldset class="pf-section">
+          <legend class="pf-legend">${L()==='bn'?'পণ্যের ধরন বাছাই করুন':'Product Type'}</legend>
+          <div class="type-radio-grid">
+            ${[
+              ['medicine', 'i-pill', L()==='bn'?'ওষুধ (Medicine)':'Medicine', L()==='bn'?'ট্যাবলেট, ক্যাপসুল, সিরাপ, ক্রিম, ইনজেকশন':'Tablet, capsule, syrup, cream, injection'],
+              ['cosmetics', 'i-sparkles', L()==='bn'?'কসমেটিক্স ও সাধারণ':'Cosmetics & General', L()==='bn'?'স্কিনকেয়ার, বেবি কেয়ার, ডায়াপার, অ্যান্টিসেপটিক':'Skincare, baby care, diapers, antiseptic'],
+              ['surgical', 'i-kit', L()==='bn'?'সার্জিক্যাল ও ডিভাইস':'Surgical & Devices', L()==='bn'?'সিরিঞ্জ, ব্যান্ডেজ, থার্মোমিটার, গ্লুকোমিটার':'Syringe, bandage, thermometer, glucometer']
+            ].map(([val, ico, title, sub]) => `
+              <div class="type-opt">
+                <input type="radio" id="pt-${val}" name="productType" value="${val}" class="visually-hidden" ${pf.type===val?'checked':''} onchange="setProductType('${val}')" />
+                <label for="pt-${val}" class="type-card">
+                  <span class="type-ico"><svg class="ico ico-sm"><use href="#${ico}"/></svg></span>
+                  <span><div class="type-title">${title}</div><div class="type-sub">${sub}</div></span>
+                </label>
+              </div>`).join('')}
+          </div>
+        </fieldset>
+
+        <!-- 2. IDENTITY & LIVE DUPLICATE CHECK -->
+        <fieldset class="pf-section">
+          <legend class="pf-legend">${L()==='bn'?'পরিচিতি ও ডুপ্লিকেট যাচাই':'Identity & Live Duplicate Check'}</legend>
+          <div class="form-grid cols-3">
+            <div class="f-group span-2">
+              <label for="np-name">${isMed ? (L()==='bn'?'ব্র্যান্ড নাম *':'Brand Name *') : (L()==='bn'?'পণ্যের নাম *':'Product Name *')}</label>
+              <input id="np-name" name="name" required autocomplete="off" enterkeyhint="next" class="field-in"
+                value="${(d.name||'').replace(/"/g,'&quot;')}"
+                placeholder="${isMed ? (L()==='bn'?'যেমন: Napa Extra, Monas 10mg, Napa Syrup (লিখলেই ডুপ্লিকেট চেক হবে)':'e.g. Napa Extra, Monas 10mg, Napa Syrup (checks duplicates live)') : (pf.type==='cosmetics' ? (L()==='bn'?'যেমন: Savlon Liquid, Pampers Active Baby, Dettol':'e.g. Savlon Liquid, Pampers Active Baby, Dettol') : (L()==='bn'?'যেমন: Digital Thermometer, JMI Disposable Syringe':'e.g. Digital Thermometer, JMI Disposable Syringe'))}"
+                oninput="scheduleDupCheck();syncFieldAria(this)" onblur="syncFieldAria(this)" />
+              <div class="f-err">${L()==='bn'?'পণ্যের নাম আবশ্যক।':'Product name is required.'}</div>
+            </div>
+            <div class="f-group">
+              <label for="np-barcode">${L()==='bn'?'বারকোড স্ক্যান / কোড':'Barcode Scan / Code'} <span style="font-weight:500;color:var(--ink-400)">(${pf.type==='cosmetics'?(L()==='bn'?'প্রস্তাবিত':'Recommended'):(L()==='bn'?'ঐচ্ছিক':'Optional')})</span></label>
+              <div style="display:flex;gap:6px">
+                <input id="np-barcode" name="barcode" class="field-in mono" autocapitalize="none" autocorrect="off" spellcheck="false" inputmode="numeric"
+                  value="${(d.barcode||'').replace(/"/g,'&quot;')}" placeholder="${L()==='bn'?'স্ক্যান বা টাইপ (যেমন: 89411010)':'Scan or type (e.g. 89411010)'}"
+                  oninput="scheduleDupCheck()" />
+                <button type="button" class="btn btn-secondary btn-sm" onclick="genInternalBarcode()"><svg class="ico ico-sm"><use href="#i-barcode"/></svg>${L()==='bn'?'অটো':'Auto'}</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="dup-zone" aria-live="polite"></div>
+
+          ${isMed ? `
+          <div class="form-grid cols-4" style="margin-top:12px">
+            <div class="f-group">
+              <label for="np-form">${L()==='bn'?'ডোজেজ ফর্ম (প্যাক ধরন)':'Dosage Form (Pack Type)'}</label>
+              <select id="np-form" name="dosageForm" class="field-sel" onchange="onDosageFormChange(this.value)">
+                ${MED_FORMS.map(f => `<option value="${f.id}" ${pf.form===f.id?'selected':''}>${L()==='bn'?f.bn:f.en}</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="np-strength">${is3 ? (L()==='bn'?'শক্তি (Strength)':'Strength') : (L()==='bn'?'প্যাক সাইজ / শক্তি':'Pack Size / Strength')}</label>
+              <input id="np-strength" name="strength" class="field-in" value="${(d.strength||'').replace(/"/g,'&quot;')}" placeholder="${is3?'500mg / 20mg':'60 ml / 10 gm / 1 gm'}" oninput="scheduleDupCheck()" />
+            </div>
+            <div class="f-group">
+              <label for="np-gen">${L()==='bn'?'জেনেরিক নাম (বিকল্পের জন্য)':'Generic Name (for substitutes)'}</label>
+              <input id="np-gen" name="generic" list="dl-generics" class="field-in" value="${(d.gen||'').replace(/"/g,'&quot;')}" placeholder="Paracetamol 500mg" />
+              <datalist id="dl-generics">${generics.map(g=>`<option value="${g.replace(/"/g,'&quot;')}">`).join('')}</datalist>
+            </div>
+            <div class="f-group">
+              <label for="np-co">${L()==='bn'?'কোম্পানি / প্রস্তুতকারক':'Manufacturer'}</label>
+              <input id="np-co" name="manufacturer" list="dl-companies" class="field-in" value="${(d.co||'').replace(/"/g,'&quot;')}" placeholder="Square / Beximco" />
+              <datalist id="dl-companies">${companies.map(c=>`<option value="${c.replace(/"/g,'&quot;')}">`).join('')}</datalist>
+            </div>
+          </div>
+          <div class="form-grid cols-4" style="margin-top:12px">
+            <div class="f-group">
+              <label for="np-cat">${L()==='bn'?'থেরাপিউটিক ক্যাটাগরি':'Therapeutic Category'}</label>
+              <select id="np-cat" name="category" class="field-sel">
+                ${TYPE_CATS.medicine.map(c=>`<option value="${c.id}" ${pf.cat===c.id?'selected':''}>${L()==='bn'?c.bn:c.en}</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="np-rx">${L()==='bn'?'প্রেসক্রিপশন শ্রেণি':'Rx Classification'}</label>
+              <select id="np-rx" name="rxType" class="field-sel">
+                <option value="otc" ${pf.rxType==='otc'?'selected':''}>${L()==='bn'?'OTC (সাধারণ)':'OTC (Over the Counter)'}</option>
+                <option value="rx" ${pf.rxType==='rx'?'selected':''}>${L()==='bn'?'Rx (প্রেসক্রিপশন)':'Rx (Prescription)'}</option>
+                <option value="narcotic" ${pf.rxType==='narcotic'?'selected':''}>${L()==='bn'?'নিয়ন্ত্রিত / নার্কোটিক':'Controlled / Narcotic'}</option>
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="np-supplier">${L()==='bn'?'সাপ্লায়ার / ডিস্ট্রিবিউটর (ঐচ্ছিক)':'Supplier / Distributor (opt.)'}</label>
+              <input id="np-supplier" name="supplier" list="dl-suppliers" class="field-in" value="${(d.supplier||'').replace(/"/g,'&quot;')}" placeholder="${L()==='bn'?'সাপ্লায়ার বাছাই বা নতুন লিখুন':'Pick or type new supplier'}" />
+              <datalist id="dl-suppliers">${state.suppliers.map(s=>`<option value="${s.name.replace(/"/g,'&quot;')}">`).join('')}</datalist>
+            </div>
+            <div class="f-group">
+              <label for="np-shelf">${L()==='bn'?'সেলফ / র‍্যাক নম্বর':'Shelf / Rack No.'}</label>
+              <input id="np-shelf" name="shelf" class="field-in mono" value="${(d.shelf||'').replace(/"/g,'&quot;')}" placeholder="A-1, B-3" />
+            </div>
+          </div>` : `
+          <div class="form-grid cols-4" style="margin-top:12px">
+            <div class="f-group">
+              <label for="np-cat">${L()==='bn'?'ক্যাটাগরি':'Category'}</label>
+              <select id="np-cat" name="category" class="field-sel">
+                ${TYPE_CATS[pf.type].map(c=>`<option value="${c.id}" ${pf.cat===c.id?'selected':''}>${L()==='bn'?c.bn:c.en}</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="np-unit">${L()==='bn'?'বিক্রির মূল একক':'Primary Sell Unit'}</label>
+              <select id="np-unit" name="baseUnit" class="field-sel" onchange="onNonMedUnitChange(this.value)">
+                ${NON_MED_UNITS.map(u=>`<option value="${u}" ${pf.baseUnit===u?'selected':''}>${L()==='bn'?`${uLbl(u)} (${u})`:uLblCap(u)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="f-group">
+              <label for="np-strength">${L()==='bn'?'সাইজ / ভ্যারিয়েন্ট':'Size / Variant'}</label>
+              <input id="np-strength" name="strength" class="field-in" value="${(d.strength||'').replace(/"/g,'&quot;')}" placeholder="${pf.type==='cosmetics'?'100 ml / 50 gm / M-24pcs':'5 ml / 3-Ply / LCD'}" oninput="scheduleDupCheck()" />
+            </div>
+            <div class="f-group">
+              <label for="np-co">${L()==='bn'?'ব্র্যান্ড / কোম্পানি':'Brand / Manufacturer'}</label>
+              <input id="np-co" name="manufacturer" list="dl-companies" class="field-in" value="${(d.co||'').replace(/"/g,'&quot;')}" placeholder="${pf.type==='cosmetics'?'Unilever / ACI / Marico':'JMI / Getwell / Omron'}" />
+              <datalist id="dl-companies">${companies.map(c=>`<option value="${c.replace(/"/g,'&quot;')}">`).join('')}</datalist>
+            </div>
+          </div>
+          <div class="form-grid" style="margin-top:12px">
+            <div class="f-group">
+              <label for="np-supplier">${L()==='bn'?'সাপ্লায়ার / ডিস্ট্রিবিউটর (ঐচ্ছিক)':'Supplier / Distributor (opt.)'}</label>
+              <input id="np-supplier" name="supplier" list="dl-suppliers" class="field-in" value="${(d.supplier||'').replace(/"/g,'&quot;')}" placeholder="${L()==='bn'?'সাপ্লায়ার বাছাই বা নতুন লিখুন':'Pick or type new supplier'}" />
+              <datalist id="dl-suppliers">${state.suppliers.map(s=>`<option value="${s.name.replace(/"/g,'&quot;')}">`).join('')}</datalist>
+            </div>
+            <div class="f-group">
+              <label for="np-shelf">${L()==='bn'?'সেলফ / র‍্যাক নম্বর':'Shelf / Rack No.'}</label>
+              <input id="np-shelf" name="shelf" class="field-in mono" value="${(d.shelf||'').replace(/"/g,'&quot;')}" placeholder="K-1, M-2" />
+            </div>
+          </div>`}
+        </fieldset>
+
+        <!-- 3. PACKAGING, UNIT HIERARCHY & LINKED MRP -->
+        <fieldset class="pf-section">
+          <legend class="pf-legend">${is3 ? (L()==='bn'?'বক্স · পাতা · পিস এবং মূল্য (MRP)':'Box · Strip · Piece & Linked Pricing') : (L()==='bn'?`প্যাক কনভার্শন (${bLbl} · বক্স) এবং মূল্য (MRP)`:`Pack Conversion (${bLblCap} · Box) & Pricing`)}</legend>
+          <div class="preset-row">
+            <span style="font-size:12px;font-weight:600;color:var(--ink-500)">${L()==='bn'?'দ্রুত প্রিসেট:':'Quick presets:'}</span>
+            ${presets.map(([u, s, lbl]) => `<button type="button" class="preset-btn ${Number(d.ups||pf.ups)===u && Number(d.spb||pf.spb)===s?'active':''}" data-ups="${u}" data-spb="${s}" onclick="applyPackPreset(${u},${s})">${lbl}</button>`).join('')}
+          </div>
+
+          <div class="form-grid ${is3?'cols-4':'cols-3'}">
+            ${is3 ? `
+              <div class="f-group">
+                <label for="np-ups">${L()==='bn'?'পিস / পাতা *':'Units / Strip *'}</label>
+                <input id="np-ups" name="ups" type="number" min="1" required inputmode="numeric" class="field-in num" value="${d.ups||pf.ups}" oninput="syncPfPricing('primary')" />
+              </div>
+              <div class="f-group">
+                <label for="np-spb">${L()==='bn'?'পাতা / বক্স *':'Strips / Box *'}</label>
+                <input id="np-spb" name="spb" type="number" min="1" required inputmode="numeric" class="field-in num" value="${d.spb||pf.spb}" oninput="syncPfPricing('primary')" />
+              </div>
+            ` : `
+              <div class="f-group">
+                <label for="np-spb">${L()==='bn'?`কতটি ${bLbl} = ১ বক্স/কার্টন?`:`${bLblCap}s per Box / Carton`}</label>
+                <input id="np-spb" name="spb" type="number" min="1" required inputmode="numeric" class="field-in num" value="${d.spb||pf.spb}" oninput="syncPfPricing('primary')" />
+                <span class="f-hint">${L()==='bn'?'একক হিসেবে কিনলে ১ রাখুন':'Keep 1 if bought individually'}</span>
+              </div>
+            `}
+            <div class="f-group">
+              <label for="np-price-primary">${L()==='bn'?`প্রতি ${pSellLbl} MRP (৳) *`:`${pSellCap} MRP (৳) *`}</label>
+              <input id="np-price-primary" name="pricePrimary" type="number" step="0.01" min="0.01" required inputmode="decimal" class="field-in num" value="${d.pricePrimary!==undefined?d.pricePrimary:(is3?'25':'60')}" oninput="syncPfPricing('primary');syncFieldAria(this)" onblur="syncFieldAria(this)" />
+              <div class="f-err">${L()==='bn'?'বিক্রয়মূল্য ০-এর বেশি হতে হবে।':'MRP must be greater than 0.'}</div>
+            </div>
+            <div class="f-group">
+              <label for="np-price-box">${L()==='bn'?'বক্স / কার্টন MRP (৳)':'Box / Carton MRP (৳)'}</label>
+              <input id="np-price-box" name="priceBox" type="number" step="0.01" min="0" inputmode="decimal" class="field-in num" value="${d.priceBox||''}" oninput="syncPfPricing('box')" />
+            </div>
+            ${is3 ? `
+              <div class="f-group">
+                <label for="np-price-piece">${L()==='bn'?'প্রতি পিস MRP (৳)':'Per Piece MRP (৳)'}</label>
+                <input id="np-price-piece" name="pricePiece" type="number" step="0.01" min="0" inputmode="decimal" class="field-in num" value="${d.pricePiece||''}" oninput="syncPfPricing('piece')" />
+              </div>
+            ` : ''}
+            <div class="f-group">
+              <label for="np-cost">${L()==='bn'?`ক্রয়মূল্য / ${pSellLbl} (৳, ঐচ্ছিক)`:`Purchase Cost / ${pSellCap} (opt.)`}</label>
+              <input id="np-cost" name="buyCost" type="number" step="0.01" min="0" inputmode="decimal" class="field-in num" value="${d.buyCost||''}" placeholder="0.00" oninput="syncPfPricing('cost')" />
+            </div>
+            <div class="f-group">
+              <label for="np-reorder">${L()==='bn'?`কম স্টক অ্যালার্ট (${bLbl})`:`Low-Stock Alert (${bLblCap})`}</label>
+              <input id="np-reorder" name="reorder" type="number" min="0" inputmode="numeric" class="field-in num" value="${d.reorder!==undefined?d.reorder:(is3?'30':'5')}" />
+            </div>
+          </div>
+
+          <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:8px">
+            ${is3 ? `<label class="check-row"><input id="np-loose" type="checkbox" ${pf.allowLoose?'checked':''} onchange="state.pf.allowLoose=this.checked" /><span>${L()==='bn'?'খুচরা পিস বিক্রি চালু (পাতা ভেঙে ১-২ পিস বিক্রি করা যাবে)':'Allow loose piece sale (sell individual tablets from a strip)'}</span></label>` : ''}
+            <label class="check-row"><input id="np-exp-track" type="checkbox" ${pf.hasExpiry?'checked':''} onchange="state.pf.hasExpiry=this.checked;capturePfDraft();renderProducts()" /><span>${L()==='bn'?'ব্যাচ ও মেয়াদ (Expiry) ট্র্যাক করুন':'Track batch & expiry date (FEFO)'}</span></label>
+          </div>
+          <div class="formula-bar" id="pf-formula"></div>
+        </fieldset>
+
+        <!-- OPTIONAL ATTACHMENTS (PACK PHOTO / COA / WARRANTY / CHALLAN PDF) -->
+        <fieldset class="pf-section">
+          <legend class="pf-legend">${L()==='bn'?'ছবি বা ডকুমেন্ট সংযুক্তি (ঐচ্ছিক)':'Attachments — Pack Photo or Document (Optional)'}</legend>
+          <div class="attach-drop" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="event.preventDefault();this.classList.remove('drag');handlePfFiles(event.dataTransfer.files)">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="type-ico" style="background:var(--brand-100);color:var(--brand-900)"><svg class="ico ico-sm"><use href="#i-paperclip"/></svg></span>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:var(--ink-900)">${L()==='bn'?'পণ্যের প্যাক ছবি, ওয়ারেন্টি বা চালান PDF যোগ করুন':'Attach pack photo, warranty card, COA, or invoice PDF'}</div>
+                <div style="font-size:11.5px;color:var(--ink-500)">${L()==='bn'?'JPG, PNG, WebP বা PDF · সর্বোচ্চ ৩টি ফাইল (৫ MB) · অফলাইনে কিউ হয়ে ব্যাকগ্রাউন্ডে আপলোড হয়':'JPG, PNG, WebP or PDF · up to 3 files (5 MB each) · queues locally offline & uploads in background'}</div>
+              </div>
+            </div>
+            <div>
+              <input id="np-attach" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" multiple class="visually-hidden" onchange="handlePfFiles(this.files);this.value=''" />
+              <label for="np-attach" class="btn btn-secondary btn-sm" style="cursor:pointer"><svg class="ico ico-sm"><use href="#i-upload"/></svg>${L()==='bn'?'ফাইল বাছাই করুন':'Choose Files'}</label>
+            </div>
+          </div>
+          <div class="attach-list" id="np-attach-list"></div>
+        </fieldset>
+
+        ${!state.editingProdId ? `
+        <!-- 4. OPTIONAL OPENING STOCK (SEPARATED CLEANLY INTO APPEND-ONLY LEDGER) -->
+        <fieldset class="pf-section">
+          <legend class="pf-legend">${L()==='bn'?'প্রাথমিক স্টক (ঐচ্ছিক)':'Opening Stock (Optional)'}</legend>
+          <label class="check-row">
+            <input id="np-open-toggle" type="checkbox" ${pf.openStock?'checked':''} onchange="state.pf.openStock=this.checked;capturePfDraft();renderProducts()" />
+            <span>${L()==='bn'?'পণ্য তৈরি করার সাথে সাথেই দোকানের বর্তমান স্টক যোগ করুন':'Add initial shelf stock immediately with this product'}</span>
+          </label>
+          ${pf.openStock ? `
+          <div class="open-stock-box">
+            <div class="form-grid cols-4">
+              <div class="f-group"><label for="np-os-box">${L()==='bn'?'বক্স / কার্টন':'Boxes / Cartons'}</label><input id="np-os-box" type="number" min="0" value="${d.osBox||'0'}" class="field-in num" oninput="updateOpeningStockTotal()" /></div>
+              ${is3 ? `<div class="f-group"><label for="np-os-strip">${L()==='bn'?'পাতা':'Strips'}</label><input id="np-os-strip" type="number" min="0" value="${d.osStrip||'0'}" class="field-in num" oninput="updateOpeningStockTotal()" /></div>` : ''}
+              <div class="f-group"><label for="np-os-base">${L()==='bn'?`খুচরা ${bLbl}`:`Loose ${bLbl}`}</label><input id="np-os-base" type="number" min="0" value="${d.osBase||'0'}" class="field-in num" oninput="updateOpeningStockTotal()" /></div>
+              <div class="f-group"><label for="np-os-batch">${L()==='bn'?'ব্যাচ নম্বর':'Batch No.'}</label><input id="np-os-batch" class="field-in mono" autocapitalize="none" spellcheck="false" value="${d.osBatch||''}" placeholder="BX-1001" /></div>
+              ${pf.hasExpiry ? `<div class="f-group"><label for="np-os-exp">${L()==='bn'?'মেয়াদ শেষ':'Expiry Month'}</label><input id="np-os-exp" type="month" class="field-in mono" value="${d.osExp||'2028-06'}" /></div>` : ''}
+              <div class="f-group"><label for="np-os-type">${L()==='bn'?'লেজার ধরন':'Ledger Type'}</label>
+                <select id="np-os-type" class="field-sel">
+                  <option value="OPENING" ${(d.osType||'OPENING')==='OPENING'?'selected':''}>${L()==='bn'?'ওপেনিং স্টক (OPENING)':'Opening Stock (OPENING)'}</option>
+                  <option value="PURCHASE_IN" ${d.osType==='PURCHASE_IN'?'selected':''}>${L()==='bn'?'ক্রয় স্টক-ইন (PURCHASE_IN)':'Purchase In (PURCHASE_IN)'}</option>
+                </select>
+              </div>
+              <div class="f-group" style="display:flex;align-items:end"><span class="chip ok" id="np-os-total" style="padding:8px 12px;font-size:12.5px"></span></div>
+            </div>
+          </div>` : ''}
+        </fieldset>` : ''}
+
+        <div class="pf-actions">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <button type="submit" class="btn btn-primary"><svg class="ico ico-sm"><use href="#i-check"/></svg>${state.editingProdId ? (L()==='bn'?'আপডেট সংরক্ষণ করুন':'Save Changes') : (L()==='bn'?'পণ্য সংরক্ষণ করুন':'Save Product')}</button>
+            ${!state.editingProdId ? `<button type="button" class="btn btn-secondary" onclick="saveProduct(event, true)">${L()==='bn'?'সংরক্ষণ ও আরেকটি যোগ':'Save & Add Another'}</button>` : ''}
+            <button type="button" class="btn btn-ghost" onclick="resetProductForm(false)">${L()==='bn'?'রিসেট':'Reset'}</button>
+          </div>
+          <span style="font-size:12px;color:var(--ink-500)">${L()==='bn'?'কাস্টম বারকোড স্টিকার প্রিন্ট Phase 2-তে যুক্ত হবে।':'Custom barcode sticker printing rolls out in Phase 2.'}</span>
+        </div>
+      </form>
+    </div>` : ''}
+
+    <div class="card">
+      <div class="toolbar" style="justify-content:space-between">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;flex:1;min-width:240px">
+          <input id="cat-search" type="search" class="field-in" style="max-width:310px"
+            value="${state.prodSearch.replace(/"/g,'&quot;')}"
+            placeholder="${L()==='bn'?'ক্যাটালগে খুঁজুন (নাম, জেনেরিক, বারকোড)...':'Search catalog (name, generic, barcode)...'}"
+            oninput="state.prodSearch=this.value;renderCatalogTableOnly()" />
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${[['all','সব','All'],['medicine','ওষুধ','Medicine'],['cosmetics','কসমেটিক্স','Cosmetics'],['surgical','সার্জিক্যাল','Surgical']].map(([k,bn,en])=>
+              `<button type="button" class="cat-chip ${state.prodTypeFilter===k?'active':''}" onclick="state.prodTypeFilter='${k}';renderProducts()">${L()==='bn'?bn:en}</button>`
+            ).join('')}
+            <button type="button" class="cat-chip ${state.prodStockFilter==='low'?'active':''}" onclick="state.prodStockFilter=state.prodStockFilter==='low'?'all':'low';renderProducts()">${L()==='bn'?'কম স্টক':'Low Stock'}</button>
+          </div>
+        </div>
+        <span class="chip muted num" id="cat-count"></span>
+      </div>
+      <div class="table-wrap"><table class="tbl">
+        <thead><tr>
+          <th>${L()==='bn'?'পণ্য ও ধরন':'Product & Type'}</th>
+          <th>${L()==='bn'?'জেনেরিক ও কোম্পানি':'Generic / Brand'}</th>
+          <th>${L()==='bn'?'প্যাকিং ইউনিট':'Pack Structure'}</th>
+          <th>${L()==='bn'?'বারকোড':'Barcode'}</th>
+          <th>${L()==='bn'?'বর্তমান স্টক':'Stock'}</th>
+          <th style="text-align:right">MRP</th>
+          <th style="text-align:right">${L()==='bn'?'অ্যাকশন':'Actions'}</th>
+        </tr></thead>
+        <tbody id="cat-tbody"></tbody>
+      </table></div>
+    </div>`;
+
+  if (state.prodFormOpen) {
+    syncPfPricing('primary');
+    renderDupZone();
+    renderPfAttachments();
+    document.querySelectorAll('#prod-form input, #prod-form select').forEach(el => el.setAttribute('aria-invalid', 'false'));
+  }
+  renderCatalogTableOnly();
 }
 
 /* ===== 4. INVENTORY & BATCHES ===== */
@@ -783,15 +1933,15 @@ function adjustStock(e) {
   renderInventory();
 }
 function renderInventory() {
-  const filtered = state.invTab==='near' ? state.meds.filter(m=>m.expDays>=0&&m.expDays<=60)
-    : state.invTab==='exp' ? state.meds.filter(m=>m.expDays<0) : state.meds;
+  const filtered = state.invTab==='near' ? state.meds.filter(m=>m.hasExpiry!==false && m.expDays>=0 && m.expDays<=60)
+    : state.invTab==='exp' ? state.meds.filter(m=>m.hasExpiry!==false && m.expDays<0) : state.meds;
   document.getElementById('view-inventory').innerHTML = `
     <div class="page-head"><div><h1>${L()==='bn'?'স্টক, ব্যাচ ও মেয়াদ (FEFO)':'Stock, Batches & Expiry (FEFO)'}</h1><p>${L()==='bn'?'কম মেয়াদের ব্যাচ আগে বিক্রি হয়; মেয়াদোত্তীর্ণ ব্যাচ অটো-ব্লক থাকে':'Earliest valid expiry sells first; expired batches are hard-blocked'}</p></div></div>
     <div class="sub-tabs">
       ${[['all','সকল ব্যাচ','All Batches'],['near','মেয়াদ ≤৬০ দিন','Near Expiry ≤60d'],['exp','মেয়াদোত্তীর্ণ','Expired'],['log','স্টক মুভমেন্ট লগ','Movement Log']].map(([k,b,e])=>`<button class="sub-tab ${state.invTab===k?'active':''}" onclick="state.invTab='${k}';renderInventory()">${L()==='bn'?b:e}</button>`).join('')}
     </div>
     ${state.invTab==='log' ? `<div class="card"><div class="table-wrap"><table class="tbl"><thead><tr><th>Time</th><th>Medicine</th><th>Batch</th><th>Type</th><th>Delta</th><th>Ref</th></tr></thead><tbody>${state.movements.map(v=>`<tr><td>${v.ts}</td><td><strong>${v.med}</strong></td><td class="mono">${v.batch}</td><td><span class="chip muted">${v.type}</span></td><td class="num" style="font-weight:700;color:${v.qty<0?'var(--danger-fg)':'var(--ok-fg)'}">${v.qty>0?'+':''}${nFmt(v.qty)}</td><td>${v.note}</td></tr>`).join('')}</tbody></table></div></div>`
-      : `<div class="card" style="margin-bottom:16px"><div class="table-wrap"><table class="tbl"><thead><tr><th>Medicine</th><th>Batch</th><th>Shelf</th><th>Stock</th><th>Expiry Status</th></tr></thead><tbody>${filtered.map(m=>`<tr><td><strong>${m.name}</strong></td><td class="mono">${m.batch}</td><td>${m.shelf}</td><td class="num">${nFmt(m.stock)} pcs</td><td><span class="chip ${m.expDays<0?'danger':m.expDays<=60?'warn':'ok'}">${m.expDays<0?(L()==='bn'?'মেয়াদোত্তীর্ণ — ব্লকড':'Expired — Blocked'):`${nFmt(m.expDays)}d`}</span></td></tr>`).join('')}</tbody></table></div></div>`}
+      : `<div class="card" style="margin-bottom:16px"><div class="table-wrap"><table class="tbl"><thead><tr><th>${L()==='bn'?'পণ্য / ওষুধ':'Product / Medicine'}</th><th>${L()==='bn'?'ব্যাচ':'Batch'}</th><th>${L()==='bn'?'সেলফ':'Shelf'}</th><th>${L()==='bn'?'স্টক':'Stock'}</th><th>${L()==='bn'?'মেয়াদ স্ট্যাটাস':'Expiry Status'}</th></tr></thead><tbody>${filtered.map(m=>`<tr><td><strong>${m.name}</strong>${m.strength?` <span style="font-size:11.5px;color:var(--ink-500)">${m.strength}</span>`:''}</td><td class="mono">${m.batch}</td><td>${m.shelf}</td><td class="num">${formatStockHuman(m)}</td><td>${m.hasExpiry===false?`<span class="chip muted">${L()==='bn'?'মেয়াদ প্রযোজ্য নয়':'No Expiry'}</span>`:`<span class="chip ${m.expDays<0?'danger':m.expDays<=60?'warn':'ok'}">${m.expDays<0?(L()==='bn'?'মেয়াদোত্তীর্ণ — ব্লকড':'Expired — Blocked'):`${nFmt(m.expDays)}d`}</span>`}</td></tr>`).join('')}</tbody></table></div></div>`}
     <div class="card"><h3>${L()==='bn'?'স্টক সমন্বয় / রাইট-অফ ফর্ম':'Stock Adjustment / Write-Off Form'}</h3>
       <form class="form-grid cols-3" onsubmit="adjustStock(event)">
         <div class="f-group"><label>${L()==='bn'?'ওষুধ':'Medicine'}</label><select id="adj-med" class="field-sel">${state.meds.map(m=>`<option value="${m.id}">${m.name} (${m.batch})</option>`).join('')}</select></div>
@@ -803,25 +1953,38 @@ function renderInventory() {
 
 /* ===== 5. PURCHASES & BONUS-PACK WAC ===== */
 function calcWAC() {
+  const medName = document.getElementById('po-med')?.value;
+  const m = state.meds.find(x => x.name === medName) || state.meds[0];
+  const perBox = m ? (m.packMode === 'three_tier' ? m.ups * m.spb : m.spb) : 100;
+  const bLbl = m ? uLbl(m.baseUnit || 'piece') : uLbl('piece');
   const paidBox = +document.getElementById('po-box')?.value || 0;
   const bonus = +document.getElementById('po-bonus')?.value || 0;
   const cost = +document.getElementById('po-cost')?.value || 0;
-  const totalTabs = (paidBox + bonus) * 100;
-  const perTab = totalTabs > 0 ? cost / totalTabs : 0;
+  const totalBase = (paidBox + bonus) * perBox;
+  const perBase = totalBase > 0 ? cost / totalBase : 0;
   const el = document.getElementById('wac-out');
-  if (el) el.innerHTML = `<span>${L()==='bn'?'মোট পিস (বোনাসসহ):':'Total pcs (incl. bonus):'} <strong class="num">${nFmt(totalTabs)}</strong></span><span>${L()==='bn'?'আসল ইউনিট খরচ (WAC):':'True Unit Cost (WAC):'} <strong class="num" style="color:var(--brand-900)">${mFmt(perTab)}/pc · ${mFmt(perTab*10)}/strip</strong></span>`;
+  const secCost = m && m.packMode === 'three_tier' ? ` · ${mFmt(perBase * m.ups)}/${uLbl('strip')}` : '';
+  if (el) el.innerHTML = `<span>${L()==='bn'?`মোট ${bLbl} (বোনাসসহ, ${nFmt(perBox)}/${uLbl('box')}):`:`Total ${bLbl} (incl. bonus, ${perBox}/box):`} <strong class="num">${nFmt(totalBase)}</strong></span><span>${L()==='bn'?'আসল ইউনিট খরচ (WAC):':'True Unit Cost (WAC):'} <strong class="num" style="color:var(--brand-900)">${mFmt(perBase)}/${bLbl}${secCost}</strong></span>`;
 }
 function savePurchase(e) {
   e.preventDefault();
   const sup = document.getElementById('po-sup').value;
   const med = document.getElementById('po-med').value;
+  const m = state.meds.find(x => x.name === med);
+  const perBox = m ? (m.packMode === 'three_tier' ? m.ups * m.spb : m.spb) : 100;
   const paidBox = +document.getElementById('po-box').value || 0;
   const bonus = +document.getElementById('po-bonus').value || 0;
   const cost = +document.getElementById('po-cost').value || 0;
-  const totalTabs = (paidBox + bonus) * 100;
-  const wac = totalTabs>0 ? (cost/totalTabs).toFixed(2) : '0';
-  state.purchases.unshift({po:`GRN-2026-0${89+state.purchases.length}`, sup, med, qty:`${paidBox}+${bonus} bonus box`, wac:`৳${wac}/pc`, total:cost, date:'Now'});
-  toast(L()==='bn'?'ক্রয় ইনভয়েস ও WAC সেভ হয়েছে':'Purchase GRN & WAC saved');
+  const totalBase = (paidBox + bonus) * perBox;
+  const wac = totalBase>0 ? (cost/totalBase).toFixed(2) : '0';
+  const grn = `GRN-2026-0${89+state.purchases.length}`;
+  state.purchases.unshift({po:grn, sup, med, qty:`${paidBox}+${bonus} bonus box`, wac:`৳${wac}/${uLbl(m?.baseUnit||'piece')}`, total:cost, date:'Now'});
+  if (m && totalBase > 0) {
+    m.stock += totalBase;
+    m.buyCost = pRound(Number(wac));
+    state.movements.unshift({ts:'Now', med:m.name, batch:m.batch||'GRN', type:'PURCHASE_IN', qty:+totalBase, note:`${grn} (${paidBox}+${bonus} bonus)`});
+  }
+  toast(L()==='bn'?'ক্রয় ইনভয়েস, স্টক ও WAC সেভ হয়েছে':'Purchase GRN, stock & WAC saved');
   renderPurchases();
 }
 function renderPurchases() {
@@ -830,7 +1993,7 @@ function renderPurchases() {
     <div class="card" style="margin-bottom:16px"><h3>${L()==='bn'?'নতুন ক্রয় / GRN এন্ট্রি':'New Purchase / GRN'}</h3>
       <form class="form-grid cols-3" onsubmit="savePurchase(event)">
         <div class="f-group"><label>${L()==='bn'?'সাপ্লায়ার':'Supplier'}</label><select id="po-sup" class="field-sel">${state.suppliers.map(s=>`<option>${s.name}</option>`).join('')}</select></div>
-        <div class="f-group"><label>${L()==='bn'?'ওষুধ':'Medicine'}</label><select id="po-med" class="field-sel">${state.meds.map(m=>`<option>${m.name}</option>`).join('')}</select></div>
+        <div class="f-group"><label>${L()==='bn'?'পণ্য / ওষুধ':'Medicine / Product'}</label><select id="po-med" class="field-sel" onchange="calcWAC()">${state.meds.map(m=>`<option>${m.name}</option>`).join('')}</select></div>
         <div class="f-group"><label>${L()==='bn'?'মোট বিল (৳)':'Total Bill (৳)'}</label><input id="po-cost" type="number" class="field-in num" value="1000" oninput="calcWAC()" /></div>
         <div class="f-group"><label>${L()==='bn'?'ক্রয় বক্স':'Paid Boxes'}</label><input id="po-box" type="number" class="field-in num" value="10" oninput="calcWAC()" /></div>
         <div class="f-group"><label>${L()==='bn'?'বোনাস বক্স':'Bonus Boxes'}</label><input id="po-bonus" type="number" class="field-in num" value="1" oninput="calcWAC()" /></div>
@@ -1007,23 +2170,23 @@ function openOutboxModal() {
 }
 
 /* ===== EVENTS ===== */
-document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; renderChrome(); renderCurrent(); }));
+document.querySelectorAll('.lang-btn').forEach(b => b.addEventListener('click', () => { if (state.view==='products') capturePfDraft(); state.lang = b.dataset.lang; renderChrome(); renderCurrent(); }));
 document.getElementById('pos-search').addEventListener('input', e => { state.posQuery = e.target.value; renderPOS(); });
 document.getElementById('pos-search').addEventListener('keydown', e => {
-  if (e.key !== 'Enter') return;
-  const val = e.target.value.trim();
-  const hit = state.meds.find(m => m.barcode && m.barcode === val);
-  if (hit && hit.expDays >= 0 && hit.stock > 0) {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const val = e.target.value.trim().toLowerCase();
+  const hit = PROD_INDEX.byBarcode.get(val);
+  if (hit && (hit.hasExpiry === false || hit.expDays >= 0) && hit.stock > 0) {
     e.preventDefault(); addCart(hit.id); e.target.value = ''; state.posQuery = ''; renderPOS();
     toast(L()==='bn'?`স্ক্যান ম্যাচ: ${hit.name} যোগ হয়েছে`:`Scan match: ${hit.name} added`);
   }
 });
 document.querySelectorAll('.modal-bg').forEach(bg => bg.addEventListener('click', e => { if (e.target===bg) bg.classList.remove('open'); }));
 document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { ['pay-modal','receipt-modal','outbox-modal','stock-in-modal'].forEach(closeModal); return; }
   if (state.view !== 'pos') return;
   if (e.key === 'F2') { e.preventDefault(); document.getElementById('pos-search').focus(); }
   if (e.key === 'F9') { e.preventDefault(); openPayModal(); }
-  if (e.key === 'Escape') ['pay-modal','receipt-modal','outbox-modal'].forEach(closeModal);
 });
 
 renderChrome();

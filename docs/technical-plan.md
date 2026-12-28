@@ -135,22 +135,48 @@ global_medicines (                       -- Shared read-only master catalog sync
 )
 -- Index: CREATE INDEX idx_gm_trgm ON global_medicines USING gin (brand_name gin_trgm_ops, generic_name gin_trgm_ops);
 
-org_products (                           -- Per-org overrides & non-medicine items (cosmetics/surgicals)
+org_products (                           -- Unified per-org catalog: medicines + cosmetics/OTC + surgical/devices
   id, org_id, global_medicine_id NULL,
-  brand_name, generic_name, category, manufacturer, barcode,
+  product_type DEFAULT 'medicine',       -- 'medicine' | 'cosmetics' | 'surgical'
+  brand_name, generic_name NULL,         -- NULL for non-medicine cosmetics/surgical items
+  dosage_form,                           -- 'Tablet'|'Capsule'|'Syrup'|'Cream'|'Injection'|'Drops'|'Inhaler'|'Sachet'|'Bottle'|'Tube'|'Piece'|'Pack'|'Jar'
+  strength_or_size NULL,                 -- '500mg+65mg', '60 ml', '10 gm', 'Medium 24pcs', '5 ml'
+  category, manufacturer, default_supplier_id NULL REFERENCES suppliers(id),
+  rx_type NULL,                          -- 'otc' | 'rx' | 'narcotic' | NULL
+  barcode NULL,
   barcode_source,                        -- 'manufacturer' | 'auto_generated' | NULL (ready for Phase 2 stickers!)
-  units_per_strip, strips_per_box,
-  default_sale_paisa_per_unit, reorder_level_units,
+  pack_mode DEFAULT 'three_tier',        -- 'three_tier' (Box->Strip->Piece) | 'single_tier' (Box/Carton->Bottle/Tube/Vial/Piece)
+  base_unit DEFAULT 'piece',             -- 'piece'|'bottle'|'tube'|'vial'|'inhaler'|'sachet'|'drop'|'pack'|'jar'
+  units_per_strip DEFAULT 10,            -- 1 when pack_mode = 'single_tier'
+  strips_per_box DEFAULT 10,             -- units per wholesale box/carton when pack_mode = 'single_tier' (1 if bought singly)
+  allow_loose_sale BOOLEAN DEFAULT true, -- false for syrups/creams/sealed packs
+  track_expiry BOOLEAN DEFAULT true,     -- false for durable devices (e.g. BP machine, digital thermometer)
+  default_sale_paisa_per_unit,           -- base unit MRP in integer paisa
+  strip_mrp_paisa NULL, box_mrp_paisa NULL,
+  reorder_level_units DEFAULT 10, shelf_location NULL,
   is_active, updated_at, deleted_at, server_seq
 )
+-- Indexes for <15ms duplicate check & search across 30k+ SKUs:
+-- CREATE UNIQUE INDEX uq_org_prod_barcode ON org_products (org_id, lower(barcode)) WHERE barcode IS NOT NULL AND deleted_at IS NULL;
+-- CREATE UNIQUE INDEX uq_org_prod_identity ON org_products (org_id, lower(brand_name), lower(COALESCE(strength_or_size,'')), lower(dosage_form)) WHERE deleted_at IS NULL;
+-- CREATE INDEX idx_org_prod_trgm ON org_products USING gin ((brand_name || ' ' || COALESCE(generic_name,'') || ' ' || COALESCE(manufacturer,'')) gin_trgm_ops);
 
 -- 3. BATCHES & APPEND-ONLY INVENTORY LEDGER (FEFO + Conflict-Safe!)
 product_batches (
-  id, org_id, branch_id, product_id,
+  id, org_id, branch_id, product_id, supplier_id NULL REFERENCES suppliers(id),
   batch_no, expiry_date DATE,            -- Hard-blocked at POS if < today!
   purchase_cost_paisa_per_unit,          -- Includes bonus-pack weighted average cost (WAC)
   mrp_paisa_per_unit, shelf_location,
   created_at, updated_at, server_seq
+)
+
+file_attachments (                       -- Decoupled R2/S3 metadata ONLY (never store raw blobs in Postgres!)
+  id, org_id, entity_type,               -- 'product' | 'purchase' | 'stock_movement'
+  entity_id UUID NOT NULL,
+  file_name, mime_type,                  -- Allowlist: image/jpeg | image/png | image/webp | application/pdf (<= 5MB)
+  size_bytes INTEGER, storage_key, thumb_key NULL,
+  upload_status DEFAULT 'uploaded',      -- 'pending_upload' (offline queue) | 'uploaded'
+  uploaded_by, created_at
 )
 
 stock_movements (                        -- APPEND-ONLY! Never overwrite qty blindly from offline clients
@@ -179,7 +205,7 @@ sales (
 
 sale_items (
   id, sale_id, product_id, batch_id,
-  unit_sold,                             -- 'piece' | 'strip' | 'box'
+  unit_sold,                             -- 'piece' (maps to product.base_unit: pc/bottle/tube/vial/sachet/pack) | 'strip' | 'box'
   qty_sold_display, qty_base_units,
   unit_price_paisa, cost_paisa_snapshot, line_discount_paisa, line_total_paisa
 )
@@ -266,8 +292,11 @@ Simple, battle-tested **Outbox Push + Monotonic Cursor Pull** (no fragile CRDT c
 
 ## 6. Key Pharmacy Business Logic (`packages/business-logic`)
 
-1. **Multi-Unit Conversion & Bonus-Pack Costing:**  
-   Example: Buy `10 + 1 bonus` boxes (10 strips/box, 10 tabs/strip) for `৳1,000` total → total received = `1,100 tabs` → unit cost = `90.9 paisa/tab` (`Weighted Average Cost` recalculated atomically!). Sell `5 tabs` = `5 base units`, `2 strips` = `20 base units`, `1 box` = `100 base units`.
+1. **Multi-Unit Conversion, Pack Modes & Bonus-Pack Costing:**  
+   - **3-Tier (`three_tier` — Tablets/Capsules):** `Box → Strip (পাতা) → Piece (পিস)` (e.g. `10×10 = 100 pcs` or MedEx `12×11 = 132 pcs`). `allow_loose_sale` controls whether cashiers can break strips.
+   - **2-Tier (`single_tier` — Syrups/Bottles, Creams/Tubes, Vials, Inhalers, Sachets, Cosmetics & Surgicals):** `Box/Carton → Base Sellable Unit (bottle / tube / vial / inhaler / sachet / piece / pack / jar)` with `units_per_strip = 1` (hides strip controls everywhere in forms and POS cart).
+   - **Bonus-Pack WAC:** Buy `10 + 1 bonus` boxes (`10 strips/box × 10 tabs/strip`) for `৳1,000` total → `1,100 base units` → unit cost = `90.9 paisa/tab` (`Weighted Average Cost` recalculated atomically!). Sell `5 tabs` = `5 base units`, `2 strips` = `20 base units`, `1 box` = `100 base units`.
+   - **Live Duplicate Guard & Quick Stock-In:** Before creating a product, check O(1) local `barcodeMap` + normalized `(brand_name, strength_or_size, dosage_form)` offline in `<2ms` (backed by unique partial indexes in Postgres). Existing matches surface an inline **`+ Add Stock (Quick Stock-In)`** action that appends an immutable `stock_movements` (`PURCHASE_IN` or `OPENING`) row in natural Box/Strip/Base units — never creating duplicate SKUs or overwriting `stock_qty` directly.
 2. **FEFO Auto-Selection:**  
    Sorts available batches by `expiry_date ASC` excluding `expiry_date < today`. Splits line items automatically across 2 batches if the earliest batch only has 4 tabs and the customer wants 10!
 3. **Hard Expiry Block:**  

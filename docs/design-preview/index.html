@@ -122,6 +122,9 @@
       radial-gradient(680px 460px at 78% 26%, rgba(41,171,226,.085), rgba(41,171,226,0) 72%),
       radial-gradient(560px 400px at 16% 64%, rgba(201,74,56,.04), rgba(201,74,56,0) 70%);
   }
+  /* clip (not hidden): no scroll container, so every position:sticky inside keeps working,
+     while the tilted multi-branch sheet can never create sideways scrolling */
+  #surface-marketing { overflow-x: clip; }
   #surface-marketing > section, #surface-marketing > footer { position: relative; z-index: 1; }
   #surface-marketing > .site-nav { position: sticky; z-index: 120; }
 
@@ -151,25 +154,21 @@
 
   /* Neighbouring text follows backdrop darkness via --tdk (0 → 1). Set only on #sec-features / #sec-branches,
      quantised, and deliberately WITHOUT css transitions (transitions lag behind scroll and cause flicker). */
-  #sec-features, #sec-branches { --tdk: 0; }
-  #sec-features .section-title, #sec-features .pillar-lead h3, #sec-features .spec-row h5,
-  #sec-branches .section-title {
+  #sec-features { --tdk: 0; }
+  #sec-features .section-title, #sec-features .pillar-lead h3, #sec-features .spec-row h5 {
     color: color-mix(in srgb, var(--ink-900), #FFFFFF calc(var(--tdk) * 100%));
   }
   #sec-features .pillar-lead p, #sec-features .spec-row p,
-  #sec-features .pillar-tab:not(.active):not(:hover),
-  #sec-branches .section-sub,
-  #sec-branches .mb-tab:not(.active):not(:hover) {
+  #sec-features .pillar-tab:not(.active):not(:hover) {
     color: color-mix(in srgb, var(--ink-500), #CBD5E1 calc(var(--tdk) * 100%));
   }
-  #sec-features .sec-index, #sec-branches .sec-index {
+  #sec-features .sec-index {
     color: color-mix(in srgb, var(--brand-700), var(--gold-400) calc(var(--tdk) * 100%));
   }
-  #sec-features .spec-list, #sec-features .spec-row, #sec-features .pillar-tabs-wrap,
-  #sec-branches .mb-tabs, #sec-branches .mb-tab {
+  #sec-features .spec-list, #sec-features .spec-row, #sec-features .pillar-tabs-wrap {
     border-color: color-mix(in srgb, var(--border), rgba(255,255,255,.16) calc(var(--tdk) * 100%));
   }
-  #sec-features .pillar-tab, #sec-branches .mb-tab { transition: padding .18s var(--ease-out), background-color .18s; }
+  #sec-features .pillar-tab { transition: padding .18s var(--ease-out), background-color .18s; }
   @media (prefers-reduced-motion: reduce) {
     .theme-layer { display: none; }
   }
@@ -563,7 +562,10 @@
   }
   /* Total scroll length = 100vh pinned view + ~82vh per phone screen (4 screens).
      overflow-y stays VISIBLE: clipping it hard-cut the phone's big soft shadow into a visible rectangle (seam). */
-  .and-pin { height: 430vh; overflow-x: clip; overflow-y: visible; }
+  /* +100vh at the end: the multi-branch sheet slides up over the still-pinned last phone screen. */
+  .and-pin { height: 530vh; overflow-x: clip; overflow-y: visible; }
+  .and-cover-shade { position: absolute; inset: 0; background: #040814; opacity: 0; pointer-events: none; z-index: 3; }
+  #sec-android .android-grid { transform-origin: 50% 40%; will-change: transform; }
   .and-sticky {
     position: sticky; top: 0;
     height: 100vh; min-height: 660px;
@@ -742,19 +744,148 @@
     .phone-float-chip, .as-caret { animation: none; }
   }
 
-  /* ===== MULTI-BRANCH HUB ===== */
-  .mb-layout { display: grid; grid-template-columns: 290px 1fr; gap: 36px; align-items: start; margin-top: 32px; }
-  @media (max-width: 900px) { .mb-layout { grid-template-columns: 1fr; } }
-  .mb-tabs { display: flex; flex-direction: column; border-top: 1px solid var(--border); }
-  .mb-tab {
-    text-align: left; padding: 15px 12px; font-size: 14.5px; font-weight: 600;
-    border-bottom: 1px solid var(--border); color: var(--ink-500);
-    display: flex; align-items: center; gap: 10px; transition: .18s var(--ease-out);
-    border-left: 2.5px solid transparent;
+  /* ===== MULTI-BRANCH: AN OPAQUE SHEET THAT RISES OVER THE PINNED ANDROID CHAPTER,
+     THEN FIVE EQUAL-SIZE SCREENSHOT CARDS THAT STACK WITH THEIR TITLE STRIPS STILL VISIBLE ===== */
+  #surface-marketing > #sec-branches { z-index: 3; }
+  .mb-sheet {
+    --sheet-bg: #F3F0EA;
+    margin-top: -100vh;
+    padding: 112px 0 120px;
+    background: var(--sheet-bg);
+    border-radius: 40px 40px 0 0;
+    box-shadow: 0 -40px 90px -34px rgba(2,6,18,.62);
+    transform-origin: 0 0;   /* tilt pivots on the leading top-left corner, so the sheet's top edge never jumps */
   }
-  .mb-tab:hover { color: var(--ink-900); padding-left: 16px; }
-  .mb-tab.active { color: var(--brand-700); border-left-color: var(--brand-700); background: var(--brand-50); padding-left: 16px; }
-  .mb-panel { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 26px; box-shadow: var(--shadow-paper); animation: hero-rise .3s var(--ease-out); }
+  .mb-sheet.paper-grain::before { border-radius: inherit; }
+  .mb-sheet::after {
+    content: ""; position: absolute; top: 14px; left: 50%; width: 46px; height: 4px; margin-left: -23px;
+    border-radius: 4px; background: rgba(15,23,43,.13); z-index: 2; pointer-events: none;
+  }
+  .mb-head { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(320px, .7fr); gap: 64px; align-items: end; margin-bottom: 64px; }
+  .mb-head .section-sub { margin-bottom: 0; }
+  .mb-live { background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 16px 20px 18px; box-shadow: var(--shadow-paper); }
+  .mb-live-head { display: flex; align-items: center; gap: 9px; font-size: 12.5px; font-weight: 700; color: var(--ink-500); padding-bottom: 6px; }
+  .mb-live-dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: var(--ok-fg); flex-shrink: 0; }
+  .mb-live-dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid var(--ok-fg); opacity: 0; animation: ping-soft 2.6s ease-out infinite; }
+  .mb-live-row { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--sunken); font-size: 14px; }
+  .mb-live-row .nm { font-weight: 600; color: var(--ink-900); }
+  .mb-live-row strong { min-width: 86px; text-align: right; font-size: 14px; color: var(--ink-900); }
+  .mb-live-st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .mb-live-st i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .mb-live-st.ok { color: var(--ok-fg); }
+  .mb-live-st.warn { color: var(--warn-fg); }
+  .mb-live-total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 12px; font-size: 13px; color: var(--ink-500); }
+  .mb-live-total strong { font-size: 21px; color: var(--ink-900); letter-spacing: -.01em; }
+
+  .mb-stack {
+    --n: 5;
+    --mb-peek: 56px;
+    --mb-top: calc(var(--preview-bar-h, 50px) + 64px + 20px);
+    --mb-h: clamp(440px, calc(100vh - var(--mb-top) - 4 * var(--mb-peek) - 28px), 640px);
+    --mb-gap: 16vh;
+    position: relative;
+  }
+  .mb-card {
+    position: sticky; top: calc(var(--mb-top) + var(--i, 0) * var(--mb-peek));
+    height: var(--mb-h);
+    /* Spacing lives in margin-top. margin-bottom tops every card up to the SAME margin-box bottom
+       (sticky top + height + margin-bottom), so all cards reach the end of the stack at the same
+       scroll position and the finished stack leaves as one piece instead of peeling off card by card. */
+    margin-top: var(--mb-gap);
+    margin-bottom: calc((var(--n) - 1 - var(--i, 0)) * var(--mb-peek));
+    display: flex; flex-direction: column;
+    background: #fff; border: 1px solid var(--border); border-radius: 22px; overflow: hidden;
+    box-shadow: 0 -14px 32px -22px rgba(15,23,43,.34), 0 34px 64px -40px rgba(15,23,43,.30);
+    transform-origin: 50% 0; will-change: transform;
+  }
+  .mb-card:first-of-type { margin-top: 0; }
+  .mb-stack-end { height: 14vh; }
+  .mb-card-head {
+    position: relative; height: var(--mb-peek); flex-shrink: 0;
+    display: flex; align-items: center; gap: 12px; padding: 0 18px 0 14px;
+    background: #fff; border-bottom: 1px solid var(--border);
+  }
+  .mb-card-ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--brand-100); color: var(--brand-900); flex-shrink: 0; }
+  .mb-card-title { flex: 1; min-width: 0; font-size: 16px; font-weight: 700; color: var(--ink-900); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mb-card-title button { font: inherit; color: inherit; text-align: left; padding: 0; }
+  .mb-card-title button::after { content: ""; position: absolute; inset: 0; z-index: 1; }
+  .mb-card-title button:focus-visible { outline: none; }
+  .mb-card-title button:focus-visible::after { outline: 2px solid var(--brand-700); outline-offset: -3px; border-radius: 22px 22px 0 0; }
+  .mb-card-tag { font-size: 12px; font-weight: 600; color: var(--ink-500); padding: 4px 11px; border-radius: 999px; background: var(--canvas); border: 1px solid var(--border); white-space: nowrap; }
+  .mb-card-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(260px, .37fr) minmax(0, 1fr); }
+  .mb-card-copy { padding: 26px 30px 24px; display: flex; flex-direction: column; gap: 18px; min-height: 0; overflow: hidden; }
+  .mb-card-lead { font-size: 15.5px; line-height: 1.65; color: var(--ink-700); }
+  .mb-card-pts { list-style: none; border-top: 1px solid var(--border); }
+  .mb-card-pts li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 14px; line-height: 1.5; color: var(--ink-700); }
+  .mb-card-pts svg { color: var(--brand-700); margin-top: 3px; }
+  .mb-card-stat { margin-top: auto; }
+  .mb-card-stat strong { display: block; font-size: clamp(26px, 2.3vw, 34px); font-weight: 800; color: var(--ink-900); letter-spacing: -.02em; line-height: 1.15; }
+  .mb-card-stat span { font-size: 13px; color: var(--ink-500); }
+  .mb-shot-stage {
+    position: relative; min-height: 0; overflow: hidden; padding: 26px 0 0 28px;
+    background: linear-gradient(155deg, #EAF4FA 0%, #F3F8FB 52%, #F6F2EC 100%);
+    border-left: 1px solid var(--border);
+  }
+  .mb-shot {
+    height: 100%; display: flex; flex-direction: column; overflow: hidden;
+    background: #fff; border: 1px solid rgba(15,23,43,.10); border-right: 0; border-bottom: 0;
+    border-radius: 14px 0 0 0; box-shadow: -14px 20px 44px -28px rgba(15,23,43,.38);
+  }
+  .mb-shot-bar { height: 34px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 0 14px; background: var(--brand-50); border-bottom: 1px solid var(--border); font-size: 11.5px; color: var(--ink-500); }
+  .mb-shot-bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--border-hi); }
+  .mb-shot-bar i:nth-child(1) { background: #E5988C; }
+  .mb-shot-bar i:nth-child(2) { background: #E9C77B; }
+  .mb-shot-bar i:nth-child(3) { background: #7EC3A4; }
+  .mb-shot-url { margin-left: 10px; padding: 2px 10px; border-radius: 6px; background: #fff; border: 1px solid var(--border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mb-shot-canvas {
+    flex: 1; min-height: 0; overflow: hidden; padding: 20px 24px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+            mask-image: linear-gradient(to bottom, #000 calc(100% - 44px), transparent);
+  }
+  .mb-shot-canvas .mb-kpis { gap: 12px; margin-bottom: 16px; padding-bottom: 14px; }
+  .mb-shot-canvas .mb-kpi strong { font-size: 19px; }
+  .mb-card-shade { position: absolute; inset: 0; background: var(--sheet-bg, #F3F0EA); opacity: 0; pointer-events: none; z-index: 2; }
+  .mb-foot { display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap; margin-top: 56px; padding-top: 26px; border-top: 1px solid var(--border-hi); }
+  .mb-foot p { font-size: 15px; color: var(--ink-500); max-width: 560px; }
+  .mb-foot-ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  @media (max-width: 960px) {
+    .mb-head { grid-template-columns: 1fr; gap: 30px; margin-bottom: 44px; }
+  }
+  /* 1366×768-class laptops: slimmer title strips so all five cards still fit when fully stacked */
+  @media (max-height: 820px) {
+    .mb-stack {
+      --mb-peek: 46px;
+      --mb-top: calc(var(--preview-bar-h, 50px) + 64px + 12px);
+      --mb-h: clamp(380px, calc(100vh - var(--mb-top) - 4 * var(--mb-peek) - 18px), 640px);
+    }
+    .mb-card-ico { width: 28px; height: 28px; }
+    .mb-card-title { font-size: 15px; }
+    .mb-card-copy { padding: 20px 26px; gap: 14px; }
+    .mb-card-lead { font-size: 14.5px; }
+    .mb-card-pts li { padding: 8px 0; font-size: 13.5px; }
+  }
+  @media (max-height: 740px) { .mb-card-pts { display: none; } }
+  /* Phones and short laptop screens: no stacking (cards simply flow), screenshot under the copy */
+  @media (max-width: 860px), (max-height: 680px) {
+    .mb-card { position: relative; top: auto; height: auto; margin-top: 0; margin-bottom: 18px; will-change: auto; }
+    .mb-card-body { grid-template-columns: 1fr; }
+    .mb-card-copy { overflow: visible; }
+    .mb-card-stat { margin-top: 4px; }
+    .mb-shot-stage { border-left: 0; border-top: 1px solid var(--border); padding: 18px 0 0 18px; height: 400px; }
+    .mb-shot-canvas { overflow: auto; -webkit-mask-image: none; mask-image: none; }
+    .mb-stack-end { display: none; }
+  }
+  @media (max-width: 860px) {
+    .mb-sheet { border-radius: 28px 28px 0 0; padding: 80px 0 88px; }
+    .mb-card-head { height: auto; min-height: 56px; padding: 10px 14px; flex-wrap: wrap; }
+    .mb-card-title { white-space: normal; }
+    .mb-card-copy { padding: 20px 18px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mb-sheet { margin-top: 0; }
+    .mb-live-dot::after { animation: none; }
+  }
   .mb-kpis { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 20px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
   @media (max-width: 640px) { .mb-kpis { grid-template-columns: 1fr 1fr; } }
   .mb-kpi span { font-size: 12px; color: var(--ink-500); font-weight: 500; }
@@ -771,58 +902,95 @@
   .bar-fill { height: 100%; background: var(--chart-blue-h); border-radius: 999px; transition: width .5s var(--ease-out); }
   .transfer-strip { margin-top: 16px; padding: 11px 14px; border-radius: 10px; background: var(--brand-50); border: 1px solid var(--brand-100); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px; }
 
-  /* ===== PRICING (EDITORIAL HEADER + TILTED CASH MEMO + ELEVATED YEARLY) ===== */
-  .pricing-top { display: grid; grid-template-columns: 1.2fr .8fr; gap: 48px; align-items: center; margin-bottom: 84px; }
-  @media (max-width: 860px) { .pricing-top { grid-template-columns: 1fr; gap: 36px; margin-bottom: 54px; } }
-  .cashmemo-slot { display: flex; justify-content: flex-end; padding: 8px 6px 14px; will-change: transform; }
-  @media (max-width: 860px) { .cashmemo-slot { justify-content: flex-start; padding-left: 0; } }
-  .cashmemo-card {
-    background: #FFFDF8; border: 1px solid var(--border-hi); border-radius: 4px;
-    padding: 20px 22px 24px; box-shadow: var(--shadow-paper);
-    transform: rotate(-2.2deg); will-change: transform, opacity; position: relative; max-width: 380px; width: 100%;
-    transition: box-shadow .28s var(--ease-out);
+  /* ===== PRICING: A THERMAL RECEIPT PRINTER THAT PRINTS THE TRIAL MEMO AS YOU SCROLL,
+     AND A CARD DECK THAT SPLITS WITH SCROLL, THEN SNAPS OPEN WHEN FULLY IN VIEW ===== */
+  .pricing-top { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; align-items: start; margin-bottom: 76px; }
+  @media (max-width: 860px) { .pricing-top { grid-template-columns: 1fr; gap: 36px; margin-bottom: 52px; } }
+  .pricing-copy { padding-top: 56px; }
+  @media (max-width: 860px) { .pricing-copy { padding-top: 0; } }
+
+  .memo-printer { position: relative; width: min(100%, 376px); margin-left: auto; }
+  @media (max-width: 860px) { .memo-printer { margin: 0 auto; } }
+  .mp-device {
+    position: relative; z-index: 2; height: 62px; border-radius: 16px 16px 12px 12px;
+    background: linear-gradient(180deg, #27374F 0%, #142038 56%, #0B1222 100%);
+    box-shadow: 0 1px 0 rgba(255,255,255,.12) inset, 0 -1px 0 rgba(0,0,0,.45) inset, 0 22px 38px -20px rgba(15,23,43,.62);
+    display: flex; align-items: center; gap: 10px; padding: 0 18px 14px;
   }
-  .cashmemo-card:hover { box-shadow: 0 2px 4px rgba(15,23,43,.06), 0 22px 46px -18px rgba(15,23,43,.22); }
-  .js-anim .cashmemo-slot .cashmemo-card {
-    opacity: 0;
-    transform: translate3d(0, -110px, 0) rotate(-7.5deg) scale(.97);
+  .mp-led { width: 7px; height: 7px; border-radius: 50%; background: #34D399; box-shadow: 0 0 0 3px rgba(52,211,153,.18); flex-shrink: 0; }
+  .memo-printer.is-printing .mp-led { background: var(--gold-400); box-shadow: 0 0 0 3px rgba(242,201,76,.22); animation: led-blink .42s steps(1) infinite; }
+  @keyframes led-blink { 50% { opacity: .22; } }
+  .mp-brand { font-size: 10.5px; letter-spacing: .12em; color: rgba(241,245,249,.56); }
+  .mp-btn {
+    margin-left: auto; width: 30px; height: 10px; border-radius: 5px;
+    background: linear-gradient(180deg, rgba(255,255,255,.18), rgba(255,255,255,.07));
+    box-shadow: 0 1px 0 rgba(255,255,255,.1) inset, 0 1px 2px rgba(0,0,0,.35);
   }
-  .js-anim .cashmemo-slot.memo-dropped .cashmemo-card {
-    animation: memo-drop .92s cubic-bezier(.22,1,.36,1) both;
+  .mp-slot {
+    position: absolute; left: 16px; right: 16px; bottom: 9px; height: 7px; border-radius: 3.5px;
+    background: #04070D;
+    box-shadow: inset 0 2px 3px rgba(0,0,0,.78), 0 1px 0 rgba(255,255,255,.07);
   }
-  .js-anim .cashmemo-slot .stamp { opacity: 0; }
-  .js-anim .cashmemo-slot.memo-dropped .stamp {
-    animation: memo-stamp .38s cubic-bezier(.22,1,.36,1) .74s both;
+  .mp-slot::after {
+    content: ""; position: absolute; left: 8px; right: 8px; bottom: 1px; height: 2px;
+    background: repeating-linear-gradient(90deg, rgba(148,163,184,.28) 0 2px, transparent 2px 5px);
   }
-  @keyframes memo-drop {
-    0%   { opacity: 0; transform: translate3d(0, -110px, 0) rotate(-7.5deg) scale(.97); box-shadow: 0 28px 48px -20px rgba(15,23,43,.16); }
-    38%  { opacity: 1; }
-    68%  { opacity: 1; transform: translate3d(0, 10px, 0) rotate(-.8deg) scale(1.008); box-shadow: 0 6px 14px -8px rgba(15,23,43,.16); }
-    84%  { opacity: 1; transform: translate3d(0, -3px, 0) rotate(-2.5deg) scale(1); }
-    100% { opacity: 1; transform: translate3d(0, 0, 0) rotate(-2.2deg) scale(1); box-shadow: var(--shadow-paper); }
+  /* Only the TOP is clipped (paper hides inside the printer); shadow, zig-zag edge and stamp stay free */
+  .mp-feed { position: relative; z-index: 1; margin: -13px 24px 0; clip-path: inset(0 -60px -80px -60px); }
+  .mp-swing { transform-origin: 50% 0; }
+  .memo-printer.is-printed .mp-swing { animation: paper-settle 1.5s cubic-bezier(.3,.7,.3,1) both; }
+  @keyframes paper-settle {
+    0% { transform: rotate(0deg); } 28% { transform: rotate(-2.4deg); } 58% { transform: rotate(1.1deg); } 100% { transform: rotate(-.6deg); }
   }
-  @keyframes memo-stamp {
-    0%   { opacity: 0; transform: scale(1.48) rotate(-14deg); }
-    65%  { opacity: 1; transform: scale(.93) rotate(-5deg); }
-    100% { opacity: 1; transform: scale(1) rotate(-6deg); }
+  .mp-paper {
+    position: relative; padding: 26px 22px 20px; background: #FFFDF8; color: #1C1917;
+    font-size: 12.5px; line-height: 1.5;
+    box-shadow: 0 1px 0 rgba(15,23,43,.04), 0 26px 44px -26px rgba(15,23,43,.32);
+    will-change: transform;
   }
-  @media (prefers-reduced-motion: reduce) {
-    .cashmemo-slot { transform: none !important; }
-    .js-anim .cashmemo-slot .cashmemo-card,
-    .js-anim .cashmemo-slot.memo-dropped .cashmemo-card { opacity: 1; transform: rotate(-2.2deg); animation: none; }
-    .js-anim .cashmemo-slot .stamp,
-    .js-anim .cashmemo-slot.memo-dropped .stamp { opacity: 1; transform: rotate(-6deg); animation: none; }
-  }
-  @media (max-width: 860px) { .cashmemo-card { transform: rotate(-1deg); } }
-  .cashmemo-card::after {
+  .mp-paper::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 18px; background: linear-gradient(rgba(15,23,43,.18), rgba(15,23,43,0)); pointer-events: none; }
+  .mp-paper::after {
     content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px;
     background: linear-gradient(135deg, #FFFDF8 33.3%, transparent 33.3%), linear-gradient(225deg, #FFFDF8 33.3%, transparent 33.3%);
     background-size: 10px 6px;
   }
+  .mp-head { text-align: center; padding-bottom: 12px; border-bottom: 1px dashed #B8B2A6; display: flex; flex-direction: column; gap: 1px; }
+  .mp-shop { font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+  .mp-head > span { font-size: 12px; color: #57534E; }
+  .mp-meta { margin-top: 6px; font-size: 11px !important; letter-spacing: .06em; color: #78716C !important; }
+  .mp-rows { display: flex; flex-direction: column; gap: 7px; padding: 12px 0; border-bottom: 1px dashed #B8B2A6; }
+  .mp-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .mp-row b { font-weight: 700; white-space: nowrap; }
+  .mp-total { display: flex; justify-content: space-between; align-items: baseline; padding: 11px 0 9px; border-bottom: 2px solid #1C1917; font-size: 16px; font-weight: 800; }
+  .mp-total b { font-size: 21px; color: var(--ok-fg); }
+  .mp-stamp-zone { display: flex; justify-content: center; padding: 14px 0 4px; }
+  .mp-pay { padding-top: 8px; font-size: 11.5px; color: #57534E; text-align: center; }
+  .mp-barcode {
+    height: 34px; margin: 11px 10px 6px;
+    background: repeating-linear-gradient(90deg, #1C1917 0 2px, transparent 2px 4px, #1C1917 4px 5px, transparent 5px 8px, #1C1917 8px 11px, transparent 11px 12px, #1C1917 12px 13px, transparent 13px 16px);
+  }
+  .mp-thanks { text-align: center; font-size: 11.5px; font-weight: 600; letter-spacing: .02em; }
   .stamp {
     display: inline-block; border: 2px solid var(--coral-600); color: var(--coral-600);
     font-weight: 800; font-size: 12px; padding: 4px 10px; border-radius: 5px;
     transform: rotate(-6deg); letter-spacing: .03em; background: rgba(201,74,56,.06);
+  }
+  .mp-stamp {
+    position: relative; font-size: 13.5px; padding: 6px 14px;
+    border-width: 2.5px; border-radius: 7px; background: rgba(201,74,56,.04);
+    outline: 1px solid rgba(201,74,56,.38); outline-offset: -4px;
+    mix-blend-mode: multiply; opacity: 0; transform: rotate(-12deg) scale(1.55);
+  }
+  .memo-printer.is-printed .mp-stamp { animation: memo-stamp .42s cubic-bezier(.22,1,.36,1) .28s both; }
+  @keyframes memo-stamp {
+    0%   { opacity: 0; transform: rotate(-15deg) scale(1.55); }
+    62%  { opacity: .96; transform: rotate(-4.5deg) scale(.92); }
+    100% { opacity: .94; transform: rotate(-5.5deg) scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .memo-printer .mp-swing, .memo-printer .mp-led { animation: none !important; }
+    .memo-printer .mp-stamp { animation: none !important; opacity: .94; transform: rotate(-5.5deg); }
+    .mp-paper { transform: none !important; }
   }
   .pricing-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; align-items: stretch; }
   @media (max-width: 920px) { .pricing-grid { grid-template-columns: 1fr; } }
@@ -840,17 +1008,18 @@
   .plan-help-left p { font-size: 13.5px; color: var(--ink-500); line-height: 1.5; }
   @media (max-width: 640px) { .plan-help-bar { flex-direction: column; align-items: stretch; } }
   .price-card {
+    position: relative;
     background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 34px 30px;
     display: flex; flex-direction: column; transition: transform .25s var(--ease-out), box-shadow .25s;
   }
   .price-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-paper); }
   .price-card.featured {
     background: var(--brand-950); color: #fff; border-color: var(--brand-950);
-    box-shadow: var(--shadow-lift); transform: translateY(-10px);
+    box-shadow: var(--shadow-lift); transform: translateY(-10px); z-index: 3;
   }
-  .js-anim .price-card.featured.reveal.in-view { transform: translateY(-10px); }
-  .price-card.featured:hover, .js-anim .price-card.featured.reveal.in-view:hover { transform: translateY(-14px); }
-  @media (max-width: 920px) { .price-card.featured, .price-card.featured:hover, .js-anim .price-card.featured.reveal.in-view, .js-anim .price-card.featured.reveal.in-view:hover { transform: none; } }
+  .price-card.featured::before { content: ""; position: absolute; left: 30px; right: 30px; top: -1px; height: 3px; border-radius: 0 0 3px 3px; background: var(--gold-400); }
+  .price-card.featured:hover { transform: translateY(-14px); }
+  @media (max-width: 920px) { .price-card.featured, .price-card.featured:hover { transform: none; } }
   .price-kicker { font-size: 12.5px; font-weight: 700; color: var(--brand-700); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 12px; }
   .price-card.featured .price-kicker { color: var(--gold-400); }
   .price-card h3 { font-size: 25px; margin-bottom: 6px; }
@@ -866,6 +1035,16 @@
   .price-list li { display: flex; gap: 9px; align-items: flex-start; }
   .price-list svg { color: var(--brand-700); margin-top: 3px; }
   .price-card.featured .price-list svg { color: var(--gold-400); }
+  .price-day { font-size: 13px; font-weight: 500; color: var(--ink-500); margin-top: 6px; }
+  .price-card.featured .price-day { color: rgba(241,245,249,.62); }
+
+  /* Deck: side cards hide behind the yearly card, fan out with scroll, then spring into place */
+  .pricing-grid.deck-on .price-card { transform-origin: 50% 100%; will-change: transform; }
+  .pricing-grid.deck-on .price-card:nth-child(1) { z-index: 1; }
+  .pricing-grid.deck-on .price-card:nth-child(3) { z-index: 2; }
+  .pricing-grid.deck-on:not(.is-open) .price-card { transition: none; }
+  .pricing-grid.deck-on:not(.is-open) .price-card:not(.featured) { box-shadow: 0 22px 44px -26px rgba(15,23,43,.34); }
+  .pricing-grid.deck-on .price-card.deck-snap { transition: transform .56s cubic-bezier(.2, 1.22, .32, 1), box-shadow .38s var(--ease-out) !important; }
 
   .pay-trust {
     margin-top: 64px;
@@ -1864,6 +2043,7 @@
   <!-- SECTION 03: ANDROID — PINNED SCROLL STORY (section locks, phone screens change on scroll) -->
   <section class="aubergine-band and-pin" id="sec-android">
     <div class="and-sticky">
+      <div class="and-cover-shade" id="and-cover-shade" aria-hidden="true"></div>
       <div class="container android-grid">
         <div class="and-copy">
           <div class="sec-index light" data-t="and_eye">অ্যান্ড্রয়েড অ্যাপ</div>
@@ -1900,24 +2080,28 @@
     </div>
   </section>
 
-  <!-- SECTION 04: MULTI-BRANCH ENTERPRISE HUB -->
-  <section class="section stone-band paper-grain" id="sec-branches">
+  <!-- SECTION 04: MULTI-BRANCH — an opaque sheet that rises (tilted, then settling) over the pinned Android
+       chapter, then five equal-size screenshot cards that stack while every earlier card's title strip stays visible -->
+  <section class="mb-sheet paper-grain" id="sec-branches">
     <div class="container">
-      <div class="reveal">
-        <div class="sec-index" data-t="mb_eye">মাল্টি-ব্রাঞ্চ এন্টারপ্রাইজ</div>
-        <h2 class="section-title" data-t="mb_title">একই অ্যাকাউন্ট থেকে সব শাখা দেখুন</h2>
-        <p class="section-sub" data-t="mb_sub">দ্বিতীয় বা তৃতীয় শাখা খুলুন কোনো মাইগ্রেশন ছাড়াই। কোন শাখা অনলাইন, কোনটি অফলাইনে বিক্রি করছে — সব এক স্ক্রিনে।</p>
+      <div class="mb-head">
+        <div class="reveal">
+          <div class="sec-index" data-t="mb_eye">মাল্টি-ব্রাঞ্চ এন্টারপ্রাইজ</div>
+          <h2 class="section-title" data-t="mb_title">একই অ্যাকাউন্ট থেকে সব শাখা দেখুন</h2>
+          <p class="section-sub" data-t="mb_sub">দ্বিতীয় বা তৃতীয় শাখা খুলুন কোনো মাইগ্রেশন ছাড়াই। কোন শাখা অনলাইন, কোনটি অফলাইনে বিক্রি করছে — সব এক স্ক্রিনে।</p>
+        </div>
+        <div class="mb-live reveal d1" id="mb-live" aria-live="off"></div>
       </div>
-      <div class="mb-layout reveal d1">
-        <div class="mb-tabs" id="mb-tabs"></div>
-        <div class="mb-panel scroll-showcase" id="mb-panel"></div>
-      </div>
-      <div style="margin-top:26px;display:flex;justify-content:flex-start;gap:12px;flex-wrap:wrap">
-        <button class="btn btn-primary" onclick="switchSurface('dashboard')">
-          <span data-t="mb_demo_btn">ড্যাশবোর্ড ডেমো দেখুন</span>
-          <svg class="ico ico-sm"><use href="#i-arrow-r"/></svg>
-        </button>
-        <button class="btn btn-secondary" onclick="switchSurface('pos')" data-t="hero_cta2">লাইভ POS ডেমো দেখুন</button>
+      <div class="mb-stack" id="mb-stack"></div>
+      <div class="mb-foot">
+        <p data-t="mb_foot">এন্টারপ্রাইজ প্ল্যানে ৩টি শাখা এক মালিক অ্যাকাউন্টে — প্রতিটি শাখা অফলাইনেও বিক্রি করতে পারে।</p>
+        <div class="mb-foot-ctas">
+          <button class="btn btn-primary" onclick="switchSurface('dashboard')">
+            <span data-t="mb_demo_btn">ড্যাশবোর্ড ডেমো দেখুন</span>
+            <svg class="ico ico-sm"><use href="#i-arrow-r"/></svg>
+          </button>
+          <button class="btn btn-secondary" onclick="switchSurface('pos')" data-t="hero_cta2">লাইভ POS ডেমো দেখুন</button>
+        </div>
       </div>
     </div>
   </section>
@@ -1926,60 +2110,75 @@
   <section class="section white-band" id="sec-pricing">
     <div class="watermark" data-parallax="0.06" aria-hidden="true">৳</div>
     <div class="container">
-      <div class="pricing-top reveal">
-        <div>
+      <div class="pricing-top">
+        <div class="pricing-copy reveal">
           <div class="sec-index" data-t="pr_eye">সহজ ও স্বচ্ছ মূল্য</div>
           <h2 class="section-title" data-t="pr_title">প্রথম ১৫ দিন সম্পূর্ণ ফ্রি, তারপর আপনার পছন্দ</h2>
           <p class="section-sub" data-t="pr_sub">কোনো সেটআপ ফি নেই, কোনো লুকানো চার্জ নেই, ক্রেডিট কার্ডও লাগবে না। ট্রায়াল শেষে বিকাশ, নগদ বা কার্ডে সহজেই পেমেন্ট করুন।</p>
         </div>
 
-        <div class="cashmemo-slot" id="cashmemo-slot" data-parallax="0.065">
-          <div class="cashmemo-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-              <strong style="font-size:13px;letter-spacing:.05em" data-t="pr_memo_head">ক্যাশ মেমো</strong>
-              <span class="stamp" data-t="pr_stamp">প্রথম ১৫ দিন ফ্রি</span>
-            </div>
-            <div style="font-size:12.5px;border-top:1px dashed var(--border-hi);padding-top:9px;display:flex;flex-direction:column;gap:5px">
-              <div class="t-row"><span data-t="pm_l1">৩০,০০০+ ওষুধ ও আনলিমিটেড বিল</span><span class="num">৳০</span></div>
-              <div class="t-row"><span data-t="pm_l2">অফলাইন POS + অ্যান্ড্রয়েড অ্যাপ</span><span class="num">৳০</span></div>
-              <div class="t-row"><span data-t="pm_l3">সেটআপ ও ইনস্টলেশন ফি</span><span class="num">৳০</span></div>
-              <div class="t-row" style="border-top:1.5px solid var(--ink-900);padding-top:7px;margin-top:4px;font-size:15px;font-weight:800">
-                <span data-t="pr_memo_due">আজকের প্রদেয়</span><span class="num" style="color:var(--ok-fg)">৳০</span>
+        <!-- A real 58mm thermal printer prints today's memo as the visitor scrolls; the red stamp lands when it finishes -->
+        <div class="memo-printer" id="memo-printer">
+          <div class="mp-device" aria-hidden="true">
+            <span class="mp-led"></span><span class="mp-brand mono">58MM · BT</span><span class="mp-btn"></span><span class="mp-slot"></span>
+          </div>
+          <div class="mp-feed">
+            <div class="mp-swing">
+              <div class="mp-paper">
+                <div class="mp-head">
+                  <strong class="mp-shop" data-t="brand">ওষুধখাতা</strong>
+                  <span data-t="pm_sub">১৫ দিনের ফ্রি ট্রায়াল</span>
+                  <span class="mp-meta mono"><span data-t="pr_memo_head">ক্যাশ মেমো</span> · <span data-t="pm_no">#০০০০১৫</span></span>
+                </div>
+                <div class="mp-rows">
+                  <div class="mp-row"><span data-t="pm_l1">৩০,০০০+ ওষুধ ও আনলিমিটেড বিল</span><b class="num" data-t="pm_zero">৳০</b></div>
+                  <div class="mp-row"><span data-t="pm_l2">অফলাইন POS + অ্যান্ড্রয়েড অ্যাপ</span><b class="num" data-t="pm_zero">৳০</b></div>
+                  <div class="mp-row"><span data-t="pm_l3">সেটআপ ও ইনস্টলেশন ফি</span><b class="num" data-t="pm_zero">৳০</b></div>
+                  <div class="mp-row"><span data-t="pm_l4">ক্রেডিট কার্ড</span><b data-t="pm_v4">লাগবে না</b></div>
+                </div>
+                <div class="mp-total"><span data-t="pr_memo_due">আজকের প্রদেয়</span><b class="num" data-t="pm_zero">৳০</b></div>
+                <div class="mp-stamp-zone"><span class="stamp mp-stamp" data-t="pr_stamp">প্রথম ১৫ দিন ফ্রি</span></div>
+                <div class="mp-pay" data-t="pm_pay">ট্রায়াল শেষে: বিকাশ · নগদ · কার্ড</div>
+                <div class="mp-barcode" aria-hidden="true"></div>
+                <div class="mp-thanks" data-t="pm_thanks">ধন্যবাদ, আবার আসবেন</div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div class="pricing-grid">
-        <div class="price-card reveal">
+      <div class="pricing-grid" id="pricing-grid">
+        <div class="price-card">
           <div class="price-kicker" data-t="p1_badge">একক শাখা · মাসিক</div>
           <h3 data-t="p1_name">মাসিক প্যাকেজ</h3>
           <p class="p-desc" data-t="p1_desc">যেকোনো ছোট বা মাঝারি একক ফার্মেসির জন্য।</p>
-          <div class="price-amt"><span class="num">৳৫৯৯</span><small data-t="per_mo">/ মাস</small></div>
+          <div class="price-amt"><span class="num" data-t="p1_amt">৳৫৯৯</span><small data-t="per_mo">/ মাস</small></div>
+          <div class="price-day" data-t="p1_day">দিনে প্রায় ৳২০</div>
           <div class="price-save" data-t="p1_save">যেকোনো সময় বন্ধ বা আপগ্রেড করতে পারবেন</div>
           <ul class="price-list" id="p1-list"></ul>
           <button class="btn btn-primary btn-block" onclick="showToast(t('toast_trial'))" data-t="p_cta">১৫ দিন ফ্রি শুরু করুন</button>
         </div>
 
-        <div class="price-card featured reveal d1">
+        <div class="price-card featured">
           <div class="price-kicker" data-t="p2_badge">সেরা ভ্যালু · প্রায় ২ মাস ফ্রি</div>
           <h3 data-t="p2_name">বার্ষিক প্যাকেজ</h3>
           <p class="p-desc" data-t="p2_desc">বছরের হিসাবে সবচেয়ে সাশ্রয়ী একক শাখা প্ল্যান।</p>
           <div class="price-amt">
-            <span class="num">৳৬,০০০</span><small data-t="per_yr">/ বছর</small>
-            <span class="price-strike num">৳৭,১৮৮</span>
+            <span class="num" data-t="p2_amt">৳৬,০০০</span><small data-t="per_yr">/ বছর</small>
+            <span class="price-strike num" data-t="p2_strike">৳৭,১৮৮</span>
           </div>
+          <div class="price-day" data-t="p2_day">দিনে প্রায় ৳১৬</div>
           <div class="price-save" data-t="p2_save">কার্যকর ৳৫০০/মাস · ৳১,১৮৮ সাশ্রয় (১৬.৫% ছাড়)</div>
           <ul class="price-list" id="p2-list"></ul>
           <button class="btn btn-gold btn-block" onclick="showToast(t('toast_trial'))" data-t="p_cta">১৫ দিন ফ্রি শুরু করুন</button>
         </div>
 
-        <div class="price-card reveal d2">
+        <div class="price-card">
           <div class="price-kicker" data-t="p3_badge">মাল্টি-ব্রাঞ্চ · এক অ্যাকাউন্ট</div>
           <h3 data-t="p3_name">এন্টারপ্রাইজ</h3>
           <p class="p-desc" data-t="p3_desc">একাধিক শাখার ফার্মেসির জন্য (৩টি শাখা পর্যন্ত অন্তর্ভুক্ত)*।</p>
-          <div class="price-amt"><span class="num">৳১,৪৯৯</span><small data-t="per_mo">/ মাস</small></div>
+          <div class="price-amt"><span class="num" data-t="p3_amt">৳১,৪৯৯</span><small data-t="per_mo">/ মাস</small></div>
+          <div class="price-day" data-t="p3_day">৩ শাখায় শাখাপ্রতি ৳৫০০/মাস</div>
           <div class="price-save" data-t="p3_save">অথবা ৳১৫,০০০/বছর · অতিরিক্ত শাখা +৳৪০০/মাস*</div>
           <ul class="price-list" id="p3-list"></ul>
           <button class="btn btn-primary btn-block" onclick="showToast(t('toast_trial'))" data-t="p_cta">১৫ দিন ফ্রি শুরু করুন</button>
@@ -2358,11 +2557,16 @@ const I18N = {
     mb_eye:'মাল্টি-ব্রাঞ্চ এন্টারপ্রাইজ', mb_title:'একই অ্যাকাউন্ট থেকে সব শাখা দেখুন',
     mb_sub:'দ্বিতীয় বা তৃতীয় শাখা খুলুন কোনো মাইগ্রেশন ছাড়াই। কোন শাখা অনলাইন, কোনটি অফলাইনে বিক্রি করছে — সব এক স্ক্রিনে।',
     mb_demo_btn:'ড্যাশবোর্ড ডেমো দেখুন',
+    mb_foot:'এন্টারপ্রাইজ প্ল্যানে ৩টি শাখা এক মালিক অ্যাকাউন্টে — প্রতিটি শাখা অফলাইনেও বিক্রি করতে পারে।',
     pr_eye:'সহজ ও স্বচ্ছ মূল্য', pr_title:'প্রথম ১৫ দিন সম্পূর্ণ ফ্রি, তারপর আপনার পছন্দ',
     pr_sub:'কোনো সেটআপ ফি নেই, কোনো লুকানো চার্জ নেই, ক্রেডিট কার্ডও লাগবে না। ট্রায়াল শেষে বিকাশ, নগদ বা কার্ডে সহজেই পেমেন্ট করুন।',
     pr_memo_head:'ক্যাশ মেমো', pr_stamp:'প্রথম ১৫ দিন ফ্রি',
     pm_l1:'৩০,০০০+ ওষুধ ও আনলিমিটেড বিল', pm_l2:'অফলাইন POS + অ্যান্ড্রয়েড অ্যাপ', pm_l3:'সেটআপ ও ইনস্টলেশন ফি',
     pr_memo_due:'আজকের প্রদেয়',
+    pm_sub:'১৫ দিনের ফ্রি ট্রায়াল', pm_no:'#০০০০১৫', pm_zero:'৳০', pm_l4:'ক্রেডিট কার্ড', pm_v4:'লাগবে না',
+    pm_pay:'ট্রায়াল শেষে: বিকাশ · নগদ · কার্ড', pm_thanks:'ধন্যবাদ, আবার আসবেন',
+    p1_amt:'৳৫৯৯', p2_amt:'৳৬,০০০', p2_strike:'৳৭,১৮৮', p3_amt:'৳১,৪৯৯',
+    p1_day:'দিনে প্রায় ৳২০', p2_day:'দিনে প্রায় ৳১৬', p3_day:'৩ শাখায় শাখাপ্রতি ৳৫০০/মাস',
     p1_badge:'একক শাখা · মাসিক', p1_name:'মাসিক প্যাকেজ', p1_desc:'যেকোনো ছোট বা মাঝারি একক ফার্মেসির জন্য।',
     p1_save:'যেকোনো সময় বন্ধ বা আপগ্রেড করতে পারবেন',
     p2_badge:'সেরা ভ্যালু · প্রায় ২ মাস ফ্রি', p2_name:'বার্ষিক প্যাকেজ', p2_desc:'বছরের হিসাবে সবচেয়ে সাশ্রয়ী একক শাখা প্ল্যান।',
@@ -2447,11 +2651,16 @@ const I18N = {
     mb_eye:'Multi-Branch Enterprise', mb_title:'Every branch under one calm login',
     mb_sub:'Open branch #2 or #3 with zero migration. Spot which branches are synced and which are selling offline at a glance.',
     mb_demo_btn:'Preview Dashboard Demo',
+    mb_foot:'Enterprise covers 3 branches under one owner account — and every branch keeps selling even when offline.',
     pr_eye:'Simple, Transparent Pricing', pr_title:'First 15 days free, then pick your pace',
     pr_sub:'৳0 setup fee, zero hidden limits, no credit card required. Renew easily with bKash, Nagad, or cards after your trial.',
     pr_memo_head:'CASH MEMO', pr_stamp:'First 15 days free',
     pm_l1:'30,000+ medicines & unlimited bills', pm_l2:'Offline POS + Android app', pm_l3:'Setup & installation fee',
     pr_memo_due:'Due today',
+    pm_sub:'15-day free trial', pm_no:'#000015', pm_zero:'৳0', pm_l4:'Credit card', pm_v4:'Not needed',
+    pm_pay:'After the trial: bKash · Nagad · Card', pm_thanks:'Thank you, come again',
+    p1_amt:'৳599', p2_amt:'৳6,000', p2_strike:'৳7,188', p3_amt:'৳1,499',
+    p1_day:'About ৳20 a day', p2_day:'About ৳16 a day', p3_day:'৳500 per branch / month across 3 branches',
     p1_badge:'Single branch · Monthly', p1_name:'Monthly Plan', p1_desc:'For any small to medium independent pharmacy.',
     p1_save:'Cancel or upgrade anytime',
     p2_badge:'Best Value · ~2 Months Free', p2_name:'Yearly Plan', p2_desc:'Lowest annual rate for a single-branch shop.',
@@ -2576,6 +2785,29 @@ const MB_TABS = [
    note_bn:'কোন শাখার বিক্রি বাড়ছে এবং কোথায় মেয়াদোত্তীর্ণ স্টক জমে আছে — এক নজরে তুলনা করুন।',
    note_en:'Compare gross margin, expenses & slow/expiring stock side by side across branches.'}
 ];
+
+const MB_EXTRA = {
+  ov:   { url:'owner/overview', tag_bn:'লাইভ · ৩ শাখা', tag_en:'Live · 3 branches',
+          pts_bn:['প্রতিটি শাখার আজকের বিক্রি ও স্টক মূল্য পাশাপাশি','কোন শাখা অফলাইনে, কয়টি বিল সিঙ্কের অপেক্ষায় — স্পষ্ট দেখায়','নতুন শাখা খুলতে কোনো ডেটা মাইগ্রেশন লাগে না'],
+          pts_en:["Today's sales and stock value for every branch, side by side",'See which branch is offline and how many bills are queued','Open a new branch with zero data migration'],
+          stat: L => [fmtMoney(64820), L==='bn'?'আজ তিন শাখার মোট বিক্রি':"Today's sales across 3 branches"] },
+  tr:   { url:'owner/transfers', tag_bn:'ব্যাচ ও মেয়াদ সহ', tag_en:'Batch & expiry kept',
+          pts_bn:['এক শাখা থেকে পাঠান, অন্য শাখায় রিসিভ কনফার্ম করুন','ব্যাচ নম্বর ও মেয়াদ পুরো পথে অক্ষুণ্ণ থাকে','পথে থাকা স্টক কোনো শাখাতেই দুবার গোনা হয় না'],
+          pts_en:['Dispatch from one branch, confirm receipt at the other','Batch number and expiry stay attached end to end','In-transit stock is never counted twice'],
+          stat: L => [fmtNum(0), L==='bn'?'এই মাসে ব্যাচ গরমিল':'Batch mismatches this month'] },
+  cat:  { url:'owner/catalog', tag_bn:'এক ক্লিকে সব শাখায়', tag_en:'One edit, every branch',
+          pts_bn:['MRP বা নতুন ওষুধ একবার আপডেট করুন','অনলাইন শাখায় সাথে সাথে, অফলাইন শাখায় নেট ফিরলেই সিঙ্ক','প্রতিটি পরিবর্তনের ভার্শন ও সময় রেকর্ড থাকে'],
+          pts_en:['Update an MRP or add a medicine once','Online branches update instantly, offline ones on reconnect','Every change is versioned and time-stamped'],
+          stat: L => [`${fmtNum(2)}/${fmtNum(3)}`, L==='bn'?'শাখায় নতুন দাম ইতিমধ্যে লাইভ':'branches already on the new price'] },
+  role: { url:'owner/staff', tag_bn:'অপরিবর্তনীয় লগ', tag_en:'Immutable log',
+          pts_bn:['কে কোন শাখায় লগইন করবে, নির্ধারণ করুন','ডিসকাউন্ট সীমা ও বিল ভয়েডে মালিকের অনুমোদন','হারানো ফোন বা পিসি এক ক্লিকে রিমোট লগআউট'],
+          pts_en:['Choose who can sign in at which branch','Discount limits and owner approval for voids','Sign out a lost phone or PC remotely in one click'],
+          stat: L => [fmtNum(18), L==='bn'?'আজকের অডিট ইভেন্ট':'audit events today'] },
+  pnl:  { url:'owner/pnl', tag_bn:'লাইভ তুলনা', tag_en:'Live comparison',
+          pts_bn:['শাখাভিত্তিক বিক্রি, নেট লাভ ও মার্জিন পাশাপাশি','খরচ ও বোনাস প্যাকের আসল ক্রয়মূল্য (WAC) ধরে হিসাব','কোথায় মেয়াদ ঝুঁকিতে থাকা স্টক জমছে, এক নজরে'],
+          pts_en:['Sales, net profit and margin per branch, side by side','Accounts for expenses and bonus-pack WAC','Spot where expiring stock is piling up'],
+          stat: L => [`${fmtNum(18.4)}%`, L==='bn'?'তিন শাখার গড় মার্জিন':'average margin across branches'] }
+};
 
 const PLAN_ITEMS = {
   p1: {
@@ -2741,7 +2973,7 @@ function applyStaticText() {
   renderPhone();
   renderSimList();
   syncIntroCopy();
-  requestAnimationFrame(updateTabInk);
+  requestAnimationFrame(() => { updateTabInk(); prMeasure(true); onScroll(); });
 }
 
 function updateSyncPills() {
@@ -3033,7 +3265,7 @@ function updateAndroidPin(rect) {
   if (!sec) return;
   const vh = window.innerHeight;
   const r = rect || sec.getBoundingClientRect();
-  const dist = Math.max(1, r.height - vh);
+  const dist = Math.max(1, r.height - 2 * vh);   // last 100vh is reserved for the multi-branch sheet covering the stage
   const p = Math.max(0, Math.min(1, -r.top / dist));
   const raw = p * AND_STEPS;
   const i = Math.min(AND_STEPS - 1, Math.floor(raw));
@@ -3051,7 +3283,7 @@ function updateAndroidPin(rect) {
 function goAndStep(n) {
   if (reduceMotion) { setAndStep(n); setAndSynced(n === 3); return; }
   const sec = document.getElementById('sec-android');
-  const dist = sec.offsetHeight - window.innerHeight;
+  const dist = sec.offsetHeight - 2 * window.innerHeight;
   const top = window.scrollY + sec.getBoundingClientRect().top;
   window.scrollTo({ top: top + dist * ((n + 0.12) / AND_STEPS), behavior: 'smooth' });
 }
@@ -3080,15 +3312,10 @@ function renderPillars() {
     </div>`;
 }
 
-function renderMB() {
-  const L = state.lang;
-  document.getElementById('mb-tabs').innerHTML = MB_TABS.map(tab =>
-    `<button class="mb-tab ${state.mbTab===tab.id?'active':''}" onclick="state.mbTab='${tab.id}';renderMB()"><svg class="ico ico-sm"><use href="#${tab.ico}"/></svg>${tab[L]}</button>`
-  ).join('');
-  const cur = MB_TABS.find(x => x.id === state.mbTab);
+function mbBodyHTML(tabId, L) {
   let body = '';
 
-  if (state.mbTab === 'ov') {
+  if (tabId === 'ov') {
     body = `
     <div class="mb-kpis">
       <div class="mb-kpi"><span>${L==='bn'?'মোট স্টক মূল্য':'Total Stock'}</span><strong class="num">${fmtMoney(1080000)}</strong></div>
@@ -3118,7 +3345,7 @@ function renderMB() {
       <span><strong class="mono">TRF-2026-084</strong> · ${L==='bn'?'মিরপুর → ধানমন্ডি (১২০টি প্যাক, ব্যাচ সহ)':'Mirpur → Dhanmondi (120 packs, batch tracked)'}</span>
       <span class="status-chip info">${L==='bn'?'ট্রানজিটে আছে':'In Transit'}</span>
     </div>`;
-  } else if (state.mbTab === 'tr') {
+  } else if (tabId === 'tr') {
     body = `
     <div class="mb-kpis">
       <div class="mb-kpi"><span>${L==='bn'?'চলমান ট্রান্সফার':'In Transit'}</span><strong class="num" style="color:var(--info-fg)">${fmtNum(2)}</strong></div>
@@ -3138,7 +3365,7 @@ function renderMB() {
       <span>${L==='bn'?'প্রতিটি ট্রান্সফারে আসল ব্যাচ নম্বর ও মেয়াদ অক্ষুণ্ণ থাকে — ডাবল স্টক গণনা হয় না।':'Original batch & expiry stay attached end-to-end — zero double counting.'}</span>
       <span class="status-chip ok">${L==='bn'?'লেজার লকড':'Ledger Safe'}</span>
     </div>`;
-  } else if (state.mbTab === 'cat') {
+  } else if (tabId === 'cat') {
     body = `
     <div class="mb-kpis">
       <div class="mb-kpi"><span>${L==='bn'?'মোট ক্যাটালগ':'Catalog SKUs'}</span><strong class="num">${fmtNum(30000)}+</strong></div>
@@ -3159,7 +3386,7 @@ function renderMB() {
       <span>${L==='bn'?'কেন্দ্রীয়ভাবে একবার দাম বদলালেই অনলাইন থাকা সব শাখায় সাথে সাথে আপডেট হয়।':'Change MRP once centrally — pushes live to every online branch.'}</span>
       <span class="status-chip info">${L==='bn'?'ভার্শন #২৪৮':'Rev #248'}</span>
     </div>`;
-  } else if (state.mbTab === 'role') {
+  } else if (tabId === 'role') {
     body = `
     <div class="mb-kpis">
       <div class="mb-kpi"><span>${L==='bn'?'মোট স্টাফ':'Total Staff'}</span><strong class="num">${fmtNum(7)}</strong></div>
@@ -3210,11 +3437,52 @@ function renderMB() {
     </div>`;
   }
 
-  document.getElementById('mb-panel').innerHTML = `
-    <div style="margin-bottom:16px">
-      <strong style="font-size:17px">${cur[L]}</strong>
-      <p style="font-size:13.5px;color:var(--ink-500);margin-top:4px">${L==='bn'?cur.note_bn:cur.note_en}</p>
-    </div>${body}`;
+  return body;
+}
+
+function renderMB() {
+  const L = state.lang, bn = L === 'bn';
+  const live = document.getElementById('mb-live');
+  if (live) {
+    const rows = [
+      { nm: bn ? 'মিরপুর-১০' : 'Mirpur-10', ok: true, sale: 28450 },
+      { nm: bn ? 'ধানমন্ডি' : 'Dhanmondi', ok: true, sale: 22920 },
+      { nm: bn ? 'উত্তরা' : 'Uttara', ok: false, sale: 13450 }
+    ];
+    live.innerHTML = `
+      <div class="mb-live-head"><span class="mb-live-dot" aria-hidden="true"></span>${bn ? 'আজ এখন পর্যন্ত · লাইভ' : 'Today so far · live'}</div>
+      ${rows.map(r => `<div class="mb-live-row"><span class="nm">${r.nm}</span><span class="mb-live-st ${r.ok ? 'ok' : 'warn'}"><i aria-hidden="true"></i>${r.ok ? (bn ? 'সিঙ্কড' : 'Synced') : (bn ? `অফলাইন · ${fmtNum(4)}টি অপেক্ষায়` : 'Offline · 4 queued')}</span><strong class="num">${fmtMoney(r.sale)}</strong></div>`).join('')}
+      <div class="mb-live-total"><span>${bn ? 'এক মালিক অ্যাকাউন্ট · মোট' : 'One owner account · total'}</span><strong class="num">${fmtMoney(64820)}</strong></div>`;
+  }
+  const stack = document.getElementById('mb-stack');
+  if (!stack) return;
+  stack.innerHTML = MB_TABS.map((tab, i) => {
+    const x = MB_EXTRA[tab.id];
+    const [statVal, statLbl] = x.stat(L);
+    return `
+    <article class="mb-card" style="--i:${i}" aria-labelledby="mbk-t-${tab.id}">
+      <header class="mb-card-head">
+        <span class="mb-card-ico" aria-hidden="true"><svg class="ico ico-sm"><use href="#${tab.ico}"/></svg></span>
+        <h3 class="mb-card-title" id="mbk-t-${tab.id}"><button type="button" onclick="goMbCard(${i})">${tab[L]}</button></h3>
+        <span class="mb-card-tag">${bn ? x.tag_bn : x.tag_en}</span>
+      </header>
+      <div class="mb-card-body">
+        <div class="mb-card-copy">
+          <p class="mb-card-lead">${bn ? tab.note_bn : tab.note_en}</p>
+          <ul class="mb-card-pts">${(bn ? x.pts_bn : x.pts_en).map(p => `<li><svg class="ico ico-sm" aria-hidden="true"><use href="#i-check"/></svg><span>${p}</span></li>`).join('')}</ul>
+          <div class="mb-card-stat"><strong class="num">${statVal}</strong><span>${statLbl}</span></div>
+        </div>
+        <div class="mb-shot-stage">
+          <div class="mb-shot">
+            <div class="mb-shot-bar" aria-hidden="true"><i></i><i></i><i></i><span class="mb-shot-url mono">app.oshudkhata.com/${x.url}</span></div>
+            <div class="mb-shot-canvas">${mbBodyHTML(tab.id, L)}</div>
+          </div>
+        </div>
+        <div class="mb-card-shade" aria-hidden="true"></div>
+      </div>
+    </article>`;
+  }).join('') + '<div class="mb-stack-end" aria-hidden="true"></div>';
+  requestAnimationFrame(() => { mbMeasure(); onScroll(); });
 }
 
 function renderPricingLists() {
@@ -3514,7 +3782,7 @@ function switchSurface(name) {
   document.querySelectorAll('.surface').forEach(s => s.classList.toggle('active', s.id === 'surface-' + name));
   document.querySelectorAll('.surface-tab').forEach(b => { const on = b.dataset.surface === name; b.classList.toggle('active', on); b.setAttribute('aria-selected', on); });
   window.scrollTo({top: 0, behavior: 'smooth'});
-  if (name === 'marketing') requestAnimationFrame(() => { updateTabInk(); tickParallax(); revealVisible(); });
+  if (name === 'marketing') requestAnimationFrame(() => { updateTabInk(); mbMeasure(); prMeasure(); tickParallax(); revealVisible(); });
 }
 function scrollToEl(id) {
   if (state.surface !== 'marketing') switchSurface('marketing');
@@ -3588,8 +3856,11 @@ function updateScrollAtmosphere(g) {
   if (amb) amb.style.opacity = (1 - dark).toFixed(3);
 
   setQ($id('sec-features'), '--tdk', tdk, 0.02);
-  setQ($id('sec-branches'), '--tdk', tdk, 0.02);
-  setQ(nav, '--ndk', tdk, 0.02);
+  // The branches sheet is opaque and light: as soon as it slides under the navbar the nav must turn light,
+  // even though the dark backdrop behind the (now hidden) Android chapter only fades out afterwards.
+  const tdkIn = ss(clamp01((solid(pIn) - 0.32) / 0.36));
+  const notUnderSheet = ss(clamp01((g.br.top - g.navBottom) / 140));
+  setQ(nav, '--ndk', tdkIn * notUnderSheet, 0.02);
 
   // Gentle tone drift inside the dark chapter (written to the backdrop layer only, quantised to 1%)
   if (dBack) {
@@ -3627,11 +3898,16 @@ function tickParallax() {
 
   // ---- READ PHASE (single layout) ----
   const andRect = $id('sec-android').getBoundingClientRect();
+  const brRect = $id('sec-branches').getBoundingClientRect();
   const g = {
-    vh, scrollY: window.scrollY, and: andRect,
-    navBottom: reduceMotion ? ($id('site-nav').getBoundingClientRect().bottom || 110) : 0,
+    vh, scrollY: window.scrollY, and: andRect, br: brRect,
+    navBottom: $id('site-nav').getBoundingClientRect().bottom || 110,
     stops: reduceMotion ? [] : SCROLL_STOPS.map(s => $id(s.id).getBoundingClientRect())
   };
+  const mbRects = (MBK.stacked && brRect.top < vh && brRect.bottom > 0) ? MBK.cards.map(c => c.getBoundingClientRect()) : null;
+  const prGrid = $id('pricing-grid'), prPrinter = $id('memo-printer');
+  const prRect = prGrid ? prGrid.getBoundingClientRect() : null;
+  const mpRect = prPrinter ? prPrinter.getBoundingClientRect() : null;
   const nodes = reduceMotion ? [] : parallaxNodes();
   const rects = nodes.map(el => el.getBoundingClientRect());
 
@@ -3639,6 +3915,10 @@ function tickParallax() {
   bar.style.transform = 'scaleX(' + ratio.toFixed(4) + ')';
   updateScrollAtmosphere(g);
   updateAndroidPin(andRect);
+  updateSheetCover(brRect.top, vh);
+  if (mbRects) updateMbStack(mbRects, vh);
+  if (prRect) updatePricingDeck(prRect, vh, g.navBottom);
+  if (mpRect) updateMemoPrinter(mpRect, vh);
   if (reduceMotion) return;
 
   nodes.forEach((el, i) => {
@@ -3678,13 +3958,137 @@ function onScroll() {
   if (!ticking) { ticking = true; requestAnimationFrame(tickParallax); }
 }
 
+/* ===== PRICING: RECEIPT PRINTER (scroll-fed, line-stepped) + CARD DECK (scrubbed split, then spring snap) ===== */
+const MPR = { el: null, paper: null, q: -1, done: false };
+function updateMemoPrinter(r, vh) {
+  const el = MPR.el || (MPR.el = $id('memo-printer'));
+  if (!el) return;
+  const paper = MPR.paper || (MPR.paper = el.querySelector('.mp-paper'));
+  const p = reduceMotion ? 1 : clamp01((vh * 0.9 - r.top) / (vh * 0.45));
+  const q = p >= 1 ? 1 : Math.floor(p * 26) / 26;   // thermal printers feed in small line steps
+  if (q === MPR.q) return;
+  MPR.q = q;
+  paper.style.transform = q >= 1 ? '' : 'translate3d(0,' + ((q - 1) * 100).toFixed(2) + '%,0)';
+  el.classList.toggle('is-printing', q > 0 && q < 1);
+  if (q >= 1 && !MPR.done) { MPR.done = true; el.classList.add('is-printed'); }
+  else if (q < 0.5 && MPR.done) { MPR.done = false; el.classList.remove('is-printed'); }
+}
+
+const PRK = { enabled: false, open: false, grid: null, cards: [], dx: 0, snapT: 0 };
+function prMeasure(keepState) {
+  const grid = $id('pricing-grid');
+  if (!grid) return;
+  const wasOpen = PRK.open;
+  PRK.grid = grid;
+  PRK.cards = [...grid.querySelectorAll('.price-card')];
+  PRK.enabled = !reduceMotion && PRK.cards.length === 3 && !window.matchMedia('(max-width: 920px)').matches;
+  grid.classList.toggle('deck-on', PRK.enabled);
+  PRK.cards.forEach(c => { c.style.transform = ''; c._k = null; c.classList.remove('deck-snap'); });
+  PRK.dx = PRK.enabled ? PRK.cards[1].offsetLeft - PRK.cards[0].offsetLeft : 0;
+  PRK.open = !PRK.enabled || (keepState && wasOpen);
+  grid.classList.toggle('is-open', PRK.open);
+}
+function deckTransforms(p) {
+  const s = ss(p) * 0.42;              // scroll alone fans the deck ~42% open…
+  const dx = PRK.dx;
+  const side = sign => `translate3d(${(sign * dx * (1 - s)).toFixed(1)}px, ${lerp(28, 10, s).toFixed(1)}px, 0) rotate(${(-sign * lerp(6.5, 3, s)).toFixed(2)}deg) scale(${lerp(.91, .965, s).toFixed(4)})`;
+  return [side(1), `translate3d(0, ${(lerp(30, 0, ss(p)) - 10).toFixed(1)}px, 0) scale(${lerp(.968, 1, ss(p)).toFixed(4)})`, side(-1)];
+}
+function deckSnap(open, p) {
+  PRK.open = open;
+  PRK.grid.classList.toggle('is-open', open);
+  PRK.cards.forEach(c => { c.classList.add('deck-snap'); c._k = null; });
+  void PRK.grid.offsetWidth;           // guarantee transition is active before mutating transform
+  const tf = open ? ['', '', ''] : deckTransforms(p);
+  PRK.cards.forEach((c, i) => { c.style.transform = tf[i]; });
+  clearTimeout(PRK.snapT);
+  PRK.snapT = setTimeout(() => PRK.cards.forEach(c => c.classList.remove('deck-snap')), 620);
+}
+/* …then, the moment the whole row is visible, the cards spring to their real places (much faster than the scroll). */
+function updatePricingDeck(r, vh, navBottom) {
+  if (!PRK.enabled || !PRK.grid) return;
+  const openTop = Math.max(navBottom + 24, vh - 18 - r.height);
+  const p = clamp01((vh - r.top) / Math.max(1, vh - openTop));
+  if (!PRK.open && r.top <= openTop) { deckSnap(true, 1); return; }
+  if (PRK.open && r.top > openTop + 110) { deckSnap(false, p); return; }
+  if (PRK.open) return;
+  const key = Math.round(p * 500);
+  if (PRK.cards[0]._k === key) return;
+  const tf = deckTransforms(p);
+  PRK.cards.forEach((c, i) => { c._k = key; c.style.transform = tf[i]; });
+}
+
+/* ===== MULTI-BRANCH: SHEET COVER (reviewzone-style tilt that settles) + STACKED SCREENSHOT CARDS ===== */
+const MBK = { stacked: false, cards: [], heads: [], shades: [], tops: [], H: 1, cov: -1 };
+function mbMeasure() {
+  const stack = document.getElementById('mb-stack');
+  if (!stack) return;
+  MBK.cards = [...stack.querySelectorAll('.mb-card')];
+  MBK.heads = MBK.cards.map(c => c.querySelector('.mb-card-head'));
+  MBK.shades = MBK.cards.map(c => c.querySelector('.mb-card-shade'));
+  MBK.cards.forEach((c, i) => { c.style.transform = ''; c._k = null; MBK.shades[i].style.opacity = '0'; MBK.heads[i].style.opacity = ''; });
+  MBK.stacked = !reduceMotion && MBK.cards.length > 1 && getComputedStyle(MBK.cards[0]).position === 'sticky';
+  MBK.tops = MBK.cards.map(c => parseFloat(getComputedStyle(c).top) || 0);
+  MBK.H = MBK.cards[0] ? MBK.cards[0].offsetHeight : 1;
+  MBK.cov = -1;
+}
+
+/* The incoming sheet rises tilted from the lower right and straightens as its top edge reaches the navbar;
+   the pinned Android stage underneath recedes slightly. Every value is scrubbed to scroll position. */
+function updateSheetCover(brTop, vh) {
+  const sheet = $id('sec-branches');
+  if (!sheet) return;
+  const k = reduceMotion ? 1 : clamp01((vh - brTop) / vh);
+  const q = Math.round(k * 500) / 500;
+  if (MBK.cov === q) return;
+  MBK.cov = q;
+  const e = ss(q), inv = 1 - e;
+  sheet.style.transform = (reduceMotion || q >= 1) ? '' : `translate3d(${(inv * 5).toFixed(3)}%, 0, 0) rotate(${(inv * 9).toFixed(3)}deg)`;
+  const grid = MBK.andGrid || (MBK.andGrid = document.querySelector('#sec-android .android-grid'));
+  const shade = $id('and-cover-shade');
+  if (grid) grid.style.transform = (reduceMotion || q <= 0) ? '' : `translate3d(0, ${(-e * 40).toFixed(1)}px, 0) scale(${(1 - e * 0.06).toFixed(4)})`;
+  if (shade) shade.style.opacity = reduceMotion ? '0' : (e * 0.5).toFixed(3);
+}
+
+/* Each card rises with a gentle tilt that settles as it sticks; cards underneath scale back a touch
+   (anchored at their top edge so their title strips stay readable) and their bodies fade into the paper. */
+function updateMbStack(rects, vh) {
+  const n = rects.length, H = MBK.H;
+  const arrive = rects.map((r, j) => clamp01((vh - r.top) / Math.max(1, vh - MBK.tops[j])));
+  const cover = rects.map((r, j) => j === 0 ? 0 : clamp01(1 - (r.top - MBK.tops[j]) / (H * 0.92)));
+  for (let i = 0; i < n; i++) {
+    let depth = 0;
+    for (let j = i + 1; j < n; j++) depth += cover[j];
+    const tilt = 1 - ss(arrive[i]);
+    const key = Math.round(depth * 400) + ':' + Math.round(tilt * 400);
+    const c = MBK.cards[i];
+    if (c._k === key) continue;
+    c._k = key;
+    const s = 1 - Math.min(0.1, depth * 0.03);
+    c.style.transform = (depth < 0.002 && tilt < 0.002) ? '' :
+      `translate3d(${(tilt * 3).toFixed(3)}%, 0, 0) rotate(${(tilt * 3.2).toFixed(3)}deg) scale(${s.toFixed(4)})`;
+    MBK.shades[i].style.opacity = Math.min(0.85, (i + 1 < n ? cover[i + 1] : 0) * 0.85).toFixed(3);
+    MBK.heads[i].style.opacity = (1 - Math.min(0.28, depth * 0.1)).toFixed(3);
+  }
+}
+
+function goMbCard(i) {
+  const card = MBK.cards[i];
+  if (!card) return;
+  if (!MBK.stacked) { card.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' }); return; }
+  const stack = document.getElementById('mb-stack');
+  const gapTop = parseFloat(getComputedStyle(MBK.cards[1] || card).marginTop) || 0;
+  let offset = 0;   // natural (un-stuck) position of card i inside the stack
+  for (let j = 0; j < i; j++) offset += MBK.H + (parseFloat(getComputedStyle(MBK.cards[j]).marginBottom) || 0) + gapTop;
+  const stackTop = window.scrollY + stack.getBoundingClientRect().top;
+  window.scrollTo({ top: stackTop + offset - MBK.tops[i] + 2, behavior: 'smooth' });
+}
+
 function revealVisible() {
   const vh = window.innerHeight;
   document.querySelectorAll('.reveal').forEach(el => {
     if (el.getBoundingClientRect().top < vh + 40) el.classList.add('in-view');
   });
-  const memo = document.getElementById('cashmemo-slot');
-  if (memo && memo.getBoundingClientRect().top < vh * 0.92) memo.classList.add('memo-dropped');
 }
 
 function initScrollEffects() {
@@ -3697,19 +4101,11 @@ function initScrollEffects() {
       });
     }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
     document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-    const memo = document.getElementById('cashmemo-slot');
-    if (memo) {
-      const memoIo = new IntersectionObserver((entries) => {
-        entries.forEach(en => {
-          if (en.isIntersecting) { en.target.classList.add('memo-dropped'); memoIo.unobserve(en.target); }
-        });
-      }, { threshold: 0.25, rootMargin: '0px 0px -40px 0px' });
-      memoIo.observe(memo);
-    }
     revealVisible();
   }
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', () => { updateTabInk(); onScroll(); }, { passive: true });
+  window.addEventListener('resize', () => { updateTabInk(); mbMeasure(); prMeasure(true); onScroll(); }, { passive: true });
+  prMeasure();
   tickParallax();
 }
 
