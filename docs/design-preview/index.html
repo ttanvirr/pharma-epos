@@ -4559,6 +4559,104 @@
       background: #fff;
     }
 
+    .disc-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #fff;
+      border: 1px solid var(--border-hi);
+      border-radius: 8px;
+      padding: 2px 3px 2px 2px;
+      transition: border-color .15s;
+    }
+
+    .disc-ctrl:focus-within {
+      border-color: var(--brand-700);
+      box-shadow: 0 0 0 2.5px rgba(11, 126, 181, .12);
+    }
+
+    .disc-seg {
+      display: inline-flex;
+      background: var(--sunken);
+      padding: 2px;
+      border-radius: 6px;
+    }
+
+    .disc-seg button {
+      min-width: 24px;
+      height: 24px;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-500);
+    }
+
+    .disc-seg button.active {
+      background: var(--brand-grad);
+      color: #fff;
+    }
+
+    .disc-ctrl input {
+      width: 62px !important;
+      border: 0 !important;
+      outline: none;
+      background: transparent !important;
+      text-align: right;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-900);
+      padding: 2px 5px !important;
+    }
+
+    .disc-quick {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      margin: 6px 0 8px;
+    }
+
+    .disc-pill {
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--ink-700);
+    }
+
+    .disc-pill:hover:not(:disabled) {
+      border-color: var(--brand-700);
+      color: var(--brand-900);
+      background: var(--brand-50);
+    }
+
+    .disc-pill.active {
+      background: var(--brand-100);
+      border-color: var(--brand-700);
+      color: var(--brand-900);
+    }
+
+    .disc-pill:disabled {
+      opacity: .42;
+      cursor: not-allowed;
+    }
+
+    .disc-warn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 9px;
+      border-radius: 7px;
+      background: var(--warn-bg);
+      color: var(--warn-fg);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
     .sum-total {
       display: flex;
       justify-content: space-between;
@@ -6786,16 +6884,24 @@
           </div>
           <div class="cart-cust">
             <span data-t="cart_cust_lbl">কাস্টমার (বাকি চেক):</span>
-            <select id="cart-customer" onchange="renderCart()"></select>
+            <select id="cart-customer" onchange="onCartCustomerChange()"></select>
           </div>
           <div class="cart-items" id="cart-items"></div>
           <div class="cart-summary">
             <div class="sum-line"><span data-t="cart_sub">সাবটোটাল</span><strong class="num"
                 id="cart-sub">৳০.০০</strong></div>
-            <div class="sum-line">
-              <span data-t="cart_disc">ছাড় (৳)</span>
-              <input type="number" min="0" id="cart-discount" value="0" oninput="renderCart()" />
+            <div class="sum-line" style="align-items:center">
+              <span style="display:inline-flex;align-items:baseline;gap:6px;flex-wrap:wrap"><span data-t="cart_disc">ছাড়</span><span id="disc-equiv" class="num" style="font-size:11.5px;font-weight:700;color:var(--ok-fg)"></span></span>
+              <div class="disc-ctrl">
+                <div class="disc-seg" role="group" aria-label="Discount type">
+                  <button type="button" id="disc-mode-pct" class="active" onclick="setDiscMode('percent')">%</button>
+                  <button type="button" id="disc-mode-fix" onclick="setDiscMode('fixed')">৳</button>
+                </div>
+                <input type="number" min="0" step="any" inputmode="decimal" id="cart-discount" value="" placeholder="0" aria-label="Discount value" oninput="onDiscInput()" />
+              </div>
             </div>
+            <div class="disc-quick" id="disc-quick"></div>
+            <div id="disc-warn" class="disc-warn" style="display:none"></div>
             <div class="sum-total">
               <strong style="font-size:15px" data-t="cart_net">মোট প্রদেয়</strong>
               <strong class="num" id="cart-net">৳০.০০</strong>
@@ -6995,7 +7101,7 @@
       <div id="pm-status"
         style="padding:10px 12px;border-radius:9px;font-size:13.5px;font-weight:700;margin-bottom:14px"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn btn-primary" style="flex:1" onclick="completeSale()" data-t="pm_confirm">বিল সম্পন্ন ও রসিদ
+        <button class="btn btn-primary" id="pm-confirm-btn" style="flex:1" onclick="completeSale()" data-t="pm_confirm">বিল সম্পন্ন ও রসিদ
           দেখুন</button>
         <button class="btn btn-secondary" onclick="closeModal('pay-modal')" data-t="cancel">বাতিল</button>
       </div>
@@ -7142,7 +7248,7 @@
         ft_chat: 'লাইভ চ্যাট / WhatsApp', ft_copy: '© ২০২৬ ওষুধখাতা (Working Name)। সর্বস্বত্ব সংরক্ষিত।', ft_meta: 'বাংলা (প্রাথমিক) · English · BDT (৳)',
         pos_shop: 'রহিম ফার্মেসি · মিরপুর-১০', pos_cut_btn: 'নেট কাট টেস্ট',
         pos_search_ph: 'বানান ভুল হলেও খুঁজুন বা প্যাক স্ক্যান করুন (npaa, seklo, 89411)...',
-        cart_clear: 'খালি করুন', cart_cust_lbl: 'কাস্টমার (বাকি চেক):', cart_sub: 'সাবটোটাল', cart_disc: 'ছাড় (৳)',
+        cart_clear: 'খালি করুন', cart_cust_lbl: 'কাস্টমার (বাকি চেক):', cart_sub: 'সাবটোটাল', cart_disc: 'ছাড়',
         cart_net: 'মোট প্রদেয়', cart_pay_btn: 'বিল সম্পন্ন করুন · F9', kb_search: 'সার্চ', kb_unit: 'ইউনিট', kb_hold: 'হোল্ড', kb_pay: 'পেমেন্ট',
         cart_empty: 'ওষুধ কার্ডে ক্লিক করে কার্টে যোগ করুন',
         d_title: 'মালিকের ড্যাশবোর্ড ও ডে বুক', d_sub: 'এক অ্যাকাউন্টে সব শাখার লাইভ বিক্রি, বাকি ও মেয়াদ রিপোর্ট',
@@ -7236,7 +7342,7 @@
         ft_chat: 'Live Chat / WhatsApp', ft_copy: '© 2026 OshudKhata (Working Name). All rights reserved.', ft_meta: 'Bangla (Default) · English · BDT (৳)',
         pos_shop: 'Rahim Pharmacy · Mirpur-10', pos_cut_btn: 'Test Offline',
         pos_search_ph: 'Search with typos or scan sealed pack (npaa, seklo, 89411)...',
-        cart_clear: 'Clear', cart_cust_lbl: 'Customer (Baki):', cart_sub: 'Subtotal', cart_disc: 'Discount (৳)',
+        cart_clear: 'Clear', cart_cust_lbl: 'Customer (Baki):', cart_sub: 'Subtotal', cart_disc: 'Discount',
         cart_net: 'Net Payable', cart_pay_btn: 'Complete Sale · F9', kb_search: 'Search', kb_unit: 'Unit', kb_hold: 'Hold', kb_pay: 'Pay',
         cart_empty: 'Click any medicine card to add to cart',
         d_title: 'Owner Dashboard & Day Book', d_sub: 'Consolidated live sales, baki & expiry alerts across branches',
@@ -7536,6 +7642,7 @@
       lang: 'bn', surface: 'marketing', offline: false, syncing: false,
       pillar: 'pos', mbTab: 'ov', posCat: 'all', posQuery: '', activeHold: 0,
       holds: [[{ id: 'm1', unit: 'strip', qty: 2 }, { id: 'm4', unit: 'strip', qty: 1 }], []],
+      holdMeta: [{ cust: 'walk', discMode: 'percent', discVal: '' }, { cust: 'walk', discMode: 'percent', discVal: '' }],
       outbox: [
         { inv: 'MR1-A2-001040', item: 'Seclo 20mg × 2', amt: 140, status: 'synced' },
         { inv: 'MR1-A2-001041', item: 'Fexo 120mg × 1', amt: 100, status: 'synced' }
@@ -8155,21 +8262,90 @@
       } else {
         altWrap.innerHTML = '';
       }
+      const hm = activeHoldMeta();
       const sel = document.getElementById('cart-customer');
-      const prev = sel.value || 'nusrat';
-      sel.innerHTML = CUSTOMERS.map(c => `<option value="${c.id}" ${c.id === prev ? 'selected' : ''}>${c[L]}${c.due > 0 ? ` (${L === 'bn' ? 'বাকি' : 'Due'} ${fmtMoney(c.due)})` : ''}</option>`).join('');
+      sel.innerHTML = CUSTOMERS.map(c => `<option value="${c.id}" ${c.id === hm.cust ? 'selected' : ''}>${c[L]}${c.due > 0 ? ` (${L === 'bn' ? 'বাকি' : 'Due'} ${fmtMoney(c.due)})` : ''}</option>`).join('');
+      syncDiscControls();
       renderCart();
     }
+    function activeHoldMeta() { return state.holdMeta[state.activeHold]; }
+    function switchHold(i) { state.activeHold = i; const sel = document.getElementById('cart-customer'); if (sel) sel.value = activeHoldMeta().cust; syncDiscControls(); renderCart(); }
+    function onCartCustomerChange() { const sel = document.getElementById('cart-customer'); if (sel) activeHoldMeta().cust = sel.value; }
+    function syncDiscControls() {
+      const hm = activeHoldMeta();
+      document.getElementById('disc-mode-pct')?.classList.toggle('active', hm.discMode === 'percent');
+      document.getElementById('disc-mode-fix')?.classList.toggle('active', hm.discMode === 'fixed');
+      const inp = document.getElementById('cart-discount');
+      if (inp) { inp.max = hm.discMode === 'percent' ? '100' : ''; if (document.activeElement !== inp) inp.value = hm.discVal; }
+    }
+    function setDiscMode(mode) {
+      const hm = activeHoldMeta();
+      if (hm.discMode === mode) return;
+      hm.discMode = mode;
+      hm.discVal = '';
+      const inp = document.getElementById('cart-discount'); if (inp) inp.value = '';
+      syncDiscControls(); renderCart();
+    }
+    function onDiscInput() {
+      const hm = activeHoldMeta(), inp = document.getElementById('cart-discount');
+      let raw = inp ? inp.value : '';
+      if (raw !== '') {
+        let v = Number(raw);
+        if (isNaN(v) || v < 0) { raw = '0'; if (inp) inp.value = '0'; }
+        if (hm.discMode === 'percent' && v > 100) { raw = '100'; if (inp) inp.value = '100'; }
+      }
+      hm.discVal = raw;
+      renderCart();
+    }
+    function applyDiscPreset(pct) {
+      const hm = activeHoldMeta();
+      if (hm.discMode === 'percent' && Number(hm.discVal) === pct) { hm.discVal = ''; }
+      else { hm.discMode = 'percent'; hm.discVal = String(pct); }
+      const inp = document.getElementById('cart-discount'); if (inp) inp.value = hm.discVal;
+      syncDiscControls(); renderCart();
+    }
+    function roundOffAmount(subPaisa) {
+      if (subPaisa <= 0) return 0;
+      const rem5 = subPaisa % 500;
+      if (rem5 > 0) return rem5;
+      const rem10 = subPaisa % 1000;
+      return (subPaisa > 1000 && rem10 > 0) ? rem10 : 0;
+    }
+    function applyRoundOff() {
+      const { subPaisa } = cartTotal();
+      const offPaisa = roundOffAmount(subPaisa);
+      if (offPaisa <= 0) return;
+      const hm = activeHoldMeta();
+      hm.discMode = 'fixed';
+      hm.discVal = String(Math.round(offPaisa) / 100);
+      const inp = document.getElementById('cart-discount'); if (inp) inp.value = hm.discVal;
+      syncDiscControls(); renderCart();
+    }
     function addToCart(id) { const cart = state.holds[state.activeHold]; const ex = cart.find(i => i.id === id); if (ex) ex.qty += 1; else cart.push({ id, unit: 'strip', qty: 1 }); renderCart(); }
-    function clearCart() { state.holds[state.activeHold] = []; renderCart(); }
+    function clearCart() {
+      state.holds[state.activeHold] = [];
+      state.holdMeta[state.activeHold] = { cust: 'walk', discMode: 'percent', discVal: '' };
+      const sel = document.getElementById('cart-customer'); if (sel) sel.value = 'walk';
+      const inp = document.getElementById('cart-discount'); if (inp) inp.value = '';
+      syncDiscControls(); renderCart();
+    }
     function cartTotal() {
-      const sub = state.holds[state.activeHold].reduce((s, it) => s + MEDS.find(m => m.id === it.id).unitPrice[it.unit] * it.qty, 0);
-      const disc = Math.max(0, Number(document.getElementById('cart-discount')?.value || 0));
-      return { sub, disc, net: Math.max(0, sub - disc) };
+      const subPaisa = state.holds[state.activeHold].reduce((s, it) => s + Math.round(MEDS.find(m => m.id === it.id).unitPrice[it.unit] * 100) * it.qty, 0);
+      const hm = activeHoldMeta();
+      const val = Math.max(0, Number(hm.discVal || 0));
+      let discPaisa = 0;
+      if (subPaisa > 0 && val > 0) {
+        discPaisa = hm.discMode === 'percent'
+          ? Math.round(subPaisa * Math.min(100, val) / 100)
+          : Math.min(subPaisa, Math.round(val * 100));
+      }
+      const netPaisa = Math.max(0, subPaisa - discPaisa);
+      const effPct = subPaisa > 0 ? Math.round((discPaisa / subPaisa) * 1000) / 10 : 0;
+      return { subPaisa, sub: subPaisa / 100, discPaisa, disc: discPaisa / 100, discMode: hm.discMode, discVal: val, effPct, netPaisa, net: netPaisa / 100 };
     }
     function renderCart() {
       const L = state.lang;
-      document.getElementById('hold-tabs').innerHTML = state.holds.map((h, i) => `<button class="hold-tab ${state.activeHold === i ? 'active' : ''}" onclick="state.activeHold=${i};renderCart()">${L === 'bn' ? `বিল #${fmtNum(i + 1)}` : `Bill #${i + 1}`} (${fmtNum(h.length)})</button>`).join('');
+      document.getElementById('hold-tabs').innerHTML = state.holds.map((h, i) => `<button class="hold-tab ${state.activeHold === i ? 'active' : ''}" onclick="switchHold(${i})">${L === 'bn' ? `বিল #${fmtNum(i + 1)}` : `Bill #${i + 1}`} (${fmtNum(h.length)})</button>`).join('');
       const cart = state.holds[state.activeHold], el = document.getElementById('cart-items');
       if (!cart.length) el.innerHTML = `<div class="cart-empty">${t('cart_empty')}</div>`;
       else el.innerHTML = cart.map((it, idx) => {
@@ -8183,32 +8359,57 @@
         <strong class="num" style="color:var(--brand-950)">${fmtMoney(line)}</strong>
       </div></div>`;
       }).join('');
-      const { sub, net } = cartTotal();
+      const { subPaisa, sub, disc, discMode, discVal, effPct, net } = cartTotal();
       document.getElementById('cart-sub').textContent = fmtMoney(sub);
       document.getElementById('cart-net').textContent = fmtMoney(net);
+      const eq = document.getElementById('disc-equiv');
+      if (eq) eq.textContent = disc > 0 ? (discMode === 'percent' ? `(-${fmtMoney(disc)})` : `(-${fmtNum(effPct)}%)`) : '';
+      const qEl = document.getElementById('disc-quick');
+      if (qEl) {
+        const offP = roundOffAmount(subPaisa);
+        const offLbl = offP > 0 ? `${L === 'bn' ? 'রাউন্ড' : 'Round'} (-${fmtMoney(offP / 100)})` : (L === 'bn' ? 'রাউন্ড' : 'Round');
+        qEl.innerHTML = [5, 8, 10].map(p => `<button type="button" class="disc-pill num ${discMode === 'percent' && discVal === p ? 'active' : ''}" ${!cart.length ? 'disabled' : ''} onclick="applyDiscPreset(${p})">${fmtNum(p)}%</button>`).join('')
+          + `<button type="button" class="disc-pill num" ${offP <= 0 ? 'disabled' : ''} title="${offP <= 0 ? (L === 'bn' ? 'বিল ইতিমধ্যেই রাউন্ড আছে' : 'Bill is already rounded') : ''}" onclick="applyRoundOff()">${offLbl}</button>`
+          + (disc > 0 ? `<button type="button" class="disc-pill" style="margin-left:auto;color:var(--danger-fg)" onclick="activeHoldMeta().discVal='';document.getElementById('cart-discount').value='';renderCart()">${L === 'bn' ? 'রিসেট' : 'Clear'}</button>` : '');
+      }
+      const wEl = document.getElementById('disc-warn');
+      if (wEl) {
+        if (effPct > 10) {
+          wEl.style.display = 'flex';
+          wEl.innerHTML = `<svg class="ico ico-sm"><use href="#i-alert"/></svg><span>${L === 'bn' ? `${fmtNum(effPct)}% ছাড় — ফার্মেসি মার্জিন (১২-১৬%) যাচাই করুন` : `${effPct}% discount — verify pharmacy margin (12-16%)`}</span>`;
+        } else wEl.style.display = 'none';
+      }
       document.getElementById('checkout-btn').disabled = !cart.length;
       document.getElementById('checkout-btn').style.opacity = cart.length ? '1' : '.52';
     }
     function openPayModal() {
       const { net } = cartTotal(); if (net <= 0) return;
       document.getElementById('pm-total').textContent = fmtMoney(net);
-      document.getElementById('pm-cash').value = Math.round(net);
+      document.getElementById('pm-cash').value = Math.round(net * 100) / 100;
       ['pm-bkash', 'pm-nagad', 'pm-card'].forEach(id => document.getElementById(id).value = 0);
       updatePayCalc(); document.getElementById('pay-modal').classList.add('open');
     }
     function updatePayCalc() {
       const { net } = cartTotal();
       const paid = ['pm-cash', 'pm-bkash', 'pm-nagad', 'pm-card'].reduce((s, id) => s + Number(document.getElementById(id).value || 0), 0);
-      const diff = net - paid, st = document.getElementById('pm-status');
-      if (diff > 0.01) { st.style.background = 'var(--danger-bg)'; st.style.color = 'var(--danger-fg)'; st.textContent = state.lang === 'bn' ? `বাকি (কাস্টমার লেজারে যোগ হবে): ${fmtMoney(diff)}` : `Remaining Baki (posts to ledger): ${fmtMoney(diff)}`; }
+      const diff = Math.round((net - paid) * 100) / 100, st = document.getElementById('pm-status'), btn = document.getElementById('pm-confirm-btn');
+      const custId = document.getElementById('cart-customer')?.value || 'walk';
+      const walkInDue = diff > 0.01 && custId === 'walk';
+      if (walkInDue) {
+        st.style.background = 'var(--danger-bg)'; st.style.color = 'var(--danger-fg)';
+        st.textContent = state.lang === 'bn' ? `সাধারণ কাস্টমারে ${fmtMoney(diff)} বাকি রাখা যাবে না — কাস্টমার বাছাই করুন বা পুরো টাকা নিন` : `Cannot post ${fmtMoney(diff)} baki to Walk-in — select a named customer or collect full payment`;
+      } else if (diff > 0.01) { st.style.background = 'var(--danger-bg)'; st.style.color = 'var(--danger-fg)'; st.textContent = state.lang === 'bn' ? `বাকি (কাস্টমার লেজারে যোগ হবে): ${fmtMoney(diff)}` : `Remaining Baki (posts to ledger): ${fmtMoney(diff)}`; }
       else if (diff < -0.01) { st.style.background = 'var(--ok-bg)'; st.style.color = 'var(--ok-fg)'; st.textContent = state.lang === 'bn' ? `ফেরত দেবেন (Change): ${fmtMoney(-diff)}` : `Change to return: ${fmtMoney(-diff)}`; }
       else { st.style.background = 'var(--ok-bg)'; st.style.color = 'var(--ok-fg)'; st.textContent = state.lang === 'bn' ? 'সম্পূর্ণ পরিশোধিত' : 'Paid in full'; }
+      if (btn) { btn.disabled = walkInDue; btn.style.opacity = walkInDue ? '.5' : '1'; }
     }
     function completeSale() {
-      const { sub, disc, net } = cartTotal();
+      const { sub, disc, discMode, discVal, net } = cartTotal();
       const cash = Number(document.getElementById('pm-cash').value || 0), bkash = Number(document.getElementById('pm-bkash').value || 0), nagad = Number(document.getElementById('pm-nagad').value || 0), card = Number(document.getElementById('pm-card').value || 0);
-      const due = Math.max(0, net - (cash + bkash + nagad + card)), inv = `MR1-A2-00${state.invSeq++}`, cart = state.holds[state.activeHold];
-      const cust = CUSTOMERS.find(c => c.id === document.getElementById('cart-customer').value), L = state.lang;
+      const due = Math.round(Math.max(0, net - (cash + bkash + nagad + card)) * 100) / 100, inv = `MR1-A2-00${state.invSeq++}`, cart = state.holds[state.activeHold];
+      const cust = CUSTOMERS.find(c => c.id === document.getElementById('cart-customer').value) || CUSTOMERS[0], L = state.lang;
+      if (due > 0.01 && cust.id === 'walk') { updatePayCalc(); return; }
+      const discLbl = discMode === 'percent' ? `${t('cart_disc')} (${fmtNum(discVal)}%)` : t('cart_disc');
       state.outbox.unshift({ inv, item: `${cart.length} ${L === 'bn' ? 'টি আইটেম' : 'items'}`, amt: net, status: state.offline ? 'queued' : 'synced' });
       updateSyncPills(); renderSimList();
       document.getElementById('receipt-body').innerHTML = `
@@ -8217,7 +8418,7 @@
     <span class="mono" style="font-size:11px">${inv} · ${state.offline ? 'OFFLINE' : 'SYNCED'}</span></div><hr/>
     ${cart.map(it => { const m = MEDS.find(x => x.id === it.id); return `<div class="t-row"><span>${m.name} (${fmtNum(it.qty)} ${it.unit})</span><span class="num">${fmtMoney(m.unitPrice[it.unit] * it.qty)}</span></div>`; }).join('')}
     <hr/><div class="t-row"><span>${t('cart_sub')}</span><span class="num">${fmtMoney(sub)}</span></div>
-    ${disc > 0 ? `<div class="t-row"><span>${t('cart_disc')}</span><span class="num">-${fmtMoney(disc)}</span></div>` : ''}
+    ${disc > 0 ? `<div class="t-row"><span>${discLbl}</span><span class="num">-${fmtMoney(disc)}</span></div>` : ''}
     <div class="t-row" style="font-weight:800;font-size:15px"><span>${t('cart_net')}</span><span class="num">${fmtMoney(net)}</span></div>
     ${cash > 0 ? `<div class="t-row"><span>Cash</span><span class="num">${fmtMoney(cash)}</span></div>` : ''}
     ${bkash > 0 ? `<div class="t-row"><span>bKash</span><span class="num">${fmtMoney(bkash)}</span></div>` : ''}
@@ -8228,7 +8429,11 @@
     <div style="margin:8px auto;width:54px;height:54px;border:2px solid #111;display:grid;place-items:center;font-family:var(--font-mono);font-size:9px">QR</div>
     <div>${L === 'bn' ? 'সুস্থ থাকুন · ওষুধখাতা দিয়ে তৈরি' : 'Get well soon · Powered by OshudKhata'}</div></div>`;
       closeModal('pay-modal'); document.getElementById('receipt-modal').classList.add('open');
-      state.holds[state.activeHold] = []; document.getElementById('cart-discount').value = 0; renderCart();
+      state.holds[state.activeHold] = [];
+      state.holdMeta[state.activeHold] = { cust: 'walk', discMode: 'percent', discVal: '' };
+      document.getElementById('cart-customer').value = 'walk';
+      document.getElementById('cart-discount').value = '';
+      syncDiscControls(); renderCart();
       showToast(state.offline ? t('toast_queued') : t('toast_synced'));
     }
     function openOutboxModal() {
@@ -8735,7 +8940,7 @@
     document.addEventListener('keydown', e => {
       if (state.surface !== 'pos') return;
       if (e.key === 'F2') { e.preventDefault(); document.getElementById('pos-search').focus(); }
-      if (e.key === 'F6') { e.preventDefault(); state.activeHold = (state.activeHold + 1) % 2; renderCart(); }
+      if (e.key === 'F6') { e.preventDefault(); switchHold((state.activeHold + 1) % 2); }
       if (e.key === 'F9') { e.preventDefault(); openPayModal(); }
       if (e.key === 'Escape') { ['pay-modal', 'receipt-modal', 'outbox-modal'].forEach(closeModal); }
     });

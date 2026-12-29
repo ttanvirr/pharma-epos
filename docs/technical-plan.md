@@ -195,8 +195,10 @@ stock_movements (                        -- APPEND-ONLY! Never overwrite qty bli
 sales (
   id, org_id, branch_id, client_tx_id UUID NOT NULL,
   invoice_no,                            -- Local device prefix e.g. M1-D2-000167 (collision-free offline!)
-  customer_id NULL, cashier_id,
-  subtotal_paisa, discount_paisa, vat_paisa DEFAULT 0, total_paisa,
+  customer_id NULL, cashier_id,          -- NULL = Walk-in default; due_paisa > 0 REQUIRES non-null customer_id
+  subtotal_paisa, discount_type,         -- 'percent' (default) | 'fixed'
+  discount_value NUMERIC(8,2) DEFAULT 0, -- raw input (e.g. 5 for 5% or 3 for ৳3 round-off)
+  discount_paisa, vat_paisa DEFAULT 0, total_paisa,
   paid_paisa, due_paisa,                 -- due_paisa > 0 posts automatically to customer baki ledger!
   status,                                -- 'completed' | 'voided' | 'refunded'
   sold_at TIMESTAMPTZ, synced_at TIMESTAMPTZ, receipt_token TEXT UNIQUE,

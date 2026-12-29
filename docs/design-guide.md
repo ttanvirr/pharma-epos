@@ -164,8 +164,8 @@ Desktop `>=1024px` split layout:
 - **Right Pane (~38%, sticky):**
   - Active Cart with **Hold Bill (`হোল্ড`)** tabs (`বিল #১`, `বিল #২`)
   - Each line: Brand + Batch pill + **Unit Toggle (`পিস | পাতা | বক্স`)** + `− / qty / +` + MRP line total
-  - Optional **Customer lookup by phone** (shows live **`বাকি: ৳১,২৪০`** before completing the sale!)
-  - Discount (৳ or %) + Net Payable (`tabular-nums`, huge bold)
+  - Customer selector defaults to **Walk-in (`সাধারণ কাস্টমার (ক্যাশ)` / `Walk-in Customer`)** on boot, per hold bill, and resets automatically after completing a sale (preventing accidental *baki* on the wrong account); searching/selecting a named customer surfaces live **`বাকি: ৳১,২৪০`**, and attempting partial payment (*baki*) on Walk-in is blocked until a named customer is picked.
+  - **Dual-Mode Bill Discount (`% | ৳`, default `%`):** Inline `[ % | ৳ ]` toggle + numeric input (`placeholder="0"`), live equivalent readout (`-৳৬` or `-৫%`), 1-tap quick chips (**`৫%`**, **`৮%`**, **`১০%`**, and smart **`রাউন্ড`** to round loose Taka down to a clean cash note via exact fixed `৳`), plus an inline amber margin warning above `10%` (since BD retail pharma margins average `12–16%`, paired with Cashier role discount caps in Staff settings). Computed in integer paisa and printed cleanly on the 58mm receipt. + Net Payable (`tabular-nums`, huge bold)
   - Primary Button: **`বিল সম্পন্ন করুন · F9`** → opens **Split Payment Sheet** (`ক্যাশ` / `bKash` / `Nagad` / `কার্ড` / `বাকি` + optional TxnID + change calculator + **`প্রিন্ট ৫৮/৮০ মিমি`** or **`WhatsApp / QR রসিদ`**).
 - **Keyboard Shortcuts:** `F2` Search · `F4` Cycle Unit · `F6` Hold Bill · `F8` Add *Baki* Customer · `F9` Checkout · `Esc` Close Modal.
 
